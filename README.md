@@ -7,7 +7,6 @@
 <p align="center">A private, self-hosted place to plan knitting projects, track yarn, and calculate gauge.</p>
 
 <p align="center">
-  <a href="https://nixbot.brkn.lol/repos/github/pschmitt/stricknani"><img src="https://nixbot.brkn.lol/repos/github/pschmitt/stricknani/badge.svg?branch=main" alt="nixbot"></a>
   <a href="https://github.com/pschmitt/stricknani/actions/workflows/checks.yaml"><img src="https://github.com/pschmitt/stricknani/actions/workflows/checks.yaml/badge.svg?branch=main" alt="Checks"></a>
   <a href="https://build.brkn.lol/badge/stricknani"><img src="https://build.brkn.lol/badge/stricknani.svg" alt="circus"></a>
 </p>
