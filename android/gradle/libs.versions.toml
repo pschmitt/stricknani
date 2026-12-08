@@ -4,7 +4,7 @@ androidx-activity = "1.13.0"
 # Per-app language picker (SNA-37) - AppCompatDelegate.setApplicationLocales works with a plain
 # ComponentActivity (no AppCompatActivity needed) and auto-persists the choice across API levels.
 androidx-appcompat = "1.8.0"
-androidx-biometric = "1.1.0"
+androidx-biometric = "1.4.0"
 # Custom Tabs for the OIDC sign-in (SNA-OIDC).
 androidx-browser = "1.10.0"
 # QR scanning for SNA-13's onboarding flow - same versions as the sibling apps' scanners
