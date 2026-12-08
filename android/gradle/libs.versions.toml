@@ -39,7 +39,7 @@ errorprone-annotations = "2.53.0"
 fastlane-screengrab = "2.1.1"
 # Silent self-update through Shizuku (GitHub APK builds only, see app/src/selfupdate).
 hiddenapibypass = "6.2"
-hilt = "2.60.1"
+hilt = "2.61"
 junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
