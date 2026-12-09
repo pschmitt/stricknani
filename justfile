@@ -57,6 +57,15 @@ i18n-update:
 i18n-compile:
   npm --prefix web run --silent i18n:compile
 
+# Resolve conflicting catalogs during a merge or rebase, then regenerate them.
+# Stages only the catalog files; continue the merge or rebase yourself.
+[group: 'i18n']
+i18n-merge:
+  node web/scripts/i18n/merge-po.mjs
+  npm --prefix web run --silent i18n:update
+  npm --prefix web run --silent i18n:compile
+  git add -- stricknani/locales locales/messages.json web/static/messages.json
+
 # Format code
 [group: 'fmt']
 fmt: fmt-web fmt-nix fmt-rust

@@ -370,6 +370,11 @@ source data leaves optional fields empty.
   - `just i18n-update`
   - `just i18n-compile`
   - `just i18n-check`
+- When a merge or rebase stops on conflicting catalogs, resolve the source
+  files first, then run `just i18n-merge`: it merges the `.po` files message
+  by message against the common base, regenerates the template and runtime
+  catalogs, and stages them. It reports strings both sides translated
+  differently (keeping ours); fix those by hand.
 - `just i18n-*` run the Node generators under `web/scripts/i18n/`
   (`npm --prefix web run i18n:*`) through the Nix dev shell; they produce `locales/messages.json` and
   `web/static/messages.json`, which are committed with the `.po` files.
