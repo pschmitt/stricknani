@@ -419,11 +419,11 @@ msgstr "Account"
 msgid "Account access"
 msgstr "Account access"
 
-#: web/src/lib/features/admin/audit-action.ts:103
+#: web/src/lib/features/admin/audit-action.ts:106
 msgid "Account disabled"
 msgstr "Account disabled"
 
-#: web/src/lib/features/admin/audit-action.ts:100
+#: web/src/lib/features/admin/audit-action.ts:102
 msgid "Account enabled"
 msgstr "Account enabled"
 
@@ -844,15 +844,15 @@ msgstr "Attachment count"
 msgid "Attachment deleted"
 msgstr "Attachment deleted"
 
-#: web/src/lib/features/admin/audit-action.ts:136
+#: web/src/lib/features/admin/audit-action.ts:139
 msgid "Attachment deleted forever"
 msgstr "Attachment deleted forever"
 
-#: web/src/lib/features/admin/audit-action.ts:126
+#: web/src/lib/features/admin/audit-action.ts:129
 msgid "Attachment moved to trash"
 msgstr "Attachment moved to trash"
 
-#: web/src/lib/features/admin/audit-action.ts:131
+#: web/src/lib/features/admin/audit-action.ts:134
 msgid "Attachment restored from trash"
 msgstr "Attachment restored from trash"
 
@@ -1143,7 +1143,7 @@ msgstr "Category name"
 msgid "Category renamed."
 msgstr "Category renamed."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:96
+#: web/src/lib/features/sharing/PeoplePicker.svelte:107
 msgid "Change"
 msgstr "Change"
 
@@ -2184,7 +2184,7 @@ msgstr "Filter suggestions"
 msgid "Find a yarn in your stash"
 msgstr "Find a yarn in your stash"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:102
+#: web/src/lib/features/sharing/PeoplePicker.svelte:113
 msgid "Find people"
 msgstr "Find people"
 
@@ -2506,15 +2506,15 @@ msgstr "Image count"
 msgid "Image deleted"
 msgstr "Image deleted"
 
-#: web/src/lib/features/admin/audit-action.ts:135
+#: web/src/lib/features/admin/audit-action.ts:138
 msgid "Image deleted forever"
 msgstr "Image deleted forever"
 
-#: web/src/lib/features/admin/audit-action.ts:125
+#: web/src/lib/features/admin/audit-action.ts:128
 msgid "Image moved to trash"
 msgstr "Image moved to trash"
 
-#: web/src/lib/features/admin/audit-action.ts:130
+#: web/src/lib/features/admin/audit-action.ts:133
 msgid "Image restored from trash"
 msgstr "Image restored from trash"
 
@@ -2555,11 +2555,11 @@ msgstr "Impersonation could not be stopped. Try again."
 msgid "Impersonation has ended. Reload the page to continue."
 msgstr "Impersonation has ended. Reload the page to continue."
 
-#: web/src/lib/features/admin/audit-action.ts:107
+#: web/src/lib/features/admin/audit-action.ts:110
 msgid "Impersonation started"
 msgstr "Impersonation started"
 
-#: web/src/lib/features/admin/audit-action.ts:111
+#: web/src/lib/features/admin/audit-action.ts:114
 msgid "Impersonation stopped"
 msgstr "Impersonation stopped"
 
@@ -3079,7 +3079,7 @@ msgid "Loading your home…"
 msgstr "Loading your home…"
 
 #: web/src/lib/features/history/HistorySection.svelte:405
-#: web/src/lib/features/sharing/PeoplePicker.svelte:162
+#: web/src/lib/features/sharing/PeoplePicker.svelte:177
 #: web/src/lib/features/sharing/ShareDialog.svelte:248
 msgid "Loading…"
 msgstr "Loading…"
@@ -3429,6 +3429,10 @@ msgstr "No changes recorded yet"
 msgid "No connection"
 msgstr "No connection"
 
+#: web/src/lib/features/sharing/PeoplePicker.svelte:173
+msgid "No contacts yet. Search by name."
+msgstr "No contacts yet. Search by name."
+
 #: web/src/lib/features/history/HistoryEventDetail.svelte:35
 #: web/src/lib/features/history/HistoryEventDetail.svelte:58
 msgid "No details recorded"
@@ -3447,7 +3451,7 @@ msgstr "No logins are linked yet."
 msgid "No need, you are already a developer."
 msgstr "No need, you are already a developer."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:157
+#: web/src/lib/features/sharing/PeoplePicker.svelte:172
 msgid "No one matches that search."
 msgstr "No one matches that search."
 
@@ -3978,11 +3982,11 @@ msgstr "Pattern steps"
 msgid "Pattern text or instructions"
 msgstr "Pattern text or instructions"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:128
+#: web/src/lib/features/sharing/PeoplePicker.svelte:139
 msgid "People"
 msgstr "People"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:62
+#: web/src/lib/features/sharing/PeoplePicker.svelte:66
 msgid "People could not be loaded."
 msgstr "People could not be loaded."
 
@@ -4022,7 +4026,7 @@ msgstr "Photo count"
 msgid "Photo deleted"
 msgstr "Photo deleted"
 
-#: web/src/lib/features/admin/audit-action.ts:137
+#: web/src/lib/features/admin/audit-action.ts:140
 msgid "Photo deleted forever"
 msgstr "Photo deleted forever"
 
@@ -4031,7 +4035,7 @@ msgstr "Photo deleted forever"
 msgid "Photo moved to position {position} of {total}."
 msgstr "Photo moved to position {position} of {total}."
 
-#: web/src/lib/features/admin/audit-action.ts:127
+#: web/src/lib/features/admin/audit-action.ts:130
 msgid "Photo moved to trash"
 msgstr "Photo moved to trash"
 
@@ -4039,7 +4043,7 @@ msgstr "Photo moved to trash"
 msgid "Photo order"
 msgstr "Photo order"
 
-#: web/src/lib/features/admin/audit-action.ts:132
+#: web/src/lib/features/admin/audit-action.ts:135
 msgid "Photo restored from trash"
 msgstr "Photo restored from trash"
 
@@ -4321,7 +4325,7 @@ msgstr ""
 "Projects, yarns, categories, photos and attachments in one archive, "
 "including items shared with you."
 
-#: web/src/lib/features/admin/audit-action.ts:172
+#: web/src/lib/features/admin/audit-action.ts:175
 msgid "Purged automatically after 90 days"
 msgstr "Purged automatically after 90 days"
 
@@ -4967,7 +4971,7 @@ msgstr "Scroll down to Delete account and choose Delete my account."
 msgid "Search"
 msgstr "Search"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:109
+#: web/src/lib/features/sharing/PeoplePicker.svelte:120
 msgid "Search by name"
 msgstr "Search by name"
 
@@ -5012,7 +5016,7 @@ msgstr "See all"
 msgid "Selected files are saved as attachments of the project."
 msgstr "Selected files are saved as attachments of the project."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:85
+#: web/src/lib/features/sharing/PeoplePicker.svelte:96
 msgid "Selected person"
 msgstr "Selected person"
 
@@ -5134,7 +5138,7 @@ msgstr "Show fewer"
 
 #: web/src/lib/components/CommandPalette.svelte:345
 #: web/src/lib/features/home/ActivityFeed.svelte:263
-#: web/src/lib/features/sharing/PeoplePicker.svelte:151
+#: web/src/lib/features/sharing/PeoplePicker.svelte:162
 msgid "Show more"
 msgstr "Show more"
 
@@ -6286,10 +6290,6 @@ msgstr "The yarn was read. Check the fields below."
 msgid "Theme"
 msgstr "Theme"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:158
-msgid "There is no one else to share with yet."
-msgstr "There is no one else to share with yet."
-
 #: web/src/lib/features/auth/ReauthDialog.svelte:200
 msgid "There is no way to confirm your identity right now."
 msgstr "There is no way to confirm your identity right now."
@@ -6788,7 +6788,7 @@ msgstr "Try a different name, category, or tag."
 #: web/src/lib/features/media/ArchiveControl.svelte:513
 #: web/src/lib/features/projects/ProjectLibrary.svelte:396
 #: web/src/lib/features/projects/ProjectReader.svelte:855
-#: web/src/lib/features/sharing/PeoplePicker.svelte:123
+#: web/src/lib/features/sharing/PeoplePicker.svelte:134
 #: web/src/lib/features/sharing/ShareDialog.svelte:253
 #: web/src/lib/features/trash/TrashManager.svelte:297
 #: web/src/lib/features/yarns/YarnDetail.svelte:392
@@ -6825,6 +6825,10 @@ msgstr "Type DELETE or your email address to confirm."
 #: web/src/routes/delete-account/+page.svelte:58
 msgid "Type DELETE or your email address, and confirm."
 msgstr "Type DELETE or your email address, and confirm."
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:167
+msgid "Type at least 2 letters of a name"
+msgstr "Type at least 2 letters of a name"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:474
 msgid "Type the backup name to confirm"
@@ -8668,3 +8672,6 @@ msgstr "{yarns} yarns"
 
 #~ msgid "Move photo {position} to first"
 #~ msgstr "Move photo {position} to first"
+
+#~ msgid "There is no one else to share with yet."
+#~ msgstr "There is no one else to share with yet."

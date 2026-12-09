@@ -38,7 +38,11 @@
   let controller: AbortController | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const visible = $derived(visiblePeople(results, excludeIds, query));
+  /** The server needs at least two letters of a name; one letter only shows a hint. */
+  const tooShort = $derived(query.trim().length === 1);
+  const visible = $derived(
+    tooShort ? [] : visiblePeople(results, excludeIds, query),
+  );
 
   async function load(reset: boolean) {
     const current = ++generation;
@@ -67,6 +71,13 @@
 
   function schedule() {
     clearTimeout(timer);
+    if (query.trim().length === 1) {
+      controller?.abort();
+      generation++;
+      loading = false;
+      error = "";
+      return;
+    }
     timer = setTimeout(() => void load(true), 250);
   }
 
@@ -151,11 +162,15 @@
           {t("Show more", locale)}
         </Button>
       {/if}
+    {:else if tooShort}
+      <p class="people-picker__empty" role="status">
+        {t("Type at least 2 letters of a name", locale)}
+      </p>
     {:else if !loading && !error}
       <p class="people-picker__empty" role="status">
         {query.trim()
           ? t("No one matches that search.", locale)
-          : t("There is no one else to share with yet.", locale)}
+          : t("No contacts yet. Search by name.", locale)}
       </p>
     {/if}
     {#if loading && !visible.length}

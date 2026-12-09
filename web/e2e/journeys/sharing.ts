@@ -406,6 +406,9 @@ export async function runSharingJourney(
         .count()) === 0,
       "an existing recipient was offered again",
     );
+    // One letter is too short for the server: the picker says so instead of searching.
+    await dialog.getByLabel("Find people").fill("b");
+    await dialog.getByText("Type at least 2 letters of a name").waitFor();
     await assertNoHorizontalOverflow(olgaPage, PHONE.width);
     await dialog.getByRole("button", { name: "Done" }).click();
     // The dialog closed from a menu item that is gone: focus returns to the
