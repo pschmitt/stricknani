@@ -307,6 +307,22 @@ async fn api_tokens_cannot_start_a_browser_impersonation_or_carry_one() {
 }
 
 #[tokio::test]
+async fn the_impersonated_account_page_can_read_its_sign_in_identities() {
+    let fixture = fixture().await;
+    let (status, _) = start(&fixture, fixture.member_id).await;
+    assert_eq!(status, StatusCode::OK);
+
+    // The session is the administrator's, not the member's: this used to
+    // answer 401, which the web app took for an expired session.
+    let (status, body) = browser(&fixture, "GET", "/account/identities", ADMIN_TOKEN, None).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(
+        body["data"].is_object() || body["data"].is_array(),
+        "{body}"
+    );
+}
+
+#[tokio::test]
 async fn administration_and_account_security_are_refused_while_impersonating() {
     let fixture = fixture().await;
     let (status, _) = start(&fixture, fixture.member_id).await;

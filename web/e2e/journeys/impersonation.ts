@@ -76,8 +76,7 @@ export async function runImpersonationJourney(
       });
       await expect(page.getByText(PROJECT_NAME).first()).toBeVisible();
       await expect(banner).toBeVisible();
-      // The session now belongs to the member. (The Account page is not visited here: its
-      // identities request answers 401 while impersonating and would expire the session.)
+      // The session now belongs to the member.
       const current: unknown = await (
         await page.request.get(`${f.origin}/api/v2/session`)
       ).json();
@@ -85,6 +84,20 @@ export async function runImpersonationJourney(
         JSON.stringify(current).includes(memberEmail),
         "the session did not describe the impersonated member",
       );
+
+      stage.mark("the member's Account page opens while impersonating");
+      // Its sign-in identities request once answered 401 here, which the app took for an
+      // expired session and sent the administrator to the login page after stopping.
+      const identities = page.waitForResponse((response) =>
+        response.url().endsWith("/api/v2/account/identities"),
+      );
+      await page.goto(`${f.origin}/app/account`, { waitUntil: "networkidle" });
+      const identitiesStatus = (await identities).status();
+      check(
+        identitiesStatus === 200,
+        `the identities request answered ${identitiesStatus} while impersonating`,
+      );
+      await expect(banner).toBeVisible();
 
       stage.mark("administration is refused while impersonating");
       const refused = await page.request.get(`${f.origin}/api/v2/admin/users`);

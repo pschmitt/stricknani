@@ -88,6 +88,11 @@ async fn list_identities(State(state): State<ApiV2State>, headers: HeaderMap) ->
         Ok(id) => id,
         Err(error) => return *error,
     };
+    // While impersonating, the session belongs to the administrator, so the
+    // account has no credential of its own here: the list is read-only then.
+    if crate::impersonation::current_impersonator().is_some() {
+        return identity_list_response(&state, user_id, None, None).await;
+    }
     let credential = match auth_stepup_service::current_credential(
         &state.app.pool,
         &headers,
