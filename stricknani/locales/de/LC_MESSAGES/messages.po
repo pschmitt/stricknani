@@ -228,12 +228,12 @@ msgstr "Garnstärke"
 msgid "Fiber content"
 msgstr "Faseranteil"
 
-#: src/web_push.rs:324 web/src/lib/features/projects/ProjectTimer.svelte:353
+#: src/web_push.rs:323 web/src/lib/features/projects/ProjectTimer.svelte:353
 #, python-brace-format
 msgid "{name}: timer still running"
 msgstr "{name}: Timer läuft noch"
 
-#: src/web_push.rs:351 web/src/lib/features/projects/ProjectTimer.svelte:364
+#: src/web_push.rs:350 web/src/lib/features/projects/ProjectTimer.svelte:364
 #: web/src/lib/features/trash/TrashManager.svelte:266
 msgid "Open project"
 msgstr "Projekt öffnen"
