@@ -1,7 +1,9 @@
 <script lang="ts">
   import { fileDrop } from "#lib/components/file-drop.ts";
   import SharedButton from "#lib/components/Button.svelte";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
+  import { useLeaveGuard } from "#lib/leave-guard.svelte.ts";
   import { resolve } from "$app/paths";
   import { onDestroy, onMount, tick } from "svelte";
   import { ApiError, type SessionData } from "#lib/api.ts";
@@ -174,16 +176,12 @@
     event.returnValue = "";
   }
 
-  beforeNavigate(({ cancel }) => {
-    if (
-      !allowSignOutNavigation &&
-      hasSensitiveDraft() &&
-      typeof window !== "undefined" &&
-      !window.confirm(
-        t("Leave this account page without saving your changes?", locale),
-      )
-    )
-      cancel();
+  let leavePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+  useLeaveGuard({
+    isDirty: () => !allowSignOutNavigation && hasSensitiveDraft(),
+    message: () =>
+      t("Leave this account page without saving your changes?", locale),
+    ask: (message) => leavePrompt?.ask(message) ?? Promise.resolve(true),
   });
   $effect(() => {
     const capturedUserId = userId;
@@ -288,9 +286,10 @@
       return;
     if (
       hasSensitiveDraft() &&
-      !window.confirm(
+      !(await leavePrompt?.ask(
         t("Leave this account page without saving your changes?", locale),
-      )
+        { confirmLabel: t("Sign out", locale) },
+      ))
     )
       return;
 
@@ -893,6 +892,8 @@
   />
 </svelte:head>
 
+<ConfirmPrompt bind:this={leavePrompt} titleId="leave-account-title" />
+
 <section class="account-page" aria-labelledby="account-title">
   <PageHeader title={t("Account", locale)} titleId="account-title"></PageHeader>
 
@@ -1352,6 +1353,17 @@
             class="stack-form"
             onsubmit={(event) => void submitPassword(event)}
           >
+            <!-- Lets password managers match the form to the account. -->
+            <input
+              type="text"
+              name="username"
+              autocomplete="username"
+              value={profile?.email ?? session.data?.user?.email ?? ""}
+              readonly
+              hidden
+              aria-hidden="true"
+              tabindex="-1"
+            />
             <label class="form-field" for="current-password">
               <span>{t("Current password", locale)}</span>
               <input

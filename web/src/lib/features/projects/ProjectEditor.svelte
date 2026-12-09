@@ -6,7 +6,14 @@
   import NavIcon from "#lib/components/NavIcon.svelte";
   import MarkdownEditor from "#lib/components/MarkdownEditor.svelte";
   import StickyNoteField from "#lib/components/StickyNoteField.svelte";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
+  import ConflictDialog from "../editor/ConflictDialog.svelte";
+  import { RouteSession } from "../editor/route-session.ts";
+  import DraftRestoreBanner from "../editor/DraftRestoreBanner.svelte";
+  import { draftKey } from "../editor/draft-persistence.ts";
+  import { useDraftRestore } from "../editor/editor-session.svelte.ts";
+  import { useLeaveGuard, useUnloadWarning } from "#lib/leave-guard.svelte.ts";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { onMount, tick, untrack } from "svelte";
@@ -113,8 +120,10 @@
   } from "./project-api";
   import {
     blankProjectDraft,
+    parseStoredProjectDraft,
     projectDraftFromDetail,
     projectWriteFromDraft,
+    serializeProjectDraft,
     validateProjectDraft,
     type ProjectDraft,
   } from "./project-editor-state";
@@ -156,7 +165,7 @@
   let photoEditImage = $state<ProjectImage | null>(null);
   let photoEditOpen = $state(false);
   let confirmationDialog = $state<ConfirmDialog | undefined>(undefined);
-  let conflictDialog = $state<ConfirmDialog | undefined>(undefined);
+  let conflictDialog = $state<ReturnType<typeof ConflictDialog>>();
   /** A new project's pasted link: offer to import the pattern from it instead. */
   let importOfferDialog = $state<ConfirmDialog | undefined>(undefined);
   let importOfferUrl = $state("");
@@ -176,7 +185,10 @@
   let tagInput = $state("");
   let tagChips = $state<ReturnType<typeof TagChipInput> | null>(null);
   let stepKey = 0;
-  let routeGeneration = 0;
+  const route = new RouteSession(() => ({
+    resourceId: projectId,
+    userId,
+  }));
   let categoryGeneration = 0;
   let yarnGeneration = 0;
   const operationControllers = new Set<AbortController>();
@@ -329,7 +341,7 @@
         showLocalErrors();
         const ownerId = userId;
         if (ownerId !== null)
-          void focusFirstValidationError(projectId, ownerId, routeGeneration);
+          void focusFirstValidationError(projectId, ownerId, route.generation);
       }
     };
     window.addEventListener("keydown", onKeydown);
@@ -342,7 +354,7 @@
   $effect(() => {
     const id = projectId;
     const ownerId = userId;
-    const generation = ++routeGeneration;
+    const generation = route.begin();
     const controller = new AbortController();
     untrack(() => {
       confirmationDialog?.close();
@@ -579,25 +591,49 @@
     untrack(() => importOfferDialog?.close());
   }
 
-  beforeNavigate(({ cancel, willUnload }) => {
-    if (willUnload) return;
-    if (
-      isDirty &&
-      typeof window !== "undefined" &&
-      !window.confirm(t("Leave without saving this project?", locale))
-    )
-      cancel();
+  const draftRestore = useDraftRestore<ProjectDraft>({
+    key: () =>
+      userId === null ? null : draftKey("project", userId, projectId),
+    ready: () => loadState === "ready",
+    draft: () => draft,
+    isDirty: () => savedSnapshot !== JSON.stringify(draft),
+    base: () => project?.updated_at ?? null,
+    serialize: serializeProjectDraft,
+    validate: parseStoredProjectDraft,
   });
 
-  $effect(() => {
-    if (!isDirty || typeof window === "undefined") return;
-    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
+  /** Put the stored draft back into the form, keeping its steps keyed. */
+  function restoreStoredDraft(): void {
+    const restored = draftRestore.restore();
+    if (!restored) return;
+    draft = {
+      ...restored,
+      steps: restored.steps.map((step) => ({ ...step, key: ++stepKey })),
     };
-    window.addEventListener("beforeunload", warnBeforeUnload);
-    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
+    fieldErrors = {};
+    optionalDetailsOpen = true;
+    const generation = route.generation;
+    const ownerId = userId;
+    if (ownerId === null) return;
+    for (const yarnId of restored.yarnIds) {
+      if (selectedYarnNames[yarnId]) continue;
+      void getYarn(yarnId)
+        .then((yarn) => {
+          if (route.isCurrent(projectId, ownerId, generation))
+            selectedYarnNames[yarnId] = yarn as YarnSummary;
+        })
+        .catch(() => undefined);
+    }
+  }
+
+  let leavePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+  useLeaveGuard({
+    isDirty: () => isDirty,
+    message: () => t("Leave without saving this project?", locale),
+    ask: (message) => leavePrompt?.ask(message) ?? Promise.resolve(true),
+    onLeave: () => draftRestore.clear(),
   });
+  useUnloadWarning(() => isDirty);
 
   function clearPrivateDraft(): void {
     const empty = blankProjectDraft();
@@ -618,7 +654,7 @@
     controller.abort();
     for (const pending of operationControllers) pending.abort();
     operationControllers.clear();
-    if (routeGeneration === generation) routeGeneration += 1;
+    route.end(generation);
   }
 
   function isCurrentRoute(
@@ -626,9 +662,7 @@
     ownerId: number,
     generation: number,
   ): boolean {
-    return (
-      routeGeneration === generation && userId === ownerId && projectId === id
-    );
+    return route.isCurrent(id, ownerId, generation);
   }
 
   async function loadProject(
@@ -833,7 +867,7 @@
       return;
     const id = projectId;
     const ownerId = session.data?.user?.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     addTag();
     const isAiEnhanced = project?.is_ai_enhanced ?? false;
     const value = makeWrite(isAiEnhanced);
@@ -849,7 +883,7 @@
     if (!conflictProject) return;
     const id = projectId;
     const ownerId = session.data?.user?.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     addTag();
     const value = makeWrite(conflictProject.is_ai_enhanced);
     if (!value) {
@@ -868,7 +902,7 @@
     if (!currentSession?.user || saving || deleting || mediaBusy) return;
     const id = projectId;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     const controller = new AbortController();
     let focusServerErrors = false;
     const importedDraftId = id === null ? (importState?.draftId ?? null) : null;
@@ -1158,7 +1192,7 @@
     )
       return;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     const controller = new AbortController();
     operationControllers.add(controller);
     conflictLoadBusy = true;
@@ -1211,7 +1245,7 @@
     confirmedAction = action;
     confirmationOwnerId = currentSession.user.id;
     confirmationProjectId = id;
-    confirmationGeneration = routeGeneration;
+    confirmationGeneration = route.generation;
     confirmationDialog?.showModal();
   }
 
@@ -1290,7 +1324,7 @@
     const id = projectId;
     if (!currentSession?.user || id === null) return;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     const controller = new AbortController();
     operationControllers.add(controller);
     try {
@@ -1432,7 +1466,7 @@
     )
       return false;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     const controller = new AbortController();
     operationControllers.add(controller);
     mediaBusy = true;
@@ -1691,6 +1725,13 @@
         novalidate
         onsubmit={submit}
       >
+        {#if draftRestore.offer}
+          <DraftRestoreBanner
+            disabled={saving}
+            onrestore={restoreStoredDraft}
+            ondiscard={() => draftRestore.discard()}
+          />
+        {/if}
         {#if isCreating}
           <NewBanner
             kind="project"
@@ -2629,45 +2670,17 @@
         </Button>
       {/snippet}
     </ConfirmDialog>
-    <ConfirmDialog
+    <ConflictDialog
       bind:this={conflictDialog}
       titleId="load-latest-project-title"
-      title={t(
-        "Replace your unsaved edits with the latest saved version?",
-        locale,
-      )}
       busy={conflictLoadBusy}
-    >
-      {#snippet children()}
-        {#if conflictLoadError}<p class="field-error" role="alert">
-            {conflictLoadError}
-          </p>{/if}
-      {/snippet}
-      {#snippet actions()}
-        <Button
-          type="button"
-          variant="secondary"
-          icon="cancel"
-          disabled={conflictLoadBusy}
-          onclick={() => {
-            conflictLoadError = "";
-            untrack(() => conflictDialog?.close());
-          }}
-        >
-          {t("Cancel", locale)}
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          icon="refresh"
-          disabled={conflictLoadBusy || !conflictProject}
-          onclick={() => void confirmLoadConflictLatest()}
-        >
-          {t("Load latest values", locale)}
-        </Button>
-      {/snippet}
-    </ConfirmDialog>
+      error={conflictLoadError}
+      canConfirm={conflictProject !== null}
+      oncancel={() => (conflictLoadError = "")}
+      onconfirm={() => void confirmLoadConflictLatest()}
+    />
   {/if}
+  <ConfirmPrompt bind:this={leavePrompt} titleId="leave-project-title" />
 </section>
 
 <style>

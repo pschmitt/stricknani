@@ -1,12 +1,21 @@
 <script lang="ts">
-  import type { WashingSymbols } from "#lib/components/washing-symbols.ts";
   import WashingInstructions from "#lib/components/WashingInstructions.svelte";
   import LabelIcon from "#lib/components/LabelIcon.svelte";
   import MarkdownEditor from "#lib/components/MarkdownEditor.svelte";
   import StickyNoteField from "#lib/components/StickyNoteField.svelte";
   import UrlField from "#lib/components/UrlField.svelte";
   import ErrorPanel from "#lib/components/ErrorPanel.svelte";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
+  import ConflictDialog from "../editor/ConflictDialog.svelte";
+  import DraftRestoreBanner from "../editor/DraftRestoreBanner.svelte";
+  import { draftKey } from "../editor/draft-persistence.ts";
+  import { useDraftRestore } from "../editor/editor-session.svelte.ts";
+  import {
+    focusFirstValidationError as focusInvalidField,
+    RouteSession,
+  } from "../editor/route-session.ts";
+  import { useLeaveGuard, useUnloadWarning } from "#lib/leave-guard.svelte.ts";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { onMount, tick, untrack } from "svelte";
@@ -65,6 +74,14 @@
     type StagedMedia,
   } from "../media/media-staging";
   import {
+    blankYarnDraft,
+    parseStoredYarnDraft,
+    validateYarnDraft,
+    yarnDraftFromDetail,
+    yarnWriteFromDraft,
+    type YarnDraft,
+  } from "./yarn-editor-state";
+  import {
     createYarn,
     deleteYarn,
     deleteYarnPhoto,
@@ -76,39 +93,8 @@
     type YarnWrite,
   } from "./yarn-api";
 
-  type Draft = {
-    name: string;
-    brand: string;
-    colorway: string;
-    dye_lot: string;
-    fiber_content: string;
-    weight_category: string;
-    recommended_needles: string;
-    weight_grams: string;
-    length_meters: string;
-    description: string;
-    notes: string;
-    washingInstructions: string;
-    washingSymbols: WashingSymbols;
-    link: string;
-  };
-
-  const blankDraft = (): Draft => ({
-    name: "",
-    brand: "",
-    colorway: "",
-    dye_lot: "",
-    fiber_content: "",
-    weight_category: "",
-    recommended_needles: "",
-    weight_grams: "",
-    length_meters: "",
-    description: "",
-    notes: "",
-    washingInstructions: "",
-    washingSymbols: {},
-    link: "",
-  });
+  type Draft = YarnDraft;
+  const blankDraft = blankYarnDraft;
 
   let {
     yarnId,
@@ -133,12 +119,15 @@
   let mediaBusy = $state(false);
   let deleting = $state(false);
   let deleteDialog = $state<ConfirmDialog | undefined>(undefined);
-  let conflictDialog = $state<ConfirmDialog | undefined>(undefined);
+  let conflictDialog = $state<ReturnType<typeof ConflictDialog>>();
   let conflictDialogBusy = $state(false);
   let conflictDialogError = $state("");
   let yarnForm = $state<HTMLFormElement | undefined>(undefined);
   let reload = $state(0);
-  let routeGeneration = 0;
+  const route = new RouteSession(() => ({
+    resourceId: yarnId,
+    userId,
+  }));
   /** What an import added to a new yarn: pictures to choose from and where it came from. */
   let importImages = $state<ImportImageChoice[]>([]);
   let importDraftId = $state<number | null>(null);
@@ -241,7 +230,7 @@
     const id = yarnId;
     const currentUserId = userId;
     reload;
-    const generation = ++routeGeneration;
+    const generation = route.begin();
     saving = false;
     mediaBusy = false;
     deleting = false;
@@ -258,7 +247,7 @@
       loadState = "ready";
       loadError = "";
       return () => {
-        if (routeGeneration === generation) routeGeneration += 1;
+        route.end(generation);
       };
     }
     if (currentUserId === null) {
@@ -266,7 +255,7 @@
       loadState = "error";
       loadError = t("Sign in to view your yarn.", locale);
       return () => {
-        if (routeGeneration === generation) routeGeneration += 1;
+        route.end(generation);
       };
     }
     const controller = new AbortController();
@@ -294,52 +283,37 @@
       });
     return () => {
       controller.abort();
-      if (routeGeneration === generation) routeGeneration += 1;
+      route.end(generation);
     };
   });
 
-  beforeNavigate(({ cancel, willUnload }) => {
-    if (willUnload) return;
-    if (
-      isDirty &&
-      typeof window !== "undefined" &&
-      !window.confirm(t("Leave without saving your yarn changes?", locale))
-    )
-      cancel();
+  const draftRestore = useDraftRestore<Draft>({
+    key: () => (userId === null ? null : draftKey("yarn", userId, yarnId)),
+    ready: () => loadState === "ready",
+    draft: () => draft,
+    isDirty: () => savedSnapshot !== JSON.stringify(draft),
+    base: () => loadedYarn?.updated_at ?? null,
+    validate: parseStoredYarnDraft,
   });
 
-  $effect(() => {
-    if (!isDirty || typeof window === "undefined") return;
-    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeUnload);
-    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
-  });
-
-  function draftFromYarn(yarn: YarnDetail): Draft {
-    return {
-      name: yarn.name,
-      brand: yarn.brand ?? "",
-      colorway: yarn.colorway ?? "",
-      dye_lot: yarn.dye_lot ?? "",
-      fiber_content: yarn.fiber_content ?? "",
-      weight_category: yarn.weight_category ?? "",
-      recommended_needles: yarn.recommended_needles ?? "",
-      weight_grams: yarn.weight_grams === null ? "" : String(yarn.weight_grams),
-      length_meters:
-        yarn.length_meters === null ? "" : String(yarn.length_meters),
-      description: yarn.description ?? "",
-      notes: yarn.notes ?? "",
-      washingInstructions: yarn.washing_instructions ?? "",
-      washingSymbols: yarn.washing_symbols ?? {},
-      link: yarn.link ?? "",
-    };
+  function restoreStoredDraft(): void {
+    const restored = draftRestore.restore();
+    if (!restored) return;
+    draft = restored;
+    fieldErrors = {};
   }
 
+  let leavePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+  useLeaveGuard({
+    isDirty: () => isDirty,
+    message: () => t("Leave without saving your yarn changes?", locale),
+    ask: (message) => leavePrompt?.ask(message) ?? Promise.resolve(true),
+    onLeave: () => draftRestore.clear(),
+  });
+  useUnloadWarning(() => isDirty);
+
   function applyLoadedYarn(yarn: YarnDetail) {
-    const nextDraft = draftFromYarn(yarn);
+    const nextDraft = yarnDraftFromDetail(yarn);
     loadedYarn = yarn;
     staged = emptyStaged();
     draft = nextDraft;
@@ -387,42 +361,27 @@
       ),
   );
 
-  function optionalText(value: string): string | null {
-    const cleaned = value.trim();
-    return cleaned ? cleaned : null;
-  }
-
-  function parseMeasurement(value: string, field: string): number | null {
-    const cleaned = value.trim();
-    if (!cleaned) return null;
-    const number = Number(cleaned);
-    if (!Number.isSafeInteger(number) || number < 0) {
-      fieldErrors[field] = t("Enter a whole number of zero or more.", locale);
-      return null;
-    }
-    return number;
-  }
-
   function makeWrite(): YarnWrite | null {
     fieldErrors = {};
     serverError = "";
     statusMessage = "";
-    const name = draft.name.trim();
-    if (!name) fieldErrors.name = t("Enter a yarn name.", locale);
-    else if (name.length > 256)
+    const errors = validateYarnDraft(draft);
+    if (errors.name === "required")
+      fieldErrors.name = t("Enter a yarn name.", locale);
+    else if (errors.name === "too_long")
       fieldErrors.name = t("Use 256 characters or fewer.", locale);
-    const weightGrams = parseMeasurement(draft.weight_grams, "weight_grams");
-    const lengthMeters = parseMeasurement(draft.length_meters, "length_meters");
-    const link = optionalText(draft.link);
-    if (link) {
-      try {
-        const url = new URL(link);
-        if (url.protocol !== "http:" && url.protocol !== "https:")
-          throw new Error("scheme");
-      } catch {
-        fieldErrors.link = t("Enter a complete http or https URL.", locale);
-      }
-    }
+    if (errors.weight_grams)
+      fieldErrors.weight_grams = t(
+        "Enter a whole number of zero or more.",
+        locale,
+      );
+    if (errors.length_meters)
+      fieldErrors.length_meters = t(
+        "Enter a whole number of zero or more.",
+        locale,
+      );
+    if (errors.link)
+      fieldErrors.link = t("Enter a complete http or https URL.", locale);
     if (Object.keys(fieldErrors).length > 0) return null;
     const imageUrls =
       yarnId === null && allowExternalImages
@@ -431,24 +390,10 @@
             .map((image) => image.url.trim())
             .filter(Boolean)
         : [];
-    return {
-      name,
-      description: optionalText(draft.description),
-      brand: optionalText(draft.brand),
-      colorway: optionalText(draft.colorway),
-      dye_lot: optionalText(draft.dye_lot),
-      fiber_content: optionalText(draft.fiber_content),
-      weight_category: optionalText(draft.weight_category),
-      recommended_needles: optionalText(draft.recommended_needles),
-      weight_grams: weightGrams,
-      length_meters: lengthMeters,
-      notes: optionalText(draft.notes),
-      washing_instructions: draft.washingInstructions.trim(),
-      washing_symbols: draft.washingSymbols,
-      link,
-      is_ai_enhanced: loadedYarn?.is_ai_enhanced ?? importAi,
-      ...(imageUrls.length ? { image_urls: imageUrls } : {}),
-    };
+    return yarnWriteFromDraft(draft, {
+      isAiEnhanced: loadedYarn?.is_ai_enhanced ?? importAi,
+      imageUrls,
+    });
   }
 
   async function submit(event: SubmitEvent) {
@@ -463,7 +408,7 @@
     )
       return;
     const id = yarnId;
-    const generation = routeGeneration;
+    const generation = route.generation;
     const value = makeWrite();
     if (!value) {
       await focusFirstValidationError(id, currentSession.user.id, generation);
@@ -483,7 +428,7 @@
     if (!currentSession?.user || saving || mediaBusy || deleting) return;
     const id = yarnId;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     let focusServerErrors = false;
     const importedDraftId = id === null ? importDraftId : null;
     saving = true;
@@ -703,7 +648,7 @@
     )
       return;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     deleting = true;
     deleteError = "";
     try {
@@ -735,9 +680,7 @@
     ownerId: number,
     generation: number,
   ): boolean {
-    return (
-      yarnId === id && userId === ownerId && routeGeneration === generation
-    );
+    return route.isCurrent(id, ownerId, generation);
   }
 
   function useLatestValues() {
@@ -753,7 +696,7 @@
     if (!currentSession?.user || id === null || !conflict || conflictDialogBusy)
       return;
     const ownerId = currentSession.user.id;
-    const generation = routeGeneration;
+    const generation = route.generation;
     if (!isCurrentRoute(id, ownerId, generation) || conflictYarn !== conflict)
       return;
     conflictDialogBusy = true;
@@ -782,7 +725,7 @@
   }
 
   async function reloadAfterMediaChange(id: number, ownerId: number) {
-    const generation = routeGeneration;
+    const generation = route.generation;
     if (!isCurrentRoute(id, ownerId, generation)) return;
     if (isDirty) {
       throw new Error(
@@ -813,17 +756,15 @@
     statusMessage = "";
   }
 
-  async function focusFirstValidationError(
+  function focusFirstValidationError(
     id: number | null,
     ownerId: number,
     generation: number,
   ): Promise<void> {
-    await tick();
-    if (!isCurrentRoute(id, ownerId, generation)) return;
-    const target = yarnForm?.querySelector<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >('[aria-invalid="true"]');
-    if (target?.isConnected) target.focus();
+    return focusInvalidField(
+      () => yarnForm,
+      () => isCurrentRoute(id, ownerId, generation),
+    );
   }
 
   function fieldId(field: keyof Draft): string {
@@ -1009,6 +950,13 @@
       novalidate
       onsubmit={(event) => void submit(event)}
     >
+      {#if draftRestore.offer}
+        <DraftRestoreBanner
+          disabled={saving}
+          onrestore={restoreStoredDraft}
+          ondiscard={() => draftRestore.discard()}
+        />
+      {/if}
       <fieldset
         disabled={saving || mediaBusy || deleting || createdYarn !== null}
       >
@@ -1390,44 +1338,15 @@
       </section>
     {/if}
   </main>
-  <ConfirmDialog
+  <ConflictDialog
     bind:this={conflictDialog}
     titleId="load-latest-yarn-title"
-    title={t(
-      "Replace your unsaved edits with the latest saved version?",
-      locale,
-    )}
     busy={conflictDialogBusy}
-  >
-    {#snippet children()}
-      {#if conflictDialogError}<p class="error-text" role="alert">
-          {conflictDialogError}
-        </p>{/if}
-    {/snippet}
-    {#snippet actions()}
-      <Button
-        variant="secondary"
-        icon="cancel"
-        type="button"
-        disabled={conflictDialogBusy}
-        onclick={() => {
-          conflictDialogError = "";
-          untrack(() => conflictDialog?.close());
-        }}
-      >
-        {t("Cancel", locale)}
-      </Button>
-      <Button
-        variant="primary"
-        icon="refresh"
-        type="button"
-        disabled={conflictDialogBusy || !conflictYarn}
-        onclick={confirmLoadLatestValues}
-      >
-        {t("Load latest values", locale)}
-      </Button>
-    {/snippet}
-  </ConfirmDialog>
+    error={conflictDialogError}
+    canConfirm={conflictYarn !== null}
+    oncancel={() => (conflictDialogError = "")}
+    onconfirm={() => void confirmLoadLatestValues()}
+  />
   {#if loadedYarn}
     {@const yarnToDelete = loadedYarn}
     <ConfirmDialog
@@ -1475,6 +1394,7 @@
     </ConfirmDialog>
   {/if}
 {/if}
+<ConfirmPrompt bind:this={leavePrompt} titleId="leave-yarn-title" />
 
 <style>
   .editor,

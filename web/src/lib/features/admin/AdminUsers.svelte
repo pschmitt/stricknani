@@ -1,7 +1,9 @@
 <script lang="ts">
   import SharedButton from "#lib/components/Button.svelte";
   import ConfirmDialog from "#lib/components/ConfirmDialog.svelte";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
+  import { useLeaveGuard } from "#lib/leave-guard.svelte.ts";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { onDestroy, onMount, tick, untrack } from "svelte";
@@ -123,16 +125,21 @@
     };
   });
 
-  beforeNavigate(({ cancel }) => {
-    if (
-      hasPasswordDraft() &&
-      typeof window !== "undefined" &&
-      !window.confirm(
-        t("Leave administrator settings without saving the password?", locale),
-      )
-    )
-      cancel();
+  let leavePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+  useLeaveGuard({
+    isDirty: () => hasPasswordDraft(),
+    message: () =>
+      t("Leave administrator settings without saving the password?", locale),
+    ask: (message) => leavePrompt?.ask(message) ?? Promise.resolve(true),
   });
+
+  function confirmDiscardPassword(): Promise<boolean> {
+    return (
+      leavePrompt?.ask(t("Discard this password draft?", locale), {
+        confirmLabel: t("Discard", locale),
+      }) ?? Promise.resolve(true)
+    );
+  }
 
   $effect(() => {
     const ownerId = userId;
@@ -298,16 +305,12 @@
     createPasswordError = "";
   }
 
-  function closeDialog(
+  async function closeDialog(
     dialog: HTMLDialogElement | null,
     passwordDraft: string,
   ) {
     if (operation !== null) return;
-    if (
-      passwordDraft &&
-      !window.confirm(t("Discard this password draft?", locale))
-    )
-      return;
+    if (passwordDraft && !(await confirmDiscardPassword())) return;
     if (dialog === createDialog) {
       createPassword = "";
       createEmail = "";
@@ -328,11 +331,12 @@
       return;
     }
     event.preventDefault();
-    if (window.confirm(t("Discard this password draft?", locale))) {
+    void confirmDiscardPassword().then((discard) => {
+      if (!discard) return;
       createPassword = "";
       createEmail = "";
       createDialog?.close();
-    }
+    });
   }
 
   function onActiveCancel(event: Event) {
@@ -353,11 +357,12 @@
       return;
     }
     event.preventDefault();
-    if (window.confirm(t("Discard this password draft?", locale))) {
+    void confirmDiscardPassword().then((discard) => {
+      if (!discard) return;
       resetPasswordValue = "";
       resetTarget = null;
       resetDialog?.close();
-    }
+    });
   }
 
   async function createUser(event: SubmitEvent) {
@@ -650,6 +655,8 @@
 </script>
 
 <svelte:head><title>Stricknani · {t("Admin", locale)}</title></svelte:head>
+
+<ConfirmPrompt bind:this={leavePrompt} titleId="leave-admin-title" />
 
 <section
   class="admin-page page-container page-container--wide"
@@ -1126,6 +1133,16 @@
     {#if resetError}<p class="notice notice-error" role="alert">
         {resetError}
       </p>{/if}
+    <input
+      type="text"
+      name="username"
+      autocomplete="username"
+      value={resetTarget?.email ?? ""}
+      readonly
+      hidden
+      aria-hidden="true"
+      tabindex="-1"
+    />
     <label for="admin-reset-password">
       {t("New temporary password", locale)}
     </label>

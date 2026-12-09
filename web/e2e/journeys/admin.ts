@@ -18,6 +18,7 @@ import {
 
 import {
   AcceptanceFailure,
+  answerConfirmPrompt,
   check,
   fillMarkdownField,
   playwrightErrorCategory,
@@ -1753,10 +1754,8 @@ async function runAcceptance(
       return event.defaultPrevented;
     });
     check(unloadGuarded, "an unsaved password did not guard document unload");
-    page.once("dialog", (dialog) => {
-      void dialog.accept();
-    });
     await createDialog.getByRole("button", { name: "Cancel" }).click();
+    await answerConfirmPrompt(page, true);
     check(
       await createOpener.evaluate(
         (element) => element === document.activeElement,

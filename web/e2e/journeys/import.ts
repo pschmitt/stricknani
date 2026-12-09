@@ -5,17 +5,12 @@ import { closeBrowser } from "../lib/common";
 import { chmodSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import type {
-  ConsoleMessage,
-  Dialog,
-  Page,
-  Response,
-  Route,
-} from "@playwright/test";
+import type { ConsoleMessage, Page, Response, Route } from "@playwright/test";
 import { errors } from "@playwright/test";
 
 import {
   AcceptanceFailure,
+  answerConfirmPrompt,
   check,
   delayApiRequests,
   fillMarkdownField,
@@ -152,12 +147,6 @@ export async function runImportJourney(
     ) {
       cspErrors += 1;
     }
-  };
-
-  const dismissNext = (page: Page): void => {
-    page.once("dialog", (dialog: Dialog) => {
-      void dialog.dismiss();
-    });
   };
 
   markStage("launching Chromium");
@@ -427,8 +416,8 @@ export async function runImportJourney(
     markStage("checking source and edits preservation after network failure");
     await projectName.fill("Edited title retained after failure");
     markStage("cancelling replacement of a dirty editor");
-    dismissNext(page);
     await page.getByRole("button", { name: "Import something else" }).click();
+    await answerConfirmPrompt(page, false);
     check(
       (await projectName.inputValue()) ===
         "Edited title retained after failure" &&
@@ -437,10 +426,8 @@ export async function runImportJourney(
           .isVisible()),
       "cancelling the replacement discarded the filled editor",
     );
-    page.once("dialog", (dialog: Dialog) => {
-      void dialog.accept();
-    });
     await page.getByRole("button", { name: "Import something else" }).click();
+    await answerConfirmPrompt(page, true);
     await page
       .getByLabel("Pattern text or instructions")
       .waitFor({ state: "visible" });
@@ -459,10 +446,8 @@ export async function runImportJourney(
       }
     };
     await page.route("**/api/v2/imports/drafts", failNextStart);
-    page.once("dialog", (dialog: Dialog) => {
-      void dialog.accept();
-    });
     await page.getByRole("button", { name: "Import", exact: true }).click();
+    await answerConfirmPrompt(page, true);
     await page.getByRole("alert").first().waitFor({ state: "visible" });
     check(failedOnce, "network failure route was not exercised");
     check(
@@ -475,11 +460,11 @@ export async function runImportJourney(
     await page.unroute("**/api/v2/imports/drafts", failNextStart);
 
     markStage("checking the unsaved editor navigation guard");
-    dismissNext(page);
     await page
       .locator(".mobile-navigation")
       .getByRole("link", { name: "Yarns", exact: true })
       .click();
+    await answerConfirmPrompt(page, false);
     check(
       pathOf(page.url()) === "/app/projects/new" &&
         (await projectName.inputValue()) ===
@@ -534,13 +519,11 @@ export async function runImportJourney(
     });
 
     markStage("leaving the editor: the import waits for review");
-    page.once("dialog", (dialog: Dialog) => {
-      void dialog.accept();
-    });
     await page
       .locator(".mobile-navigation")
       .getByRole("link", { name: "Projects", exact: true })
       .click();
+    await answerConfirmPrompt(page, true);
     await page.waitForURL("**/app/projects");
     const waiting = page.getByTestId("import-drafts");
     await waiting.waitFor({ state: "visible" });

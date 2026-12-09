@@ -1,4 +1,5 @@
 import { ApiError, apiRequest, type SessionData } from "#lib/api.ts";
+import { t } from "#lib/i18n.svelte.ts";
 
 export interface OrderedItem {
   id: number;
@@ -157,7 +158,11 @@ export async function putOrder(
     !Array.isArray((data as ReorderResult).ids) ||
     typeof (data as ReorderResult).updated_at !== "string"
   )
-    throw new ApiError("Unexpected server response.", 502, "invalid_response");
+    throw new ApiError(
+      t("The server returned an unexpected response."),
+      502,
+      "invalid_response",
+    );
   return data as ReorderResult;
 }
 
