@@ -390,31 +390,54 @@ async fn rejected_reset_and_last_admin_disable_leave_password_and_tokens_unchang
 }
 
 #[tokio::test]
-async fn admin_password_recovery_enables_password_capability_and_preserves_disabled_status() {
+async fn admin_password_reset_enables_password_login_only_when_asked_and_preserves_disabled_status()
+{
     let fixture = fixture().await;
     sqlx::query("UPDATE users SET active = 0, password_enabled = 0 WHERE id = ?")
         .bind(fixture.member_id)
         .execute(&fixture.pool)
         .await
         .unwrap();
+    let uri = format!("/api/v2/admin/users/{}/reset-password", fixture.member_id);
+    let capabilities = || {
+        sqlx::query_as::<_, (i64, i64)>("SELECT active, password_enabled FROM users WHERE id = ?")
+            .bind(fixture.member_id)
+            .fetch_one(&fixture.pool)
+    };
+
+    // The default must not switch a login method on for a single-sign-on account.
     let reset = fixture
         .app
         .clone()
         .oneshot(admin_request(
             "POST",
-            &format!("/api/v2/admin/users/{}/reset-password", fixture.member_id),
+            &uri,
             r#"{"new_password":"recovered-local-password-long"}"#,
         ))
         .await
         .unwrap();
     assert_eq!(reset.status(), StatusCode::OK);
-    let capabilities: (i64, i64) =
-        sqlx::query_as("SELECT active, password_enabled FROM users WHERE id = ?")
-            .bind(fixture.member_id)
-            .fetch_one(&fixture.pool)
-            .await
-            .unwrap();
-    assert_eq!(capabilities, (0, 1));
+    let body = reset.into_body().collect().await.unwrap().to_bytes();
+    let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(json["data"]["password_enabled"], false);
+    assert_eq!(capabilities().await.unwrap(), (0, 0));
+
+    // Recovery of a locked-out account is an explicit choice.
+    let reset = fixture
+        .app
+        .clone()
+        .oneshot(admin_request(
+            "POST",
+            &uri,
+            r#"{"new_password":"recovered-local-password-long","enable_password":true}"#,
+        ))
+        .await
+        .unwrap();
+    assert_eq!(reset.status(), StatusCode::OK);
+    let body = reset.into_body().collect().await.unwrap().to_bytes();
+    let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(json["data"]["password_enabled"], true);
+    assert_eq!(capabilities().await.unwrap(), (0, 1));
     let live_tokens: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM api_tokens WHERE user_id = ? AND revoked_at IS NULL",
     )
