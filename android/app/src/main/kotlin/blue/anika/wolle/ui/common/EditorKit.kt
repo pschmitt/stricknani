@@ -101,8 +101,10 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -900,6 +902,10 @@ fun StagedRemovalList(photos: List<StagedPhoto>, modifier: Modifier = Modifier) 
 /** "Discard your changes?" - shown when leaving an editor with unsaved edits. */
 @Composable
 fun DiscardChangesDialog(onKeepEditing: () -> Unit, onDiscard: () -> Unit) {
+    // Leaving drops the field focus first: otherwise the focused field takes focus back when the
+    // dialog closes and the keyboard opens over the screen the editor returns to.
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     AlertDialog(
         onDismissRequest = onKeepEditing,
         title = { Text(stringResource(R.string.editor_discard_title)) },
@@ -910,7 +916,13 @@ fun DiscardChangesDialog(onKeepEditing: () -> Unit, onDiscard: () -> Unit) {
             }
         },
         dismissButton = {
-            TextButton(onClick = onDiscard) {
+            TextButton(
+                onClick = {
+                    focusManager.clearFocus(force = true)
+                    keyboard?.hide()
+                    onDiscard()
+                }
+            ) {
                 Text(
                     stringResource(R.string.editor_discard_confirm),
                     color = MaterialTheme.colorScheme.error,
