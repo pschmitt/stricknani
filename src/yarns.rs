@@ -198,6 +198,10 @@ pub(crate) enum YarnError {
     Database,
     Invalid(&'static str),
     Conflict(Box<YarnResponse>),
+    /// The owner's item quota (`USER_ITEM_QUOTA`) is used up.
+    QuotaExceeded,
+    /// An `Idempotency-Key` repeat: the yarn this key already created.
+    IdempotentReplay(i64),
 }
 
 async fn yarn_grant(
@@ -237,6 +241,11 @@ impl YarnError {
                 StatusCode::CONFLICT,
                 serde_json::to_value(*yarn).unwrap_or(serde_json::Value::Null),
             ),
+            Self::QuotaExceeded => {
+                error_response(StatusCode::UNPROCESSABLE_ENTITY, json!("quota_exceeded"))
+            }
+            // Only API v2 sends an idempotency key.
+            Self::IdempotentReplay(_) => database_error(),
         }
     }
 }
@@ -483,6 +492,17 @@ pub(crate) async fn create_for_owner(
     user_id: i64,
     payload: YarnWriteRequest,
 ) -> Result<YarnResponse, YarnError> {
+    create_for_owner_idempotent(state, user_id, payload, None).await
+}
+
+/// Like [`create_for_owner`]; with a key, a repeat of the same key returns
+/// `YarnError::IdempotentReplay(id)` instead of creating a second yarn.
+pub(crate) async fn create_for_owner_idempotent(
+    state: &AppState,
+    user_id: i64,
+    payload: YarnWriteRequest,
+    key: Option<&crate::idempotency::IdempotencyKey>,
+) -> Result<YarnResponse, YarnError> {
     let name = clean_name(&payload.name);
     let audit_changes = audit::changes_from_items(yarn_audit_changes(None, &payload, &name));
     let prepared_images =
@@ -496,6 +516,22 @@ pub(crate) async fn create_for_owner(
     let mut tx = crate::db::begin_write(&state.pool)
         .await
         .map_err(|_| YarnError::Database)?;
+    if let Some(key) = key
+        && let Some(existing) =
+            crate::idempotency::lookup(&mut tx, user_id, crate::idempotency::Kind::Yarn, key)
+                .await
+                .map_err(|_| YarnError::Database)?
+    {
+        let _ = tx.rollback().await;
+        return Err(YarnError::IdempotentReplay(existing));
+    }
+    if !crate::quota::items_allowed(&mut tx, &state.quotas, user_id)
+        .await
+        .map_err(|_| YarnError::Database)?
+    {
+        let _ = tx.rollback().await;
+        return Err(YarnError::QuotaExceeded);
+    }
     let result = sqlx::query(
         "INSERT INTO yarns (owner_id, name, description, brand, colorway, dye_lot, \
          fiber_content, weight_category, recommended_needles, weight_grams, length_meters, \
@@ -523,6 +559,13 @@ pub(crate) async fn create_for_owner(
     .execute(&mut *tx)
     .await;
     let id = result.map_err(|_| YarnError::Database)?.last_insert_rowid();
+    if let Some(key) = key
+        && crate::idempotency::record(&mut tx, user_id, crate::idempotency::Kind::Yarn, key, id)
+            .await
+            .is_err()
+    {
+        return Err(YarnError::Database);
+    }
     if audit::record_with_data(
         &mut tx,
         user_id,

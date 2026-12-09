@@ -371,6 +371,21 @@ in
       description = "The WebAuthn relying-party ID: one of the trusted host names or a parent domain of one. Sets PASSKEY_RP_ID. Defaults to the primary host name, so that the loopback names in the trusted hosts are never picked. Passkeys are bound to it, so changing it later makes every registered passkey unusable. Only this host and its subdomains can use passkeys; aliases outside it cannot. Android's Credential Manager checks /.well-known/assetlinks.json on the RP ID host, so a parent domain works only if that host serves the file. Null: the server picks the first real DNS name in the trusted hosts.";
     };
 
+    quotas = {
+      mediaMegabytes = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        example = 2048;
+        description = "Most media (photos and attachments) one account may store, in MB. Sets USER_MEDIA_QUOTA_MB. Null: unlimited.";
+      };
+      items = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        example = 500;
+        description = "Most projects plus yarns one account may own (trashed ones do not count). Sets USER_ITEM_QUOTA. Null: unlimited.";
+      };
+    };
+
     registration.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -660,6 +675,12 @@ in
         }
         // lib.optionalAttrs (cfg.passkeys.rpId != null) {
           PASSKEY_RP_ID = cfg.passkeys.rpId;
+        }
+        // lib.optionalAttrs (cfg.quotas.mediaMegabytes != null) {
+          USER_MEDIA_QUOTA_MB = toString cfg.quotas.mediaMegabytes;
+        }
+        // lib.optionalAttrs (cfg.quotas.items != null) {
+          USER_ITEM_QUOTA = toString cfg.quotas.items;
         }
         // lib.optionalAttrs (cfg.android.appLinkFingerprints != [ ]) {
           ANDROID_APP_LINK_FINGERPRINTS = lib.concatStringsSep "," cfg.android.appLinkFingerprints;

@@ -278,6 +278,20 @@ fn project_error(error: ProjectError) -> Response {
             None,
             Some((*project).into()),
         ),
+        ProjectError::QuotaExceeded => (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "quota_exceeded",
+            "Item quota exceeded",
+            None,
+            None,
+        ),
+        ProjectError::IdempotentReplay(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "internal_error",
+            "Request failed",
+            None,
+            None,
+        ),
         ProjectError::ImageImportUnavailable => (
             StatusCode::NOT_IMPLEMENTED,
             "image_import_unavailable",
@@ -446,19 +460,77 @@ async fn create_project(
     if let Some(response) = validate_project(&payload) {
         return response;
     }
-    match project_service::create_for_owner_with_tag_policy(
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
+    if let Some(key) = &key {
+        match existing_project(&state, user_id, key).await {
+            Ok(Some(response)) => return response,
+            Ok(None) => {}
+            Err(response) => return *response,
+        }
+    }
+    match project_service::create_for_owner_idempotent(
         &state.app,
         user_id,
         payload,
         TagPolicy::PreserveLabels,
+        key.as_ref(),
     )
     .await
     {
-        Ok(project) => match project_dto_v2(&state, user_id, project).await {
-            Ok(project) => (StatusCode::CREATED, Json(Envelope { data: project })).into_response(),
-            Err(_) => project_error(ProjectError::Database),
-        },
+        Ok(project) => created_project(&state, user_id, project).await,
+        Err(ProjectError::IdempotentReplay(id)) => replay_project(&state, user_id, id).await,
         Err(error) => project_error(error),
+    }
+}
+
+async fn created_project(state: &ApiV2State, user_id: i64, project: ProjectResponse) -> Response {
+    match project_dto_v2(state, user_id, project).await {
+        Ok(project) => (StatusCode::CREATED, Json(Envelope { data: project })).into_response(),
+        Err(_) => project_error(ProjectError::Database),
+    }
+}
+
+/// The response of an earlier create with this key, when there is one.
+async fn existing_project(
+    state: &ApiV2State,
+    user_id: i64,
+    key: &crate::idempotency::IdempotencyKey,
+) -> Result<Option<Response>, Box<Response>> {
+    let mut conn = state
+        .app
+        .pool
+        .acquire()
+        .await
+        .map_err(|_| Box::new(project_error(ProjectError::Database)))?;
+    let id = crate::idempotency::lookup(&mut conn, user_id, crate::idempotency::Kind::Project, key)
+        .await
+        .map_err(|_| Box::new(project_error(ProjectError::Database)))?;
+    drop(conn);
+    match id {
+        Some(id) => Ok(Some(replay_project(state, user_id, id).await)),
+        None => Ok(None),
+    }
+}
+
+/// Repeat of a create: the existing project with the original `201`, or `409` once it was
+/// deleted or trashed.
+async fn replay_project(state: &ApiV2State, user_id: i64, id: i64) -> Response {
+    match project_service::load_project_with_tag_policy(
+        &state.app,
+        user_id,
+        id,
+        TagPolicy::PreserveLabels,
+    )
+    .await
+    {
+        Ok(Some(project)) if project.trashed_at.is_none() => {
+            created_project(state, user_id, project).await
+        }
+        Ok(_) => crate::idempotency::key_reused_response(),
+        Err(_) => project_error(ProjectError::Database),
     }
 }
 

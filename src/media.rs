@@ -155,6 +155,8 @@ struct Upload {
     original_filename: String,
     alt_text: String,
     claimed_content_type: Option<String>,
+    /// Keeps the upload slot until the upload has been processed and stored.
+    _slot: tokio::sync::OwnedSemaphorePermit,
 }
 
 #[derive(Debug)]
@@ -618,6 +620,9 @@ fn legacy_media_error(error: MediaOperationError) -> Response {
         MediaOperationError::NotFound(detail) => not_found(detail),
         MediaOperationError::ServiceUnavailable => StatusCode::SERVICE_UNAVAILABLE.into_response(),
         MediaOperationError::Upload(error) => upload_error(error),
+        MediaOperationError::QuotaExceeded => {
+            error_response(StatusCode::PAYLOAD_TOO_LARGE, "quota_exceeded")
+        }
         MediaOperationError::InvalidAltText => error_response(
             StatusCode::UNPROCESSABLE_ENTITY,
             "The description is too long",
@@ -688,6 +693,8 @@ pub(crate) enum MediaOperationError {
     Forbidden,
     ServiceUnavailable,
     Upload(UploadError),
+    /// The owner's media quota (`USER_MEDIA_QUOTA_MB`) is used up.
+    QuotaExceeded,
     /// The new description is longer than `MAX_ALT_TEXT_BYTES`.
     InvalidAltText,
     Database,
@@ -1340,6 +1347,21 @@ pub(crate) async fn upload_project_image(
             return Err(MediaOperationError::Database);
         }
     };
+    match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, prepared.bytes.len() as i64)
+        .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(MediaOperationError::QuotaExceeded);
+        }
+        Err(_) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(MediaOperationError::Database);
+        }
+    }
     match verify_image_target(&mut tx, user_id, project_id, step_id).await {
         Ok(true) => {}
         Ok(false) => {
@@ -1851,6 +1873,19 @@ async fn store_project_attachment(
             return Err(MediaOperationError::Database);
         }
     };
+    match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, bytes.len() as i64).await {
+        Ok(true) => {}
+        Ok(false) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(MediaOperationError::QuotaExceeded);
+        }
+        Err(_) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(MediaOperationError::Database);
+        }
+    }
     match verify_project_target(&mut tx, user_id, project_id).await {
         Ok(true) => {}
         Ok(false) => {
@@ -2038,6 +2073,21 @@ pub(crate) async fn upload_yarn_photo_for_owner(
             return Err(MediaOperationError::Database);
         }
     };
+    match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, prepared.bytes.len() as i64)
+        .await
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "yarns", yarn_id, &files).await;
+            return Err(MediaOperationError::QuotaExceeded);
+        }
+        Err(_) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "yarns", yarn_id, &files).await;
+            return Err(MediaOperationError::Database);
+        }
+    }
     let owner = sqlx::query_scalar::<_, i64>("SELECT owner_id FROM yarns WHERE id = ?")
         .bind(yarn_id)
         .fetch_optional(&mut *tx)
@@ -2916,11 +2966,132 @@ async fn serve_registered(
         Ok(None) => return StatusCode::NOT_FOUND.into_response(),
         Err(_) => return StatusCode::NOT_FOUND.into_response(),
     };
-    let bytes = match tokio::fs::read(path).await {
-        Ok(bytes) => bytes,
-        Err(_) => return StatusCode::NOT_FOUND.into_response(),
+    stream_registered_file(
+        headers,
+        &path,
+        &row.filename,
+        thumbnail,
+        &content_type,
+        attachment,
+    )
+    .await
+}
+
+/// Registered project and yarn media is private to the signed-in user's browser and revalidated
+/// every five minutes with a strong ETag: share revocation takes effect within that window, and
+/// unchanged files cost a `304` instead of the bytes.
+const REGISTERED_MEDIA_CACHE_CONTROL: &str = "private, max-age=300, must-revalidate";
+
+/// A strong validator from what identifies the stored bytes: the opaque file name, which variant
+/// (original or thumbnail) it is, and the file's size and modification time.
+fn media_etag(
+    filename: &str,
+    thumbnail: bool,
+    len: u64,
+    modified: Option<std::time::SystemTime>,
+) -> String {
+    use sha2::{Digest, Sha256};
+    let nanos = modified
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |duration| duration.as_nanos());
+    let mut hasher = Sha256::new();
+    hasher.update(if thumbnail { b"t:" } else { b"o:" });
+    hasher.update(filename.as_bytes());
+    hasher.update(len.to_le_bytes());
+    hasher.update(nanos.to_le_bytes());
+    let digest = hasher.finalize();
+    format!("\"{}\"", hex::encode(&digest[..16]))
+}
+
+/// Whether an `If-None-Match` header matches the entity tag (weak comparison, `*` matches).
+fn if_none_match_matches(headers: &HeaderMap, etag: &str) -> bool {
+    let Some(value) = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|value| value.to_str().ok())
+    else {
+        return false;
     };
-    media_response(&row.filename, &content_type, attachment, bytes)
+    value.split(',').map(str::trim).any(|candidate| {
+        candidate == "*" || candidate.strip_prefix("W/").unwrap_or(candidate) == etag
+    })
+}
+
+async fn stream_registered_file(
+    request_headers: &HeaderMap,
+    path: &Path,
+    filename: &str,
+    thumbnail: bool,
+    content_type: &str,
+    attachment: bool,
+) -> Response {
+    use tokio_stream::wrappers::ReceiverStream;
+
+    let Ok(mut file) = tokio::fs::File::open(path).await else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let Ok(metadata) = file.metadata().await else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let etag = media_etag(
+        filename,
+        thumbnail,
+        metadata.len(),
+        metadata.modified().ok(),
+    );
+    let mut response = if if_none_match_matches(request_headers, &etag) {
+        let mut response = Response::new(Body::empty());
+        *response.status_mut() = StatusCode::NOT_MODIFIED;
+        response
+    } else {
+        let (sender, receiver) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(2);
+        tokio::spawn(async move {
+            loop {
+                let mut chunk = vec![0_u8; 64 * 1024];
+                match file.read(&mut chunk).await {
+                    Ok(0) => break,
+                    Ok(read) => {
+                        chunk.truncate(read);
+                        if sender.send(Ok(chunk)).await.is_err() {
+                            break;
+                        }
+                    }
+                    Err(error) => {
+                        let _ = sender.send(Err(error)).await;
+                        break;
+                    }
+                }
+            }
+        });
+        let mut response = Response::new(Body::from_stream(ReceiverStream::new(receiver)));
+        let headers = response.headers_mut();
+        if let Ok(value) = HeaderValue::from_str(content_type) {
+            headers.insert(header::CONTENT_TYPE, value);
+        }
+        headers.insert(header::CONTENT_LENGTH, HeaderValue::from(metadata.len()));
+        let disposition = if attachment { "attachment" } else { "inline" };
+        if let Ok(value) = HeaderValue::from_str(&format!("{disposition}; filename=\"{filename}\""))
+        {
+            headers.insert(header::CONTENT_DISPOSITION, value);
+        }
+        response
+    };
+    let headers = response.headers_mut();
+    headers.insert(
+        HeaderName::from_static("x-content-type-options"),
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(REGISTERED_MEDIA_CACHE_CONTROL),
+    );
+    headers.insert(
+        header::VARY,
+        HeaderValue::from_static("Cookie, Authorization"),
+    );
+    if let Ok(value) = HeaderValue::from_str(&etag) {
+        headers.insert(header::ETAG, value);
+    }
+    response
 }
 
 #[derive(Debug)]
@@ -3043,6 +3214,10 @@ pub(crate) async fn project_media(
     .bind(project_id)
     .fetch_all(pool)
     .await?;
+    project_media_from_rows(rows)
+}
+
+fn project_media_from_rows(rows: Vec<MediaRow>) -> Result<(Vec<Value>, Vec<Value>), sqlx::Error> {
     let mut images = Vec::new();
     let mut attachments = Vec::new();
     for row in rows {
@@ -3061,6 +3236,58 @@ pub(crate) async fn project_media(
     Ok((images, attachments))
 }
 
+/// [`project_media`] for many projects in one query. `projects` pairs each project id with the
+/// owner whose media is shown; the map has an entry for every pair.
+pub(crate) async fn project_media_batch(
+    pool: &SqlitePool,
+    projects: &[(i64, i64)],
+) -> Result<HashMap<i64, (Vec<Value>, Vec<Value>)>, sqlx::Error> {
+    let mut grouped = group_media_rows(pool, projects, "project_id", "ORDER BY id").await?;
+    projects
+        .iter()
+        .map(|(project_id, _)| {
+            let rows = grouped.remove(project_id).unwrap_or_default();
+            Ok((*project_id, project_media_from_rows(rows)?))
+        })
+        .collect()
+}
+
+/// One query for the media rows of many parents, kept in `order` and grouped by parent id; rows
+/// of another owner than the pair's are dropped, like the per-parent queries do.
+async fn group_media_rows(
+    pool: &SqlitePool,
+    parents: &[(i64, i64)],
+    column: &'static str,
+    order: &'static str,
+) -> Result<HashMap<i64, Vec<MediaRow>>, sqlx::Error> {
+    let mut grouped: HashMap<i64, Vec<MediaRow>> = HashMap::new();
+    if parents.is_empty() {
+        return Ok(grouped);
+    }
+    let owners: HashMap<i64, i64> = parents.iter().copied().collect();
+    let mut query =
+        QueryBuilder::<Sqlite>::new(format!("SELECT * FROM media_files WHERE {column} IN ("));
+    let mut separated = query.separated(",");
+    for (parent_id, _) in parents {
+        separated.push_bind(*parent_id);
+    }
+    separated.push_unseparated(") ");
+    query.push(order);
+    let rows = query.build_query_as::<MediaRow>().fetch_all(pool).await?;
+    for row in rows {
+        let parent_id = if column == "project_id" {
+            row.project_id
+        } else {
+            row.yarn_id
+        };
+        let Some(parent_id) = parent_id else { continue };
+        if owners.get(&parent_id) == Some(&row.owner_id) {
+            grouped.entry(parent_id).or_default().push(row);
+        }
+    }
+    Ok(grouped)
+}
+
 /// Return ordered v2 media DTOs and the canonical project cover preview.
 pub(crate) async fn project_media_v2(
     pool: &SqlitePool,
@@ -3076,6 +3303,37 @@ pub(crate) async fn project_media_v2(
     .bind(project_id)
     .fetch_all(pool)
     .await?;
+    project_media_v2_from_rows(rows)
+}
+
+/// [`project_media_v2`] for many projects in one query (`(project_id, owner_id)` pairs).
+pub(crate) async fn project_media_v2_batch(
+    pool: &SqlitePool,
+    projects: &[(i64, i64)],
+) -> Result<HashMap<i64, (Vec<Value>, Vec<Value>, Option<String>)>, sqlx::Error> {
+    let mut grouped = group_media_rows(
+        pool,
+        projects,
+        "project_id",
+        "ORDER BY CASE kind WHEN 'title' THEN 0 WHEN 'step' THEN 1 ELSE 2 END, \
+                  step_id, position, id",
+    )
+    .await?;
+    projects
+        .iter()
+        .map(|(project_id, _)| {
+            let rows = grouped.remove(project_id).unwrap_or_default();
+            Ok((*project_id, project_media_v2_from_rows(rows)?))
+        })
+        .collect()
+}
+
+/// Images, attachments and the cover preview URL of one project.
+type ProjectMediaV2 = (Vec<Value>, Vec<Value>, Option<String>);
+
+fn project_media_v2_from_rows(
+    rows: Vec<MediaRow>,
+) -> Result<ProjectMediaV2, sqlx::Error> {
     let mut id_order: Vec<_> = rows
         .iter()
         .filter(|row| matches!(row.kind.as_str(), "title" | "step"))
@@ -3179,6 +3437,32 @@ pub(crate) async fn yarn_photos_v2(
     .bind(yarn_id)
     .fetch_all(pool)
     .await?;
+    yarn_photos_v2_from_rows(&rows)
+}
+
+/// [`yarn_photos_v2`] for many yarns in one query (`(yarn_id, owner_id)` pairs).
+pub(crate) async fn yarn_photos_v2_batch(
+    pool: &SqlitePool,
+    yarns: &[(i64, i64)],
+) -> Result<HashMap<i64, (Vec<Value>, Option<String>)>, sqlx::Error> {
+    let mut grouped = group_media_rows(pool, yarns, "yarn_id", "ORDER BY position, id").await?;
+    yarns
+        .iter()
+        .map(|(yarn_id, _)| {
+            let rows: Vec<MediaRow> = grouped
+                .remove(yarn_id)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|row| row.kind == "photo")
+                .collect();
+            Ok((*yarn_id, yarn_photos_v2_from_rows(&rows)?))
+        })
+        .collect()
+}
+
+fn yarn_photos_v2_from_rows(
+    rows: &[MediaRow],
+) -> Result<(Vec<Value>, Option<String>), sqlx::Error> {
     let canonical_cover = rows.iter().find(|row| row.is_primary);
     let mut preview = None;
     let photos = rows
@@ -3413,7 +3697,22 @@ fn media_root(state: &AppState) -> Result<PathBuf, StatusCode> {
         .ok_or(StatusCode::SERVICE_UNAVAILABLE)
 }
 
+/// Concurrent uploads whose body is being buffered; each holds up to `MAX_UPLOAD_BYTES` in memory.
+static UPLOAD_SLOTS: LazyLock<Arc<tokio::sync::Semaphore>> =
+    LazyLock::new(|| Arc::new(tokio::sync::Semaphore::new(4)));
+
+/// Take an upload slot before reading a request body, so a burst of large uploads cannot buffer
+/// more than a bounded amount of memory while they wait for image processing.
+async fn acquire_upload_slot() -> Result<tokio::sync::OwnedSemaphorePermit, UploadError> {
+    UPLOAD_SLOTS
+        .clone()
+        .acquire_owned()
+        .await
+        .map_err(|_| UploadError::BadMultipart)
+}
+
 async fn read_upload(mut multipart: Multipart, want_alt_text: bool) -> Result<Upload, UploadError> {
+    let slot = acquire_upload_slot().await?;
     let mut bytes = None;
     let mut original_filename = None;
     let mut alt_text = String::new();
@@ -3459,6 +3758,7 @@ async fn read_upload(mut multipart: Multipart, want_alt_text: bool) -> Result<Up
         original_filename: original_filename.unwrap_or_else(|| "file".to_owned()),
         alt_text,
         claimed_content_type: upload_content_type,
+        _slot: slot,
     })
 }
 
@@ -3501,6 +3801,7 @@ static IMAGE_PROCESSING: LazyLock<Arc<tokio::sync::Semaphore>> =
 pub(crate) async fn read_avatar_upload(
     mut multipart: Multipart,
 ) -> Result<AvatarUpload, UploadError> {
+    let _slot = acquire_upload_slot().await?;
     let mut bytes = None;
     let mut original_filename = None;
     while let Some(mut field) = multipart.next_field().await.map_err(map_multipart_error)? {
