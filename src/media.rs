@@ -3200,23 +3200,6 @@ pub(crate) async fn serve_admin_resource_media(
     Ok(media_response(&filename, content_type, attachment, bytes))
 }
 
-/// Return current project image and attachment DTO values for project serializers.
-pub(crate) async fn project_media(
-    pool: &SqlitePool,
-    user_id: i64,
-    project_id: i64,
-) -> Result<(Vec<Value>, Vec<Value>), sqlx::Error> {
-    let rows = sqlx::query_as::<_, MediaRow>(
-        "SELECT * FROM media_files WHERE owner_id = ? AND project_id = ? \
-         ORDER BY id",
-    )
-    .bind(user_id)
-    .bind(project_id)
-    .fetch_all(pool)
-    .await?;
-    project_media_from_rows(rows)
-}
-
 fn project_media_from_rows(rows: Vec<MediaRow>) -> Result<(Vec<Value>, Vec<Value>), sqlx::Error> {
     let mut images = Vec::new();
     let mut attachments = Vec::new();
@@ -3236,7 +3219,7 @@ fn project_media_from_rows(rows: Vec<MediaRow>) -> Result<(Vec<Value>, Vec<Value
     Ok((images, attachments))
 }
 
-/// [`project_media`] for many projects in one query. `projects` pairs each project id with the
+/// Image and attachment DTO values for many projects in one query. `projects` pairs each project id with the
 /// owner whose media is shown; the map has an entry for every pair.
 pub(crate) async fn project_media_batch(
     pool: &SqlitePool,
@@ -3250,6 +3233,14 @@ pub(crate) async fn project_media_batch(
             Ok((*project_id, project_media_from_rows(rows)?))
         })
         .collect()
+}
+
+/// Bind a comma-separated list of ids.
+pub(crate) fn push_id_list(query: &mut QueryBuilder<Sqlite>, ids: &[i64]) {
+    let mut separated = query.separated(",");
+    for id in ids {
+        separated.push_bind(*id);
+    }
 }
 
 /// One query for the media rows of many parents, kept in `order` and grouped by parent id; rows
@@ -3399,24 +3390,27 @@ pub(crate) async fn project_previews_v2(
         .collect())
 }
 
-/// Return current yarn photo DTO values for yarn serializers.
-pub(crate) async fn yarn_photos(
+/// Yarn photo DTO values for many yarns in one query (`(yarn_id, owner_id)` pairs).
+pub(crate) async fn yarn_photos_batch(
     pool: &SqlitePool,
-    user_id: i64,
-    yarn_id: i64,
-) -> Result<Vec<Value>, sqlx::Error> {
-    let rows = sqlx::query_as::<_, MediaRow>(
-        "SELECT * FROM media_files WHERE owner_id = ? AND yarn_id = ? AND kind = 'photo' \
-         ORDER BY is_primary DESC, id DESC",
-    )
-    .bind(user_id)
-    .bind(yarn_id)
-    .fetch_all(pool)
-    .await?;
-    rows.iter()
-        .map(|row| {
-            serde_json::to_value(yarn_photo_dto(row))
-                .map_err(|error| sqlx::Error::Protocol(error.to_string()))
+    yarns: &[(i64, i64)],
+) -> Result<HashMap<i64, Vec<Value>>, sqlx::Error> {
+    let mut grouped =
+        group_media_rows(pool, yarns, "yarn_id", "ORDER BY is_primary DESC, id DESC").await?;
+    yarns
+        .iter()
+        .map(|(yarn_id, _)| {
+            let photos = grouped
+                .remove(yarn_id)
+                .unwrap_or_default()
+                .iter()
+                .filter(|row| row.kind == "photo")
+                .map(|row| {
+                    serde_json::to_value(yarn_photo_dto(row))
+                        .map_err(|error| sqlx::Error::Protocol(error.to_string()))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok((*yarn_id, photos))
         })
         .collect()
 }
