@@ -17,19 +17,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: src/import_drafts.rs:67
+#: src/import_drafts.rs:90
 msgid "Yarn ready to review"
 msgstr "Garn bereit zum Prüfen"
 
-#: src/import_drafts.rs:69
+#: src/import_drafts.rs:92
 msgid "Pattern ready to review"
 msgstr "Anleitung bereit zum Prüfen"
 
-#: src/import_drafts.rs:76
+#: src/import_drafts.rs:99
 msgid "The import did not work"
 msgstr "Der Import hat nicht geklappt"
 
-#: src/import_drafts.rs:92
+#: src/import_drafts.rs:115
 msgid "Review"
 msgstr "Prüfen"
 
@@ -45,7 +45,7 @@ msgstr "Hauptnavigation"
 #: src/import_service.rs:704 web/src/lib/components/CommandPalette.svelte:112
 #: web/src/lib/features/account/BackupsSection.svelte:450
 #: web/src/lib/features/account/BackupsSection.svelte:466
-#: web/src/lib/features/admin/AdminUsers.svelte:808
+#: web/src/lib/features/admin/AdminUsers.svelte:815
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:297
 #: web/src/lib/features/projects/ProjectLibrary.svelte:272
 #: web/src/lib/features/projects/ProjectLibrary.svelte:283
@@ -56,7 +56,7 @@ msgstr "Projekte"
 #: src/import_service.rs:705 web/src/lib/components/CommandPalette.svelte:114
 #: web/src/lib/features/account/BackupsSection.svelte:452
 #: web/src/lib/features/account/BackupsSection.svelte:472
-#: web/src/lib/features/admin/AdminUsers.svelte:817
+#: web/src/lib/features/admin/AdminUsers.svelte:824
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:298
 #: web/src/lib/features/yarns/YarnDetail.svelte:383
 #: web/src/lib/features/yarns/YarnLibrary.svelte:193
@@ -294,11 +294,12 @@ msgstr "404 · Garn nicht gefunden"
 
 #: web/src/routes/delete-account/+page.svelte:120
 msgid ""
-"A bare note that an account was deleted, and when. It has no name, no email "
-"address, and nothing that points back to you."
+"A bare note that an account was deleted, and when. It has no name, no "
+"email address, and nothing that points back to you."
 msgstr ""
-"Ein nüchterner Vermerk, dass ein Konto gelöscht wurde, und wann. Er enthält "
-"keinen Namen, keine E-Mail-Adresse und nichts, was auf dich zurückführt."
+"Ein nüchterner Vermerk, dass ein Konto gelöscht wurde, und wann. Er "
+"enthält keinen Namen, keine E-Mail-Adresse und nichts, was auf dich "
+"zurückführt."
 
 #: web/src/lib/features/categories/CategoryManager.svelte:198
 msgid "A category with this name already exists."
@@ -312,16 +313,16 @@ msgstr ""
 
 #: web/src/routes/privacy/+page.svelte:165
 msgid ""
-"A deployment may enable integrations that send limited information outside "
-"the Stricknani instance. For example, an AI provider may receive material "
-"submitted for AI-assisted pattern import, and an archive service may receive "
-"a URL when you request an archive snapshot."
+"A deployment may enable integrations that send limited information "
+"outside the Stricknani instance. For example, an AI provider may receive "
+"material submitted for AI-assisted pattern import, and an archive service"
+" may receive a URL when you request an archive snapshot."
 msgstr ""
 "Eine Bereitstellung kann Integrationen aktivieren, die begrenzte "
-"Informationen außerhalb der Stricknani-Instanz senden. Beispielsweise kann "
-"ein KI-Anbieter für den KI-gestützten Musterimport eingereichte Inhalte "
-"erhalten und ein Archivdienst bei einer von dir angeforderten Archivaufnahme "
-"eine URL erhalten."
+"Informationen außerhalb der Stricknani-Instanz senden. Beispielsweise "
+"kann ein KI-Anbieter für den KI-gestützten Musterimport eingereichte "
+"Inhalte erhalten und ein Archivdienst bei einer von dir angeforderten "
+"Archivaufnahme eine URL erhalten."
 
 #: web/src/lib/features/account/BackupsSection.svelte:338
 msgid "A download is already running."
@@ -344,8 +345,8 @@ msgstr "Ein ruhiger Ort für deine Strickprojekte und dein Garn."
 #: web/src/lib/features/projects/ProjectReader.svelte:726
 msgid "A reference photo could not be prepared for printing. Try again."
 msgstr ""
-"Ein Referenzfoto konnte nicht zum Drucken vorbereitet werden. Bitte erneut "
-"versuchen."
+"Ein Referenzfoto konnte nicht zum Drucken vorbereitet werden. Bitte "
+"erneut versuchen."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:172
 msgid "A restore is already in progress."
@@ -365,8 +366,8 @@ msgid ""
 "A safety copy of the current data is saved first, so you can undo the "
 "restore."
 msgstr ""
-"Vorher wird eine Sicherheitskopie der aktuellen Daten gespeichert, damit du "
-"die Wiederherstellung rückgängig machen kannst."
+"Vorher wird eine Sicherheitskopie der aktuellen Daten gespeichert, damit "
+"du die Wiederherstellung rückgängig machen kannst."
 
 #: web/src/lib/features/history/change-format.ts:135
 #: web/src/lib/features/history/change-format.ts:155
@@ -380,10 +381,11 @@ msgstr "KI-Ergänzung"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1761
 msgid ""
-"AI enhancement was unavailable, so this preview uses the original extraction."
+"AI enhancement was unavailable, so this preview uses the original "
+"extraction."
 msgstr ""
-"KI-Unterstützung war nicht verfügbar. Diese Vorschau basiert daher auf der "
-"ursprünglichen Extraktion."
+"KI-Unterstützung war nicht verfügbar. Diese Vorschau basiert daher auf "
+"der ursprünglichen Extraktion."
 
 #: web/src/lib/features/imports/ImportCard.svelte:545
 msgid "AI import is turned off on this server."
@@ -422,10 +424,18 @@ msgstr "Konto"
 msgid "Account access"
 msgstr "Kontozugriff"
 
+#: web/src/lib/features/admin/audit-action.ts:106
+msgid "Account disabled"
+msgstr "Konto deaktiviert"
+
+#: web/src/lib/features/admin/audit-action.ts:102
+msgid "Account enabled"
+msgstr "Konto aktiviert"
+
 #: web/src/routes/privacy/+page.svelte:68
 msgid ""
-"Account information: your email address, a password hash, and account state "
-"such as your role and whether the account is active."
+"Account information: your email address, a password hash, and account "
+"state such as your role and whether the account is active."
 msgstr ""
 "Kontoinformationen: deine E-Mail-Adresse, ein Passwort-Hash und der "
 "Kontozustand, etwa deine Rolle und ob das Konto aktiv ist."
@@ -449,11 +459,11 @@ msgstr "Konten"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:400
 msgid ""
-"Accounts, sign-ins and settings go back to that time too. Anyone who signed "
-"in later has to sign in again."
+"Accounts, sign-ins and settings go back to that time too. Anyone who "
+"signed in later has to sign in again."
 msgstr ""
-"Konten, Anmeldungen und Einstellungen gehen ebenfalls auf diesen Zeitpunkt "
-"zurück. Wer sich später angemeldet hat, muss sich neu anmelden."
+"Konten, Anmeldungen und Einstellungen gehen ebenfalls auf diesen "
+"Zeitpunkt zurück. Wer sich später angemeldet hat, muss sich neu anmelden."
 
 #: web/src/lib/features/account/AccountSettings.svelte:1437
 msgid "Acknowledge that you saved the token before closing this dialog."
@@ -461,10 +471,9 @@ msgstr ""
 "Bestätige, dass du das Token gespeichert hast, bevor du diesen Dialog "
 "schließt."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1009
+#: web/src/lib/features/admin/AdminUsers.svelte:1016
 #, python-brace-format
-msgid ""
-"Act as {name}? Everything you do is recorded as done by them and logged."
+msgid "Act as {name}? Everything you do is recorded as done by them and logged."
 msgstr ""
 "Als {name} handeln? Alles, was du tust, wird als von dieser Person getan "
 "aufgezeichnet und protokolliert."
@@ -474,7 +483,7 @@ msgid "Action"
 msgstr "Aktion"
 
 #: web/src/lib/components/CommandPalette.svelte:110
-#: web/src/lib/features/admin/AdminUsers.svelte:709
+#: web/src/lib/features/admin/AdminUsers.svelte:716
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -484,22 +493,21 @@ msgstr "Aktionen"
 msgid "Actions for photo {position}"
 msgstr "Aktionen für Foto {position}"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:734
+#: web/src/lib/features/admin/AdminUsers.svelte:741
 msgid "Active"
 msgstr "Aktiv"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:167
+#: web/src/lib/features/account/AccountTokensSection.svelte:166
 msgid "Active API tokens"
 msgstr "Aktive API-Tokens"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:826
+#: web/src/lib/features/admin/AdminUsers.svelte:833
 msgid "Activity"
 msgstr "Aktivität"
 
 #: web/src/lib/features/categories/CategoryManager.svelte:299
 msgid "Add a category above to make your project library easier to browse."
-msgstr ""
-"Füge oben eine Kategorie hinzu, damit du deine Projekte leichter findest."
+msgstr "Füge oben eine Kategorie hinzu, damit du deine Projekte leichter findest."
 
 #: web/src/lib/features/projects/ProjectReader.svelte:1045
 #: web/src/lib/features/yarns/YarnDetail.svelte:503
@@ -606,11 +614,11 @@ msgstr "Das Hinzufügen des Passkeys wurde abgebrochen."
 
 #: web/src/lib/features/account/BackupsSection.svelte:376
 msgid ""
-"Adds the projects, yarns and photos from a Stricknani download as new items. "
-"Nothing you already have is changed."
+"Adds the projects, yarns and photos from a Stricknani download as new "
+"items. Nothing you already have is changed."
 msgstr ""
-"Fügt die Projekte, Garne und Fotos aus einem Stricknani-Download als neue "
-"Einträge hinzu. Bestehendes bleibt unverändert."
+"Fügt die Projekte, Garne und Fotos aus einem Stricknani-Download als neue"
+" Einträge hinzu. Bestehendes bleibt unverändert."
 
 #: web/src/lib/features/projects/ProjectTimer.svelte:724
 msgid "Adjust total time"
@@ -628,8 +636,8 @@ msgstr "Anzahl Maschen"
 #: web/src/lib/features/admin/AdminAudit.svelte:359
 #: web/src/lib/features/admin/AdminBackups.svelte:129
 #: web/src/lib/features/admin/AdminBackups.svelte:136
-#: web/src/lib/features/admin/AdminUsers.svelte:657
-#: web/src/lib/features/admin/AdminUsers.svelte:666
+#: web/src/lib/features/admin/AdminUsers.svelte:664
+#: web/src/lib/features/admin/AdminUsers.svelte:673
 #: web/src/lib/palette/entries.ts:195 web/src/routes/+layout.svelte:406
 #: web/src/routes/more/+page.svelte:75 web/src/routes/more/+page.svelte:79
 msgid "Admin"
@@ -640,11 +648,11 @@ msgid "Admin sections"
 msgstr "Admin-Bereiche"
 
 #: web/src/lib/features/account/AccountSettings.svelte:997
-#: web/src/lib/features/admin/AdminUsers.svelte:730
+#: web/src/lib/features/admin/AdminUsers.svelte:737
 msgid "Administrator"
 msgstr "Administrator"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:960
+#: web/src/lib/features/admin/AdminUsers.svelte:967
 msgid "Administrator access"
 msgstr "Administratorzugriff"
 
@@ -654,10 +662,10 @@ msgstr "Administratorzugriff"
 #: web/src/lib/features/admin/AdminBackups.svelte:73
 #: web/src/lib/features/admin/AdminResource.svelte:127
 #: web/src/lib/features/admin/AdminResource.svelte:155
-#: web/src/lib/features/admin/AdminUsers.svelte:169
-#: web/src/lib/features/admin/AdminUsers.svelte:199
-#: web/src/lib/features/admin/AdminUsers.svelte:238
-#: web/src/lib/features/admin/AdminUsers.svelte:270
+#: web/src/lib/features/admin/AdminUsers.svelte:170
+#: web/src/lib/features/admin/AdminUsers.svelte:200
+#: web/src/lib/features/admin/AdminUsers.svelte:239
+#: web/src/lib/features/admin/AdminUsers.svelte:271
 #: web/src/lib/features/admin/DiffPanel.svelte:51
 #: web/src/lib/features/admin/DiffPanel.svelte:79
 #: web/src/lib/features/projects/ProjectReader.svelte:308
@@ -676,20 +684,20 @@ msgstr "Danach"
 
 #: web/src/routes/privacy/+page.svelte:254
 msgid ""
-"After a deletion the server keeps only an anonymous record that an account "
-"was deleted, with no name or email address. Copies may remain in the "
-"operator's backups until they are rotated out, according to the operator's "
-"retention period, and in logs or external services that already received "
-"information. To request an export of your data, or if you cannot sign in, "
-"contact the instance operator."
+"After a deletion the server keeps only an anonymous record that an "
+"account was deleted, with no name or email address. Copies may remain in "
+"the operator's backups until they are rotated out, according to the "
+"operator's retention period, and in logs or external services that "
+"already received information. To request an export of your data, or if "
+"you cannot sign in, contact the instance operator."
 msgstr ""
-"Nach einer Löschung behält der Server nur einen anonymen Vermerk, dass ein "
-"Konto gelöscht wurde, ohne Namen oder E-Mail-Adresse. Kopien können in den "
-"Backups des Betreibers verbleiben, bis diese gemäß der Aufbewahrungsfrist "
-"des Betreibers überschrieben werden, sowie in Logs oder externen Diensten, "
-"die bereits Informationen erhalten haben. Wenn du einen Export deiner Daten "
-"möchtest oder dich nicht mehr anmelden kannst, wende dich an den Betreiber "
-"der Instanz."
+"Nach einer Löschung behält der Server nur einen anonymen Vermerk, dass "
+"ein Konto gelöscht wurde, ohne Namen oder E-Mail-Adresse. Kopien können "
+"in den Backups des Betreibers verbleiben, bis diese gemäß der "
+"Aufbewahrungsfrist des Betreibers überschrieben werden, sowie in Logs "
+"oder externen Diensten, die bereits Informationen erhalten haben. Wenn du"
+" einen Export deiner Daten möchtest oder dich nicht mehr anmelden kannst,"
+" wende dich an den Betreiber der Instanz."
 
 #: web/src/lib/components/ScopeFilter.svelte:26
 #: web/src/lib/features/projects/ProjectLibrary.svelte:362
@@ -711,11 +719,14 @@ msgid "Already have an account?"
 msgstr "Hast du bereits ein Konto?"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:454
-msgid ""
-"Also add media files that are missing (nothing is overwritten or deleted)"
+msgid "Also add media files that are missing (nothing is overwritten or deleted)"
 msgstr ""
-"Fehlende Mediendateien zusätzlich hinzufügen (nichts wird überschrieben oder "
-"gelöscht)"
+"Fehlende Mediendateien zusätzlich hinzufügen (nichts wird überschrieben "
+"oder gelöscht)"
+
+#: web/src/lib/features/admin/AdminUsers.svelte:1177
+msgid "Also enable password sign-in"
+msgstr "Anmeldung mit Passwort ebenfalls aktivieren"
 
 #: web/src/lib/features/sharing/share-copy.ts:13
 msgid "Also move 1 linked yarn"
@@ -731,7 +742,7 @@ msgstr "{count} verknüpfte Garne ebenfalls übertragen"
 msgid "Amount"
 msgstr "Menge"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:246
+#: web/src/lib/features/admin/AdminUsers.svelte:247
 msgid "An account with that email already exists."
 msgstr "Ein Konto mit dieser E-Mail-Adresse existiert bereits."
 
@@ -762,17 +773,17 @@ msgstr "Erscheinungsbild"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1273
 msgid ""
-"Applies to photos you upload from now on. Photos already uploaded are not "
-"changed."
+"Applies to photos you upload from now on. Photos already uploaded are not"
+" changed."
 msgstr ""
-"Gilt für Fotos, die du ab jetzt hochlädst. Bereits hochgeladene Fotos werden "
-"nicht geändert."
+"Gilt für Fotos, die du ab jetzt hochlädst. Bereits hochgeladene Fotos "
+"werden nicht geändert."
 
 #: web/src/lib/components/MarkdownEditor.svelte:330
 msgid "Apply"
 msgstr "Übernehmen"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:59
+#: web/src/lib/features/account/AccountTokensSection.svelte:58
 #: web/src/lib/palette/entries.ts:81
 msgid "Apps and devices"
 msgstr "Apps und Geräte"
@@ -784,11 +795,10 @@ msgstr "Apps mit diesem Token können sich nicht mehr verbinden."
 #: web/src/lib/features/media/ArchiveControl.svelte:183
 #: web/src/lib/features/media/ArchiveControl.svelte:405
 #: web/src/lib/features/media/ArchiveControl.svelte:414
-msgid ""
-"Archive status could not be reached. Check your connection and try again."
+msgid "Archive status could not be reached. Check your connection and try again."
 msgstr ""
-"Der Archivstatus ist nicht erreichbar. Prüfe deine Verbindung und versuche "
-"es erneut."
+"Der Archivstatus ist nicht erreichbar. Prüfe deine Verbindung und "
+"versuche es erneut."
 
 #: web/src/lib/features/media/media-tools-api.ts:134
 #: web/src/lib/features/media/media-tools-api.ts:148
@@ -835,8 +845,8 @@ msgid ""
 "At least 12 characters. Without it the file cannot be opened; it is not "
 "stored anywhere."
 msgstr ""
-"Mindestens 12 Zeichen. Ohne sie lässt sich die Datei nicht öffnen; sie wird "
-"nirgends gespeichert."
+"Mindestens 12 Zeichen. Ohne sie lässt sich die Datei nicht öffnen; sie "
+"wird nirgends gespeichert."
 
 #: web/src/lib/features/trash/trash-kinds.ts:48
 msgid "Attachment"
@@ -850,15 +860,15 @@ msgstr "Anzahl Anhänge"
 msgid "Attachment deleted"
 msgstr "Anhang gelöscht"
 
-#: web/src/lib/features/admin/audit-action.ts:131
+#: web/src/lib/features/admin/audit-action.ts:139
 msgid "Attachment deleted forever"
 msgstr "Anhang endgültig gelöscht"
 
-#: web/src/lib/features/admin/audit-action.ts:121
+#: web/src/lib/features/admin/audit-action.ts:129
 msgid "Attachment moved to trash"
 msgstr "Anhang in den Papierkorb verschoben"
 
-#: web/src/lib/features/admin/audit-action.ts:126
+#: web/src/lib/features/admin/audit-action.ts:134
 msgid "Attachment restored from trash"
 msgstr "Anhang aus dem Papierkorb wiederhergestellt"
 
@@ -892,14 +902,15 @@ msgstr "Audit-Seiten"
 
 #: web/src/routes/privacy/+page.svelte:80
 msgid ""
-"Authentication information: a session cookie for browser login and personal "
-"access tokens for API or Android access. Token values are shown only when "
-"they are created; the server stores a hash for later verification."
+"Authentication information: a session cookie for browser login and "
+"personal access tokens for API or Android access. Token values are shown "
+"only when they are created; the server stores a hash for later "
+"verification."
 msgstr ""
 "Authentifizierungsinformationen: ein Sitzungscookie für die Browser-"
-"Anmeldung und persönliche Zugriffstoken für den API- oder Android-Zugriff. "
-"Tokenwerte werden nur bei ihrer Erstellung angezeigt; der Server speichert "
-"für die spätere Überprüfung einen Hash."
+"Anmeldung und persönliche Zugriffstoken für den API- oder Android-"
+"Zugriff. Tokenwerte werden nur bei ihrer Erstellung angezeigt; der Server"
+" speichert für die spätere Überprüfung einen Hash."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:556
 #: web/src/routes/+layout.svelte:334
@@ -1015,13 +1026,14 @@ msgstr "Sieh dir die Garne an, die mit deinen Projekten verknüpft sind."
 
 #: web/src/routes/privacy/+page.svelte:155
 msgid ""
-"Builds installed from GitHub rather than Google Play check GitHub Releases "
-"for a newer version. That request does not include your access token and is "
-"subject to GitHub's privacy policy."
+"Builds installed from GitHub rather than Google Play check GitHub "
+"Releases for a newer version. That request does not include your access "
+"token and is subject to GitHub's privacy policy."
 msgstr ""
-"Aus GitHub statt aus Google Play installierte Versionen prüfen auf GitHub "
-"Releases, ob eine neuere Version verfügbar ist. Diese Anfrage enthält dein "
-"Zugriffstoken nicht und unterliegt der Datenschutzerklärung von GitHub."
+"Aus GitHub statt aus Google Play installierte Versionen prüfen auf GitHub"
+" Releases, ob eine neuere Version verfügbar ist. Diese Anfrage enthält "
+"dein Zugriffstoken nicht und unterliegt der Datenschutzerklärung von "
+"GitHub."
 
 #: web/src/lib/components/MarkdownEditor.svelte:247
 msgid "Bulleted list"
@@ -1040,8 +1052,8 @@ msgstr "Von {user}"
 #: web/src/lib/features/gauge/GaugeCalculator.svelte:221
 #: web/src/lib/features/gauge/GaugeCalculator.svelte:241
 msgid ""
-"Calculate how many stitches to cast on and rows to knit based on your gauge "
-"and the pattern's gauge."
+"Calculate how many stitches to cast on and rows to knit based on your "
+"gauge and the pattern's gauge."
 msgstr ""
 "Berechne basierend auf deiner Maschenprobe und der Maschenprobe der "
 "Anleitung, wie viele Maschen angeschlagen und wie viele Reihen gestrickt "
@@ -1074,15 +1086,15 @@ msgstr "Kann ansehen"
 #: web/src/lib/components/MarkdownEditor.svelte:337
 #: web/src/lib/features/account/AccountSecuritySection.svelte:182
 #: web/src/lib/features/account/AccountSettings.svelte:1053
-#: web/src/lib/features/account/AccountTokensSection.svelte:131
+#: web/src/lib/features/account/AccountTokensSection.svelte:130
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:207
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:293
 #: web/src/lib/features/account/BackupsSection.svelte:495
 #: web/src/lib/features/account/BackupsSection.svelte:531
-#: web/src/lib/features/admin/AdminUsers.svelte:970
-#: web/src/lib/features/admin/AdminUsers.svelte:1029
-#: web/src/lib/features/admin/AdminUsers.svelte:1089
-#: web/src/lib/features/admin/AdminUsers.svelte:1175
+#: web/src/lib/features/admin/AdminUsers.svelte:977
+#: web/src/lib/features/admin/AdminUsers.svelte:1036
+#: web/src/lib/features/admin/AdminUsers.svelte:1096
+#: web/src/lib/features/admin/AdminUsers.svelte:1188
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:544
 #: web/src/lib/features/auth/PasskeysSection.svelte:342
 #: web/src/lib/features/auth/ReauthDialog.svelte:210
@@ -1149,7 +1161,7 @@ msgstr "Kategoriename"
 msgid "Category renamed."
 msgstr "Kategorie umbenannt."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:96
+#: web/src/lib/features/sharing/PeoplePicker.svelte:107
 msgid "Change"
 msgstr "Ändern"
 
@@ -1179,8 +1191,7 @@ msgstr "{fields} geändert"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:385
 #, python-brace-format
-msgid ""
-"Changes made since {time} will be lost, including {count} recorded edits."
+msgid "Changes made since {time} will be lost, including {count} recorded edits."
 msgstr ""
 "Änderungen seit {time} gehen verloren, darunter {count} protokollierte "
 "Bearbeitungen."
@@ -1201,8 +1212,8 @@ msgstr "Passwort wird geändert …"
 #: web/src/lib/features/account/AccountSecuritySection.svelte:59
 msgid "Changing your password signs out this browser and other sessions."
 msgstr ""
-"Wenn du dein Passwort änderst, werden dieser Browser und andere Sitzungen "
-"abgemeldet."
+"Wenn du dein Passwort änderst, werden dieser Browser und andere Sitzungen"
+" abgemeldet."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:571
 msgid "Check again"
@@ -1233,8 +1244,8 @@ msgstr "Schau mal in den Taschen deiner anderen Strickjacke nach."
 msgid "Checking archive status…"
 msgstr "Archivstatus wird geprüft…"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:425
-#: web/src/lib/features/admin/AdminUsers.svelte:629
+#: web/src/lib/features/admin/AdminUsers.svelte:426
+#: web/src/lib/features/admin/AdminUsers.svelte:636
 msgid "Choose a different password."
 msgstr "Wähle ein anderes Passwort."
 
@@ -1246,7 +1257,7 @@ msgstr "Wähle ein Dokument für die Vorschau aus."
 msgid "Choose a file"
 msgstr "Datei auswählen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:245
+#: web/src/lib/features/admin/AdminUsers.svelte:246
 msgid "Choose a less common password."
 msgstr "Wähle ein Passwort, das nicht häufig verwendet wird."
 
@@ -1273,7 +1284,7 @@ msgstr "Wähle eine unterstützte Bilddatei aus."
 msgid "Choose a supported language for text recognition."
 msgstr "Wähle eine unterstützte Sprache für die Texterkennung aus."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:252
+#: web/src/lib/features/admin/AdminUsers.svelte:253
 msgid "Choose a valid page number."
 msgstr "Gib eine gültige Seitennummer ein."
 
@@ -1312,8 +1323,8 @@ msgstr "Projektfotos auswählen"
 #: web/src/lib/features/projects/ProjectImportMedia.svelte:26
 msgid "Choose the pictures and files to keep. They are saved with the project."
 msgstr ""
-"Wähle die Bilder und Dateien aus, die behalten werden sollen. Sie werden mit "
-"dem Projekt gespeichert."
+"Wähle die Bilder und Dateien aus, die behalten werden sollen. Sie werden "
+"mit dem Projekt gespeichert."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:1030
 #: web/src/lib/features/yarns/YarnForm.svelte:1081
@@ -1341,8 +1352,8 @@ msgstr "Client"
 #: web/src/lib/features/media/OcrControl.svelte:118
 msgid "Clipboard access is unavailable. Select and copy the text manually."
 msgstr ""
-"Der Zugriff auf die Zwischenablage ist nicht verfügbar. Markiere den Text "
-"und kopiere ihn manuell."
+"Der Zugriff auf die Zwischenablage ist nicht verfügbar. Markiere den Text"
+" und kopiere ihn manuell."
 
 #: web/src/lib/components/CloseButton.svelte:27
 #: web/src/lib/features/account/ConnectAppDialog.svelte:114
@@ -1389,8 +1400,8 @@ msgstr "Bestätige, dass du es bist, um fortzufahren."
 
 #: web/src/routes/delete-account/+page.svelte:52
 msgid ""
-"Confirm it is you with your password, or with your login provider if that is "
-"how you sign in."
+"Confirm it is you with your password, or with your login provider if that"
+" is how you sign in."
 msgstr ""
 "Bestätige, dass du es bist: mit deinem Passwort oder, falls du dich so "
 "anmeldest, mit deinem Login-Anbieter."
@@ -1421,7 +1432,7 @@ msgid "Confirming…"
 msgstr "Wird bestätigt…"
 
 #: web/src/lib/components/GetAppCard.svelte:93
-#: web/src/lib/features/account/AccountTokensSection.svelte:70
+#: web/src/lib/features/account/AccountTokensSection.svelte:69
 #: web/src/lib/features/account/ConnectAppDialog.svelte:82
 msgid "Connect the app"
 msgstr "App verbinden"
@@ -1455,11 +1466,11 @@ msgstr "Kopiert. Füge es in deinen Fehlerbericht ein."
 
 #: web/src/routes/delete-account/+page.svelte:126
 msgid ""
-"Copies in the operator's backups, until those backups are rotated out. How "
-"long that takes is up to the person who runs the server."
+"Copies in the operator's backups, until those backups are rotated out. "
+"How long that takes is up to the person who runs the server."
 msgstr ""
-"Kopien in den Backups des Betreibers, bis diese überschrieben werden. Wie "
-"lange das dauert, entscheidet, wer den Server betreibt."
+"Kopien in den Backups des Betreibers, bis diese überschrieben werden. Wie"
+" lange das dauert, entscheidet, wer den Server betreibt."
 
 #: web/src/routes/about/+page.svelte:289
 msgid "Copy"
@@ -1479,10 +1490,11 @@ msgstr "Erkannten Text kopieren"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1431
 msgid ""
-"Copy this token now. It will not be shown again after you close this message."
+"Copy this token now. It will not be shown again after you close this "
+"message."
 msgstr ""
-"Kopiere dieses Token jetzt. Nach dem Schließen dieser Meldung wird es nicht "
-"erneut angezeigt."
+"Kopiere dieses Token jetzt. Nach dem Schließen dieser Meldung wird es "
+"nicht erneut angezeigt."
 
 #: web/src/lib/features/account/AccountSettings.svelte:1461
 msgid "Copy token"
@@ -1494,8 +1506,7 @@ msgstr "Das Kopieren wurde blockiert. Markiere und kopiere das Token manuell."
 
 #: web/src/routes/about/+page.svelte:295
 msgid "Copy was blocked. Select the version and copy it manually."
-msgstr ""
-"Kopieren wurde blockiert. Markiere die Version und kopiere sie manuell."
+msgstr "Kopieren wurde blockiert. Markiere die Version und kopiere sie manuell."
 
 #: web/src/lib/features/home/greeting.ts:27
 msgid "Cosy evening?"
@@ -1519,7 +1530,7 @@ msgstr "Titelbild"
 msgid "Create"
 msgstr "Erstellen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:914
+#: web/src/lib/features/admin/AdminUsers.svelte:921
 msgid "Create a user account"
 msgstr "Benutzerkonto erstellen"
 
@@ -1537,12 +1548,12 @@ msgstr "Konto erstellen"
 msgid "Create new"
 msgstr "Neu anlegen"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:123
+#: web/src/lib/features/account/AccountTokensSection.svelte:122
 msgid "Create token"
 msgstr "Token erstellen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:675
-#: web/src/lib/features/admin/AdminUsers.svelte:980
+#: web/src/lib/features/admin/AdminUsers.svelte:682
+#: web/src/lib/features/admin/AdminUsers.svelte:987
 msgid "Create user"
 msgstr "Benutzer erstellen"
 
@@ -1557,7 +1568,7 @@ msgstr "Erstellt"
 msgid "Creating account…"
 msgstr "Konto wird erstellt …"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:979
+#: web/src/lib/features/admin/AdminUsers.svelte:986
 msgid "Creating…"
 msgstr "Wird erstellt …"
 
@@ -1682,11 +1693,11 @@ msgstr "Endgültig gelöscht"
 #: web/src/lib/features/trash/TrashManager.svelte:244
 #, python-brace-format
 msgid ""
-"Deleted items stay here for {days} days. Restore them, or delete them for "
-"good."
+"Deleted items stay here for {days} days. Restore them, or delete them for"
+" good."
 msgstr ""
-"Gelöschte Elemente bleiben hier {days} Tage lang. Stelle sie wieder her oder "
-"lösche sie endgültig."
+"Gelöschte Elemente bleiben hier {days} Tage lang. Stelle sie wieder her "
+"oder lösche sie endgültig."
 
 #: web/src/lib/features/admin/audit-action.ts:33
 #: web/src/lib/features/trash/trash-state.ts:104
@@ -1770,29 +1781,29 @@ msgstr "Hat nicht geklappt"
 msgid "Difficulty"
 msgstr "Schwierigkeitsgrad"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:749
-#: web/src/lib/features/admin/AdminUsers.svelte:763
+#: web/src/lib/features/admin/AdminUsers.svelte:756
+#: web/src/lib/features/admin/AdminUsers.svelte:770
 msgid "Disable"
 msgstr "Deaktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1102
+#: web/src/lib/features/admin/AdminUsers.svelte:1109
 msgid "Disable account"
 msgstr "Konto deaktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1057
+#: web/src/lib/features/admin/AdminUsers.svelte:1064
 msgid "Disable this account?"
 msgstr "Dieses Konto deaktivieren?"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:734
+#: web/src/lib/features/admin/AdminUsers.svelte:741
 msgid "Disabled"
 msgstr "Deaktiviert"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:139
+#: web/src/lib/features/admin/AdminUsers.svelte:140
 #: web/src/lib/features/editor/DraftRestoreBanner.svelte:44
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:138
+#: web/src/lib/features/admin/AdminUsers.svelte:139
 msgid "Discard this password draft?"
 msgstr "Diesen Passwortentwurf verwerfen?"
 
@@ -1952,12 +1963,12 @@ msgid "Effective date: 4 November 2026"
 msgstr "Gültig ab: 4. November 2026"
 
 #: web/src/lib/components/SignInForm.svelte:214
-#: web/src/lib/features/admin/AdminUsers.svelte:708
+#: web/src/lib/features/admin/AdminUsers.svelte:715
 #: web/src/lib/features/auth/SignupForm.svelte:195
 msgid "Email"
 msgstr "E-Mail"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:924
+#: web/src/lib/features/admin/AdminUsers.svelte:931
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
@@ -1967,15 +1978,15 @@ msgstr "E-Mail-Adresse"
 msgid "Empty list"
 msgstr "Leere Liste"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:749
+#: web/src/lib/features/admin/AdminUsers.svelte:756
 msgid "Enable"
 msgstr "Aktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1101
+#: web/src/lib/features/admin/AdminUsers.svelte:1108
 msgid "Enable account"
 msgstr "Konto aktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1056
+#: web/src/lib/features/admin/AdminUsers.svelte:1063
 msgid "Enable this account?"
 msgstr "Dieses Konto aktivieren?"
 
@@ -2011,8 +2022,8 @@ msgstr "Gib einen Projektnamen ein."
 msgid "Enter a size above 0 and up to 100 cm."
 msgstr "Gib eine Größe über 0 und bis 100 cm ein."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:379
-#: web/src/lib/features/admin/AdminUsers.svelte:588
+#: web/src/lib/features/admin/AdminUsers.svelte:380
+#: web/src/lib/features/admin/AdminUsers.svelte:590
 msgid "Enter a temporary password."
 msgstr "Gib ein temporäres Passwort ein."
 
@@ -2020,8 +2031,8 @@ msgstr "Gib ein temporäres Passwort ein."
 msgid "Enter a valid HTTP or HTTPS URL."
 msgstr "Gib eine gültige HTTP- oder HTTPS-Adresse ein."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:239
-#: web/src/lib/features/admin/AdminUsers.svelte:420
+#: web/src/lib/features/admin/AdminUsers.svelte:240
+#: web/src/lib/features/admin/AdminUsers.svelte:421
 #: web/src/lib/features/auth/SignupForm.svelte:43
 msgid "Enter a valid email address."
 msgstr "Gib eine gültige E-Mail-Adresse ein."
@@ -2037,14 +2048,15 @@ msgstr "Gib eine ganze Zahl ab null ein."
 msgid "Enter a yarn name."
 msgstr "Gib einen Garnnamen ein."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:375
+#: web/src/lib/features/admin/AdminUsers.svelte:376
 msgid "Enter an email address."
 msgstr "Gib eine E-Mail-Adresse ein."
 
 #: web/src/lib/features/gauge/GaugeCalculator.svelte:248
 msgid "Enter the gauge from your pattern (stitches and rows per 10cm)"
 msgstr ""
-"Gib die Maschenprobe aus deiner Anleitung ein (Maschen und Reihen pro 10cm)"
+"Gib die Maschenprobe aus deiner Anleitung ein (Maschen und Reihen pro "
+"10cm)"
 
 #: web/src/lib/features/gauge/GaugeCalculator.svelte:260
 msgid "Enter the stitch count from your pattern (cast-on stitches)"
@@ -2053,8 +2065,8 @@ msgstr "Gib die Maschenzahl aus deiner Anleitung ein (Anschlagmaschen)"
 #: web/src/lib/features/gauge/GaugeCalculator.svelte:254
 msgid "Enter your actual gauge from your swatch (stitches and rows per 10cm)"
 msgstr ""
-"Gib deine tatsächliche Maschenprobe von deiner Strickprobe ein (Maschen und "
-"Reihen pro 10cm)"
+"Gib deine tatsächliche Maschenprobe von deiner Strickprobe ein (Maschen "
+"und Reihen pro 10cm)"
 
 #: web/src/lib/features/account/AccountSettings.svelte:753
 msgid "Enter your current password."
@@ -2070,12 +2082,13 @@ msgstr "Fehlerberichte"
 
 #: web/src/routes/privacy/+page.svelte:199
 msgid ""
-"Error reporting is optional and configured by the instance operator. If the "
-"operator has not set it up, nothing is reported and no setting appears."
+"Error reporting is optional and configured by the instance operator. If "
+"the operator has not set it up, nothing is reported and no setting "
+"appears."
 msgstr ""
 "Fehlerberichte sind optional und werden vom Betreiber der Instanz "
-"eingerichtet. Hat der Betreiber sie nicht eingerichtet, wird nichts gemeldet "
-"und es erscheint keine Einstellung."
+"eingerichtet. Hat der Betreiber sie nicht eingerichtet, wird nichts "
+"gemeldet und es erscheint keine Einstellung."
 
 #: web/src/lib/features/account/AccountSettings.svelte:681
 msgid "Error reports are off."
@@ -2089,15 +2102,16 @@ msgstr "Fehlerberichte sind an."
 msgid ""
 "Error reports are sent only over an encrypted HTTPS connection. If your "
 "server address starts with http:// (a server on a home network, for "
-"example), the Android app does not send error reports, and the web app does "
-"not either when its page is served over plain HTTP, except on the same "
-"device (localhost) for development."
+"example), the Android app does not send error reports, and the web app "
+"does not either when its page is served over plain HTTP, except on the "
+"same device (localhost) for development."
 msgstr ""
 "Fehlerberichte werden nur über eine verschlüsselte HTTPS-Verbindung "
-"gesendet. Beginnt deine Serveradresse mit http:// (etwa bei einem Server im "
-"Heimnetz), sendet die Android-App keine Fehlerberichte, und die Web-App tut "
-"das auch nicht, wenn ihre Seite über unverschlüsseltes HTTP ausgeliefert "
-"wird. Ausgenommen ist nur dasselbe Gerät (localhost) zur Entwicklung."
+"gesendet. Beginnt deine Serveradresse mit http:// (etwa bei einem Server "
+"im Heimnetz), sendet die Android-App keine Fehlerberichte, und die Web-"
+"App tut das auch nicht, wenn ihre Seite über unverschlüsseltes HTTP "
+"ausgeliefert wird. Ausgenommen ist nur dasselbe Gerät (localhost) zur "
+"Entwicklung."
 
 #: web/src/lib/features/home/greeting.ts:29
 msgid "Evening!"
@@ -2109,8 +2123,8 @@ msgstr "Nabend!"
 
 #: web/src/routes/delete-account/+page.svelte:102
 msgid ""
-"Every sign-in: browser sessions, the apps and devices you connected, and any "
-"linked login provider."
+"Every sign-in: browser sessions, the apps and devices you connected, and "
+"any linked login provider."
 msgstr ""
 "Alle Anmeldungen: Browser-Sitzungen, die verbundenen Apps und Geräte und "
 "jeder verknüpfte Login-Anbieter."
@@ -2123,8 +2137,8 @@ msgstr ""
 
 #: web/src/routes/delete-account/+page.svelte:85
 msgid ""
-"Everything that is yours goes in one go. It cannot be undone, so there is no "
-"trash to dig through afterwards."
+"Everything that is yours goes in one go. It cannot be undone, so there is"
+" no trash to dig through afterwards."
 msgstr ""
 "Alles, was dir gehört, verschwindet auf einmal. Das lässt sich nicht "
 "rückgängig machen, einen Papierkorb zum Nachwühlen gibt es also nicht."
@@ -2135,7 +2149,7 @@ msgstr ""
 "Alles, was du tust, wird als von dieser Person getan aufgezeichnet und "
 "protokolliert."
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:186
+#: web/src/lib/features/account/AccountTokensSection.svelte:188
 msgid "Expires"
 msgstr "Läuft ab"
 
@@ -2146,7 +2160,8 @@ msgstr "Der Import externer Bilder ist derzeit nicht verfügbar."
 #: web/src/lib/features/imports/AssetChoices.svelte:60
 #: web/src/lib/features/imports/ImageChoices.svelte:42
 msgid ""
-"External images are disabled. Links will be kept in notes and never attached."
+"External images are disabled. Links will be kept in notes and never "
+"attached."
 msgstr ""
 "Externe Bilder sind deaktiviert. Links bleiben in den Notizen und werden "
 "nicht angehängt."
@@ -2209,7 +2224,7 @@ msgstr "Filter"
 msgid "Find a yarn in your stash"
 msgstr "Garn in deinem Vorrat suchen"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:102
+#: web/src/lib/features/sharing/PeoplePicker.svelte:113
 msgid "Find people"
 msgstr "Personen suchen"
 
@@ -2219,19 +2234,19 @@ msgstr "Garn finden"
 
 #: web/src/routes/privacy/+page.svelte:48
 msgid ""
-"For a self-hosted installation, the person or organization operating that "
-"installation is the controller of the data stored there. The Stricknani "
+"For a self-hosted installation, the person or organization operating that"
+" installation is the controller of the data stored there. The Stricknani "
 "project does not receive data from independent self-hosted instances."
 msgstr ""
-"Bei einer selbst gehosteten Installation ist die Person oder Organisation, "
-"die diese Installation betreibt, für die dort gespeicherten Daten "
-"verantwortlich. Das Stricknani-Projekt erhält keine Daten aus unabhängigen "
-"selbst gehosteten Instanzen."
+"Bei einer selbst gehosteten Installation ist die Person oder "
+"Organisation, die diese Installation betreibt, für die dort gespeicherten"
+" Daten verantwortlich. Das Stricknani-Projekt erhält keine Daten aus "
+"unabhängigen selbst gehosteten Instanzen."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1991
 msgid ""
-"For each yarn the import found, use one from your stash, create a new one, "
-"or leave it out."
+"For each yarn the import found, use one from your stash, create a new "
+"one, or leave it out."
 msgstr ""
 "Wähle für jedes gefundene Garn eins aus deinem Vorrat, lege ein neues an "
 "oder lass es weg."
@@ -2244,14 +2259,14 @@ msgstr "Zum Beispiel: 80 % Garn, 20 % Nylon"
 msgid "For example, DK or fingering"
 msgstr "Zum Beispiel: DK oder Fingering"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:107
+#: web/src/lib/features/account/AccountTokensSection.svelte:106
 msgid "For example, my tablet"
 msgstr "Zum Beispiel: Mein Tablet"
 
 #: web/src/routes/privacy/+page.svelte:286
 msgid ""
-"For software questions or privacy concerns that relate to the project, use "
-"the"
+"For software questions or privacy concerns that relate to the project, "
+"use the"
 msgstr ""
 "Für Softwarefragen oder Datenschutzbedenken, die das Projekt betreffen, "
 "nutze den"
@@ -2265,15 +2280,14 @@ msgstr ""
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:203
 msgid "For your security, confirm it is you before your account is deleted."
 msgstr ""
-"Bestätige zu deiner Sicherheit, dass du es bist, bevor dein Konto gelöscht "
-"wird."
+"Bestätige zu deiner Sicherheit, dass du es bist, bevor dein Konto "
+"gelöscht wird."
 
 #: web/src/lib/features/auth/ReauthDialog.svelte:176
-msgid ""
-"For your security, confirm your identity before changing how you sign in."
+msgid "For your security, confirm your identity before changing how you sign in."
 msgstr ""
-"Aus Sicherheitsgründen musst du deine Identität bestätigen, bevor du ändern "
-"kannst, wie du dich anmeldest."
+"Aus Sicherheitsgründen musst du deine Identität bestätigen, bevor du "
+"ändern kannst, wie du dich anmeldest."
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:455
 msgid "For your security, confirm your identity before changing your passkeys."
@@ -2399,8 +2413,8 @@ msgstr "Hast du einen Link zum Garn? Füge ihn hier ein"
 #: web/src/lib/features/imports/ImportCard.svelte:372
 msgid "Have a pattern? Paste a link, upload a file or paste text"
 msgstr ""
-"Hast du eine Anleitung? Füge einen Link ein, lade eine Datei hoch oder füge "
-"Text ein"
+"Hast du eine Anleitung? Füge einen Link ein, lade eine Datei hoch oder "
+"füge Text ein"
 
 #: web/src/lib/error-copy.ts:80
 msgid "Have you tried turning the yarn off and on again?"
@@ -2447,8 +2461,8 @@ msgid ""
 "Hides timers and turns off reminders on this device. Running timers, "
 "including shared timers, continue until stopped."
 msgstr ""
-"Blendet Timer aus und schaltet Erinnerungen auf diesem Gerät ab. Laufende "
-"Timer, auch geteilte, laufen weiter, bis sie gestoppt werden."
+"Blendet Timer aus und schaltet Erinnerungen auf diesem Gerät ab. Laufende"
+" Timer, auch geteilte, laufen weiter, bis sie gestoppt werden."
 
 #: web/src/lib/features/home/HomeDashboard.svelte:121
 #: web/src/lib/nav-items.ts:20
@@ -2467,8 +2481,8 @@ msgstr "So geht Stricknani mit deinen Daten um."
 #: web/src/lib/features/gauge/SwatchSizeDialog.svelte:67
 msgid "How big was the area you counted? Patterns usually use 10 × 10 cm."
 msgstr ""
-"Wie groß war die Fläche, die du gezählt hast? Anleitungen nehmen meist 10 × "
-"10 cm."
+"Wie groß war die Fläche, die du gezählt hast? Anleitungen nehmen meist 10"
+" × 10 cm."
 
 #: web/src/routes/delete-account/+page.svelte:37
 #: web/src/routes/privacy/+page.svelte:250
@@ -2493,35 +2507,35 @@ msgstr "Ich habe dieses Token sicher gespeichert."
 
 #: web/src/lib/features/media/OcrControl.svelte:193
 msgid ""
-"If recognition fails, try one language at a time. This server may not have "
-"both language packs."
+"If recognition fails, try one language at a time. This server may not "
+"have both language packs."
 msgstr ""
-"Falls die Erkennung fehlschlägt, probiere jeweils eine Sprache. Auf diesem "
-"Server sind möglicherweise nicht beide Sprachpakete installiert."
+"Falls die Erkennung fehlschlägt, probiere jeweils eine Sprache. Auf "
+"diesem Server sind möglicherweise nicht beide Sprachpakete installiert."
 
 #: web/src/routes/privacy/+page.svelte:149
 msgid ""
-"If the app crashes, it saves a diagnostic report on the device (time, app "
-"version, device model, Android version, and a stack trace, with access "
-"tokens redacted) and shows it at the next launch. The report stays on the "
-"device unless you copy and share it yourself or error reporting is on."
+"If the app crashes, it saves a diagnostic report on the device (time, app"
+" version, device model, Android version, and a stack trace, with access "
+"tokens redacted) and shows it at the next launch. The report stays on the"
+" device unless you copy and share it yourself or error reporting is on."
 msgstr ""
 "Stürzt die App ab, speichert sie einen Diagnosebericht auf dem Gerät "
-"(Zeitpunkt, App-Version, Gerätemodell, Android-Version und einen Stacktrace, "
-"Zugriffstokens geschwärzt) und zeigt ihn beim nächsten Start an. Der Bericht "
-"bleibt auf dem Gerät, es sei denn, du kopierst und teilst ihn selbst oder "
-"Fehlerberichte sind eingeschaltet."
+"(Zeitpunkt, App-Version, Gerätemodell, Android-Version und einen "
+"Stacktrace, Zugriffstokens geschwärzt) und zeigt ihn beim nächsten Start "
+"an. Der Bericht bleibt auf dem Gerät, es sei denn, du kopierst und teilst"
+" ihn selbst oder Fehlerberichte sind eingeschaltet."
 
 #: web/src/routes/delete-account/+page.svelte:149
 msgid ""
-"If you can no longer sign in, for example because you lost your password, "
-"ask the operator of the Stricknani server you use to delete the account for "
-"you. They run the server and can do it from the admin side."
+"If you can no longer sign in, for example because you lost your password,"
+" ask the operator of the Stricknani server you use to delete the account "
+"for you. They run the server and can do it from the admin side."
 msgstr ""
-"Wenn du dich nicht mehr anmelden kannst, zum Beispiel weil du dein Passwort "
-"verloren hast, bitte den Betreiber des von dir genutzten Stricknani-Servers, "
-"das Konto für dich zu löschen. Er betreibt den Server und kann es auf der "
-"Admin-Seite erledigen."
+"Wenn du dich nicht mehr anmelden kannst, zum Beispiel weil du dein "
+"Passwort verloren hast, bitte den Betreiber des von dir genutzten "
+"Stricknani-Servers, das Konto für dich zu löschen. Er betreibt den Server"
+" und kann es auf der Admin-Seite erledigen."
 
 #: web/src/routes/privacy/+page.svelte:54
 msgid ""
@@ -2529,8 +2543,8 @@ msgid ""
 "about access, deletion, retention, or other privacy requests. Questions "
 "about the Stricknani software can be reported through the"
 msgstr ""
-"Wenn du eine von jemand anderem betriebene Instanz verwendest, wende dich "
-"für Auskunft, Löschung, Aufbewahrung oder andere Datenschutzanfragen an "
+"Wenn du eine von jemand anderem betriebene Instanz verwendest, wende dich"
+" für Auskunft, Löschung, Aufbewahrung oder andere Datenschutzanfragen an "
 "diese Betreiberin oder diesen Betreiber. Fragen zur Stricknani-Software "
 "kannst du über den"
 
@@ -2546,15 +2560,15 @@ msgstr "Anzahl Fotos"
 msgid "Image deleted"
 msgstr "Bild gelöscht"
 
-#: web/src/lib/features/admin/audit-action.ts:130
+#: web/src/lib/features/admin/audit-action.ts:138
 msgid "Image deleted forever"
 msgstr "Bild endgültig gelöscht"
 
-#: web/src/lib/features/admin/audit-action.ts:120
+#: web/src/lib/features/admin/audit-action.ts:128
 msgid "Image moved to trash"
 msgstr "Bild in den Papierkorb verschoben"
 
-#: web/src/lib/features/admin/audit-action.ts:125
+#: web/src/lib/features/admin/audit-action.ts:133
 msgid "Image restored from trash"
 msgstr "Bild aus dem Papierkorb wiederhergestellt"
 
@@ -2562,12 +2576,12 @@ msgstr "Bild aus dem Papierkorb wiederhergestellt"
 msgid "Images"
 msgstr "Bilder"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:855
-#: web/src/lib/features/admin/AdminUsers.svelte:1040
+#: web/src/lib/features/admin/AdminUsers.svelte:862
+#: web/src/lib/features/admin/AdminUsers.svelte:1047
 msgid "Impersonate"
 msgstr "Identität übernehmen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:989
+#: web/src/lib/features/admin/AdminUsers.svelte:996
 msgid "Impersonate this account?"
 msgstr "Die Identität dieses Kontos übernehmen?"
 
@@ -2583,7 +2597,7 @@ msgstr "Identitätswechsel durch {admin} gestartet"
 msgid "Impersonation by {admin} stopped"
 msgstr "Identitätswechsel durch {admin} beendet"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:487
+#: web/src/lib/features/admin/AdminUsers.svelte:488
 msgid "Impersonation could not be started."
 msgstr "Der Identitätswechsel konnte nicht gestartet werden."
 
@@ -2593,14 +2607,13 @@ msgstr "Der Identitätswechsel konnte nicht beendet werden. Versuche es erneut."
 
 #: web/src/lib/api.ts:343
 msgid "Impersonation has ended. Reload the page to continue."
-msgstr ""
-"Der Identitätswechsel ist beendet. Lade die Seite neu, um fortzufahren."
+msgstr "Der Identitätswechsel ist beendet. Lade die Seite neu, um fortzufahren."
 
-#: web/src/lib/features/admin/audit-action.ts:102
+#: web/src/lib/features/admin/audit-action.ts:110
 msgid "Impersonation started"
 msgstr "Identitätswechsel gestartet"
 
-#: web/src/lib/features/admin/audit-action.ts:106
+#: web/src/lib/features/admin/audit-action.ts:114
 msgid "Impersonation stopped"
 msgstr "Identitätswechsel beendet"
 
@@ -2713,10 +2726,11 @@ msgstr "Von der Web-App verarbeitete Informationen"
 
 #: web/src/lib/features/sharing/AccessNotice.svelte:120
 msgid ""
-"It disappears from your library. Only the owner can share it with you again."
+"It disappears from your library. Only the owner can share it with you "
+"again."
 msgstr ""
-"Es verschwindet aus deiner Bibliothek. Nur der Besitzer kann es wieder mit "
-"dir teilen."
+"Es verschwindet aus deiner Bibliothek. Nur der Besitzer kann es wieder "
+"mit dir teilen."
 
 #: web/src/lib/features/trash/TrashedBanner.svelte:44
 msgid "It is due for deletion."
@@ -2731,15 +2745,16 @@ msgstr "Es ist zur Löschung fällig."
 #: web/src/lib/features/yarns/YarnForm.svelte:1360
 msgid "It moves to the trash and can be restored from there for 90 days."
 msgstr ""
-"Es landet im Papierkorb und kann dort 90 Tage lang wiederhergestellt werden."
+"Es landet im Papierkorb und kann dort 90 Tage lang wiederhergestellt "
+"werden."
 
 #: web/src/lib/error-copy.ts:54
 msgid ""
-"It probably rolled under the sofa. Cats are suspects. It may also have been "
-"used up, or it was never in your stash."
+"It probably rolled under the sofa. Cats are suspects. It may also have "
+"been used up, or it was never in your stash."
 msgstr ""
-"Vermutlich ist es unters Sofa gerollt. Katzen sind verdächtig. Vielleicht "
-"ist es auch aufgebraucht oder war nie in deinem Vorrat."
+"Vermutlich ist es unters Sofa gerollt. Katzen sind verdächtig. Vielleicht"
+" ist es auch aufgebraucht oder war nie in deinem Vorrat."
 
 #: web/src/lib/features/trash/TrashedBanner.svelte:48
 #, python-brace-format
@@ -2755,8 +2770,7 @@ msgid "Just one more row?"
 msgstr "Eine Reihe geht noch?"
 
 #: web/src/routes/create/+page.svelte:34
-msgid ""
-"Keep a note of a yarn you own, or fill it in from a shop or Ravelry link."
+msgid "Keep a note of a yarn you own, or fill it in from a shop or Ravelry link."
 msgstr ""
 "Halte ein Garn fest, das du besitzt, oder fülle es aus einem Shop- oder "
 "Ravelry-Link aus."
@@ -2821,13 +2835,13 @@ msgstr "Eine rechts, keine links."
 
 #: web/src/routes/privacy/+page.svelte:74
 msgid ""
-"Knitting content: projects, yarn entries, notes, instructions, categories, "
-"steps, attachments, profile images, and other information you choose to "
-"store."
+"Knitting content: projects, yarn entries, notes, instructions, "
+"categories, steps, attachments, profile images, and other information you"
+" choose to store."
 msgstr ""
 "Strickinhalte: Projekte, Garneinträge, Notizen, Anleitungen, Kategorien, "
-"Schritte, Anhänge, Profilbilder und andere Informationen, die du speichern "
-"möchtest."
+"Schritte, Anhänge, Profilbilder und andere Informationen, die du "
+"speichern möchtest."
 
 #: web/src/lib/features/projects/ProjectReader.svelte:1146
 msgid "Knitting project"
@@ -2865,7 +2879,7 @@ msgstr "Groß"
 msgid "Last updated"
 msgstr "Zuletzt aktualisiert"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:178
+#: web/src/lib/features/account/AccountTokensSection.svelte:180
 msgid "Last used"
 msgstr "Zuletzt verwendet"
 
@@ -2889,7 +2903,7 @@ msgstr "Zuletzt gespeicherte Version geladen."
 msgid "Leave"
 msgstr "Verlassen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:132
+#: web/src/lib/features/admin/AdminUsers.svelte:133
 msgid "Leave administrator settings without saving the password?"
 msgstr "Administrator-Einstellungen verlassen, ohne das Passwort zu speichern?"
 
@@ -2970,18 +2984,19 @@ msgstr "Link-Importe sind auf diesem Server ausgeschaltet."
 msgid ""
 "Link imports: when you import a pattern or yarn from a link, the server "
 "fetches that web page and its pictures for you, so the website sees the "
-"server's address. For Ravelry links the server may also query the Ravelry "
-"API. If AI assistance is enabled and you choose it, the page text is sent to "
-"the configured AI provider, which can be an OpenAI-compatible service or a "
-"gateway run by the operator under the operator's own provider account."
+"server's address. For Ravelry links the server may also query the Ravelry"
+" API. If AI assistance is enabled and you choose it, the page text is "
+"sent to the configured AI provider, which can be an OpenAI-compatible "
+"service or a gateway run by the operator under the operator's own "
+"provider account."
 msgstr ""
-"Link-Importe: Wenn du ein Muster oder Garn über einen Link importierst, ruft "
-"der Server diese Webseite und ihre Bilder für dich ab, sodass die Website "
-"die Adresse des Servers sieht. Bei Ravelry-Links kann der Server zusätzlich "
-"die Ravelry-API abfragen. Wenn KI-Unterstützung aktiviert ist und du sie "
-"wählst, wird der Seitentext an den eingerichteten KI-Anbieter gesendet; das "
-"kann ein OpenAI-kompatibler Dienst oder ein vom Betreiber betriebenes "
-"Gateway unter dem eigenen Anbieterkonto des Betreibers sein."
+"Link-Importe: Wenn du ein Muster oder Garn über einen Link importierst, "
+"ruft der Server diese Webseite und ihre Bilder für dich ab, sodass die "
+"Website die Adresse des Servers sieht. Bei Ravelry-Links kann der Server "
+"zusätzlich die Ravelry-API abfragen. Wenn KI-Unterstützung aktiviert ist "
+"und du sie wählst, wird der Seitentext an den eingerichteten KI-Anbieter "
+"gesendet; das kann ein OpenAI-kompatibler Dienst oder ein vom Betreiber "
+"betriebenes Gateway unter dem eigenen Anbieterkonto des Betreibers sein."
 
 #: web/src/lib/features/history/change-format.ts:37
 msgid "Link not present"
@@ -2996,7 +3011,7 @@ msgstr "Link vorhanden"
 msgid "Link {name}"
 msgstr "{name} verknüpfen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:798
+#: web/src/lib/features/admin/AdminUsers.svelte:805
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:126
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:127
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:134
@@ -3025,8 +3040,7 @@ msgstr "Verknüpfte Garne"
 
 #: web/src/lib/features/auth/LinkedLogins.svelte:121
 msgid "Linking the login did not work. Try again."
-msgstr ""
-"Das Verknüpfen der Anmeldung hat nicht geklappt. Versuche es noch einmal."
+msgstr "Das Verknüpfen der Anmeldung hat nicht geklappt. Versuche es noch einmal."
 
 #: web/src/routes/about/+page.svelte:392
 msgid "Links"
@@ -3038,7 +3052,7 @@ msgstr "Links"
 msgid "Load latest values"
 msgstr "Neueste Werte laden"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:148
+#: web/src/lib/features/account/AccountTokensSection.svelte:147
 msgid "Loading API tokens…"
 msgstr "API-Tokens werden geladen …"
 
@@ -3104,7 +3118,7 @@ msgstr "Ressourcendetails werden geladen…"
 msgid "Loading timer…"
 msgstr "Timer wird geladen …"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:687
+#: web/src/lib/features/admin/AdminUsers.svelte:694
 msgid "Loading user accounts…"
 msgstr "Benutzerkonten werden geladen …"
 
@@ -3123,7 +3137,7 @@ msgid "Loading your home…"
 msgstr "Startseite wird geladen…"
 
 #: web/src/lib/features/history/HistorySection.svelte:405
-#: web/src/lib/features/sharing/PeoplePicker.svelte:162
+#: web/src/lib/features/sharing/PeoplePicker.svelte:177
 #: web/src/lib/features/sharing/ShareDialog.svelte:248
 msgid "Loading…"
 msgstr "Lädt…"
@@ -3215,7 +3229,7 @@ msgstr ""
 "versuchen."
 
 #: web/src/lib/features/account/AccountSettings.svelte:998
-#: web/src/lib/features/admin/AdminUsers.svelte:730
+#: web/src/lib/features/admin/AdminUsers.svelte:737
 msgid "Member"
 msgstr "Mitglied"
 
@@ -3266,8 +3280,8 @@ msgstr "Weitere Änderungen konnten nicht geladen werden."
 msgid "More filters"
 msgstr "Weitere Filter"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:771
-#: web/src/lib/features/admin/AdminUsers.svelte:780
+#: web/src/lib/features/admin/AdminUsers.svelte:778
+#: web/src/lib/features/admin/AdminUsers.svelte:787
 #, python-brace-format
 msgid "More for {email}"
 msgstr "Mehr für {email}"
@@ -3335,7 +3349,7 @@ msgstr "Meine Aktivität"
 msgid "N/A"
 msgstr "n. v."
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:182
+#: web/src/lib/features/account/AccountTokensSection.svelte:184
 msgid "Never used"
 msgstr "Nie verwendet"
 
@@ -3347,10 +3361,11 @@ msgstr "Noch nie zur Anmeldung verwendet"
 msgid "New API token"
 msgstr "Neues API-Token"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:916
+#: web/src/lib/features/admin/AdminUsers.svelte:923
 msgid "New accounts are members unless you choose administrator access."
 msgstr ""
-"Neue Konten sind Mitglieder, sofern du ihnen keine Administratorrechte gibst."
+"Neue Konten sind Mitglieder, sofern du ihnen keine Administratorrechte "
+"gibst."
 
 #: web/src/lib/features/categories/CategoryManager.svelte:263
 #: web/src/lib/features/categories/CategorySelect.svelte:88
@@ -3376,7 +3391,7 @@ msgstr "Neues Passwort"
 msgid "New project"
 msgstr "Neues Projekt"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1147
+#: web/src/lib/features/admin/AdminUsers.svelte:1154
 msgid "New temporary password"
 msgstr "Neues temporäres Passwort"
 
@@ -3384,7 +3399,7 @@ msgstr "Neues temporäres Passwort"
 msgid "New to Stricknani?"
 msgstr "Neu bei Stricknani?"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:83
+#: web/src/lib/features/account/AccountTokensSection.svelte:82
 msgid "New token"
 msgstr "Neues Token"
 
@@ -3410,7 +3425,7 @@ msgid "Next image"
 msgstr "Nächstes Bild"
 
 #: web/src/lib/features/admin/AdminAudit.svelte:643
-#: web/src/lib/features/admin/AdminUsers.svelte:897
+#: web/src/lib/features/admin/AdminUsers.svelte:904
 msgid "Next page"
 msgstr "Nächste Seite"
 
@@ -3422,7 +3437,7 @@ msgstr "Nächstes Projekt"
 msgid "Nightly"
 msgstr "Nächtlich"
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:164
+#: web/src/lib/features/account/AccountTokensSection.svelte:163
 msgid "No API tokens yet. Create one when an app needs access."
 msgstr "Noch keine API-Tokens. Erstelle eines, wenn eine App Zugriff benötigt."
 
@@ -3431,17 +3446,18 @@ msgid ""
 "No Stricknani account is linked to this login yet. Sign in with your "
 "password, then link it in your account settings."
 msgstr ""
-"Zu dieser Anmeldung ist noch kein Stricknani-Konto verknüpft. Melde dich mit "
-"deinem Passwort an und verknüpfe sie dann in deinen Kontoeinstellungen."
+"Zu dieser Anmeldung ist noch kein Stricknani-Konto verknüpft. Melde dich "
+"mit deinem Passwort an und verknüpfe sie dann in deinen "
+"Kontoeinstellungen."
 
 #: web/src/lib/features/auth/oidc-api.ts:214
 #, python-brace-format
 msgid ""
-"No Stricknani account is linked to this {name} login yet. Sign in with your "
-"password, then link {name} in your account settings."
+"No Stricknani account is linked to this {name} login yet. Sign in with "
+"your password, then link {name} in your account settings."
 msgstr ""
-"Zu dieser {name}-Anmeldung ist noch kein Stricknani-Konto verknüpft. Melde "
-"dich mit deinem Passwort an und verknüpfe {name} dann in deinen "
+"Zu dieser {name}-Anmeldung ist noch kein Stricknani-Konto verknüpft. "
+"Melde dich mit deinem Passwort an und verknüpfe {name} dann in deinen "
 "Kontoeinstellungen."
 
 #: web/src/lib/features/admin/AdminAudit.svelte:451
@@ -3477,6 +3493,10 @@ msgstr "Noch keine Änderungen aufgezeichnet"
 msgid "No connection"
 msgstr "Keine Verbindung"
 
+#: web/src/lib/features/sharing/PeoplePicker.svelte:173
+msgid "No contacts yet. Search by name."
+msgstr "Noch keine Kontakte. Suche nach einem Namen."
+
 #: web/src/lib/features/history/HistoryEventDetail.svelte:35
 #: web/src/lib/features/history/HistoryEventDetail.svelte:58
 msgid "No details recorded"
@@ -3495,7 +3515,7 @@ msgstr "Es sind noch keine Anmeldungen verknüpft."
 msgid "No need, you are already a developer."
 msgstr "Nicht nötig, du bist bereits Entwickler."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:157
+#: web/src/lib/features/sharing/PeoplePicker.svelte:172
 msgid "No one matches that search."
 msgstr "Niemand passt zu dieser Suche."
 
@@ -3532,8 +3552,9 @@ msgstr "Keine Auswahl"
 #: web/src/routes/privacy/+page.svelte:270
 msgid ""
 "No software can guarantee absolute security. The security and "
-"confidentiality of a self-hosted installation also depend on the operator, "
-"hosting environment, network, integrations, and devices used to access it."
+"confidentiality of a self-hosted installation also depend on the "
+"operator, hosting environment, network, integrations, and devices used to"
+" access it."
 msgstr ""
 "Keine Software kann absolute Sicherheit garantieren. Die Sicherheit und "
 "Vertraulichkeit einer selbst gehosteten Installation hängen auch von der "
@@ -3549,7 +3570,7 @@ msgstr "Es wurden noch keine Schritte hinzugefügt."
 msgid "No text was found in this photo."
 msgstr "In diesem Foto wurde kein Text gefunden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:872
+#: web/src/lib/features/admin/AdminUsers.svelte:879
 msgid "No user accounts were found."
 msgstr "Es wurden keine Benutzerkonten gefunden."
 
@@ -3644,8 +3665,8 @@ msgstr "Benachrichtigungen"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1192
 msgid ""
-"Notifications are blocked for this site. Allow them in the browser's site "
-"settings."
+"Notifications are blocked for this site. Allow them in the browser's site"
+" settings."
 msgstr ""
 "Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den "
 "Website-Einstellungen des Browsers."
@@ -3667,9 +3688,9 @@ msgid ""
 "Off, the yarns stay yours and the new owner can only read them. On, they "
 "move too, and you keep an editor share on each."
 msgstr ""
-"Aus: Die Garne bleiben bei dir, die neue Besitzerin oder der neue Besitzer "
-"kann sie nur ansehen. An: Sie wechseln mit, und du behältst jeweils eine "
-"Bearbeiten-Freigabe."
+"Aus: Die Garne bleiben bei dir, die neue Besitzerin oder der neue "
+"Besitzer kann sie nur ansehen. An: Sie wechseln mit, und du behältst "
+"jeweils eine Bearbeiten-Freigabe."
 
 #: web/src/routes/about/+page.svelte:215
 msgid "Offline-first knitting projects and yarn stash."
@@ -3681,20 +3702,20 @@ msgid ""
 "notification when a background sync finds changes. The notification is "
 "created on the device, and syncing does not depend on it."
 msgstr ""
-"Ab Android 13 kann die App um die Erlaubnis bitten, eine Benachrichtigung "
-"anzuzeigen, wenn eine Hintergrundsynchronisierung Änderungen findet. Die "
-"Benachrichtigung wird auf dem Gerät erzeugt, und die Synchronisierung hängt "
-"nicht von ihr ab."
+"Ab Android 13 kann die App um die Erlaubnis bitten, eine Benachrichtigung"
+" anzuzeigen, wenn eine Hintergrundsynchronisierung Änderungen findet. Die"
+" Benachrichtigung wird auf dem Gerät erzeugt, und die Synchronisierung "
+"hängt nicht von ihr ab."
 
 #: web/src/routes/delete-account/+page.svelte:132
 msgid ""
-"On Android, deleting from the app also clears what the app stored on your "
-"phone. If you delete from the web instead, clear the app data or uninstall "
-"the app to remove the local copy."
+"On Android, deleting from the app also clears what the app stored on your"
+" phone. If you delete from the web instead, clear the app data or "
+"uninstall the app to remove the local copy."
 msgstr ""
-"Löschst du in der Android-App, räumt die App auch auf, was sie auf deinem "
-"Telefon gespeichert hat. Löschst du stattdessen im Web, lösche die App-Daten "
-"oder deinstalliere die App, um die lokale Kopie zu entfernen."
+"Löschst du in der Android-App, räumt die App auch auf, was sie auf deinem"
+" Telefon gespeichert hat. Löschst du stattdessen im Web, lösche die App-"
+"Daten oder deinstalliere die App, um die lokale Kopie zu entfernen."
 
 #: web/src/lib/features/admin/audit-people.ts:105
 #: web/src/lib/features/admin/audit-user-role.ts:42
@@ -3717,7 +3738,8 @@ msgstr "Nur der Besitzer oder ein Administrator kann das wiederherstellen."
 #: web/src/routes/delete-account/+page.svelte:40
 msgid "Open Account in the web app, or the Account screen in the Android app."
 msgstr ""
-"Öffne in der Web-App das Konto oder in der Android-App den Konto-Bildschirm."
+"Öffne in der Web-App das Konto oder in der Android-App den Konto-"
+"Bildschirm."
 
 #: web/src/lib/features/projects/ProjectReader.svelte:877
 #: web/src/lib/features/projects/ProjectReader.svelte:885
@@ -3775,8 +3797,7 @@ msgstr "Schrittfoto öffnen"
 
 #: web/src/lib/features/projects/ProjectTimer.svelte:369
 msgid "Open the project to stop the timer or keep timing."
-msgstr ""
-"Öffne das Projekt, um den Timer zu stoppen oder weiterlaufen zu lassen."
+msgstr "Öffne das Projekt, um den Timer zu stoppen oder weiterlaufen zu lassen."
 
 #: web/src/lib/features/admin/AuditLifecycle.svelte:106
 #: web/src/lib/features/admin/AuditLifecycle.svelte:113
@@ -3811,23 +3832,24 @@ msgstr "{name} wird geöffnet…"
 
 #: web/src/lib/features/sharing/ShareDialog.svelte:226
 msgid ""
-"Opens for people who already have access. Pick someone below to give them "
-"access."
+"Opens for people who already have access. Pick someone below to give them"
+" access."
 msgstr ""
-"Öffnet sich für Personen, die bereits Zugriff haben. Wähle unten eine Person "
-"aus, um ihr Zugriff zu geben."
+"Öffnet sich für Personen, die bereits Zugriff haben. Wähle unten eine "
+"Person aus, um ihr Zugriff zu geben."
 
 #: web/src/routes/privacy/+page.svelte:92
 msgid ""
-"Operational information: application and import logs may contain timestamps, "
-"routes, status information, error details, and identifiers needed to operate "
-"and troubleshoot the instance. The operator chooses log destinations and "
-"retention."
+"Operational information: application and import logs may contain "
+"timestamps, routes, status information, error details, and identifiers "
+"needed to operate and troubleshoot the instance. The operator chooses log"
+" destinations and retention."
 msgstr ""
-"Betriebsinformationen: Anwendungs- und Importprotokolle können Zeitstempel, "
-"Routen, Statusinformationen, Fehlerdetails und für den Betrieb und die "
-"Fehlerbehebung benötigte Kennungen enthalten. Die Betreiberin oder der "
-"Betreiber bestimmt Speicherort und Aufbewahrung der Protokolle."
+"Betriebsinformationen: Anwendungs- und Importprotokolle können "
+"Zeitstempel, Routen, Statusinformationen, Fehlerdetails und für den "
+"Betrieb und die Fehlerbehebung benötigte Kennungen enthalten. Die "
+"Betreiberin oder der Betreiber bestimmt Speicherort und Aufbewahrung der "
+"Protokolle."
 
 #: web/src/routes/privacy/+page.svelte:163
 msgid "Optional external services"
@@ -3880,8 +3902,8 @@ msgstr "Der Besitz konnte nicht übertragen werden."
 
 #: web/src/lib/features/sharing/TransferDialog.svelte:98
 msgid ""
-"Ownership moves to the person you pick, right away. You stay on as an editor "
-"and can leave later."
+"Ownership moves to the person you pick, right away. You stay on as an "
+"editor and can leave later."
 msgstr ""
 "Der Besitz geht sofort an die gewählte Person. Du bleibst Bearbeiter und "
 "kannst später austreten."
@@ -3899,7 +3921,7 @@ msgid "PDF link not attached"
 msgstr "PDF-Link nicht angehängt"
 
 #: web/src/lib/features/admin/AdminAudit.svelte:634
-#: web/src/lib/features/admin/AdminUsers.svelte:889
+#: web/src/lib/features/admin/AdminUsers.svelte:896
 #: web/src/lib/features/projects/ProjectLibrary.svelte:465
 #: web/src/lib/features/yarns/YarnLibrary.svelte:337
 msgid "Page"
@@ -3923,8 +3945,7 @@ msgstr "Passkey entfernt."
 
 #: web/src/lib/components/SignInForm.svelte:127
 msgid "Passkey sign-in did not work. Try again."
-msgstr ""
-"Die Anmeldung mit dem Passkey hat nicht funktioniert. Versuche es erneut."
+msgstr "Die Anmeldung mit dem Passkey hat nicht funktioniert. Versuche es erneut."
 
 #: web/src/lib/components/SignInForm.svelte:109
 msgid "Passkey sign-in was cancelled. Try again or use your password."
@@ -3948,7 +3969,8 @@ msgstr "Passkeys sind auf diesem Server nicht verfügbar."
 #: web/src/lib/components/SignInForm.svelte:122
 msgid "Passkeys do not work on this page right now. Use your password."
 msgstr ""
-"Passkeys funktionieren auf dieser Seite gerade nicht. Verwende dein Passwort."
+"Passkeys funktionieren auf dieser Seite gerade nicht. Verwende dein "
+"Passwort."
 
 #: web/src/lib/features/account/BackupsSection.svelte:282
 #: web/src/lib/features/account/BackupsSection.svelte:512
@@ -3962,7 +3984,7 @@ msgstr "Passphrase"
 msgid "Password"
 msgstr "Passwort"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:608
+#: web/src/lib/features/admin/AdminUsers.svelte:615
 msgid "Password reset. The user must sign in again."
 msgstr "Passwort zurückgesetzt. Die Person muss sich erneut anmelden."
 
@@ -3993,8 +4015,7 @@ msgid "Paste text to preview."
 msgstr "Füge Text für die Vorschau ein."
 
 #: web/src/lib/components/SelfHostCard.svelte:53
-msgid ""
-"Paste this into Claude Code, Codex or opencode. The prompt is in English."
+msgid "Paste this into Claude Code, Codex or opencode. The prompt is in English."
 msgstr ""
 "Füge das in Claude Code, Codex oder opencode ein. Der Prompt ist auf "
 "Englisch."
@@ -4038,11 +4059,11 @@ msgstr "Anleitungsschritte"
 msgid "Pattern text or instructions"
 msgstr "Anleitungstext oder Strickanweisungen"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:128
+#: web/src/lib/features/sharing/PeoplePicker.svelte:139
 msgid "People"
 msgstr "Personen"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:62
+#: web/src/lib/features/sharing/PeoplePicker.svelte:66
 msgid "People could not be loaded."
 msgstr "Personen konnten nicht geladen werden."
 
@@ -4058,8 +4079,8 @@ msgstr ""
 
 #: web/src/lib/features/account/AccountSettings.svelte:1359
 msgid ""
-"Permanently delete your account and everything in it. You will be asked to "
-"confirm it is you first."
+"Permanently delete your account and everything in it. You will be asked "
+"to confirm it is you first."
 msgstr ""
 "Lösche dein Konto und alles darin endgültig. Vorher wirst du gebeten zu "
 "bestätigen, dass du es bist."
@@ -4069,8 +4090,8 @@ msgid ""
 "Phones and tablets download everything again. Changes made offline on a "
 "device that were not synced yet are lost."
 msgstr ""
-"Handys und Tablets laden alles neu herunter. Offline gemachte Änderungen auf "
-"einem Gerät, die noch nicht synchronisiert waren, gehen verloren."
+"Handys und Tablets laden alles neu herunter. Offline gemachte Änderungen "
+"auf einem Gerät, die noch nicht synchronisiert waren, gehen verloren."
 
 #: web/src/lib/features/trash/trash-kinds.ts:49
 msgid "Photo"
@@ -4084,7 +4105,7 @@ msgstr "Anzahl Fotos"
 msgid "Photo deleted"
 msgstr "Foto gelöscht"
 
-#: web/src/lib/features/admin/audit-action.ts:132
+#: web/src/lib/features/admin/audit-action.ts:140
 msgid "Photo deleted forever"
 msgstr "Foto endgültig gelöscht"
 
@@ -4093,7 +4114,7 @@ msgstr "Foto endgültig gelöscht"
 msgid "Photo moved to position {position} of {total}."
 msgstr "Foto an Position {position} von {total} verschoben."
 
-#: web/src/lib/features/admin/audit-action.ts:122
+#: web/src/lib/features/admin/audit-action.ts:130
 msgid "Photo moved to trash"
 msgstr "Foto in den Papierkorb verschoben"
 
@@ -4101,7 +4122,7 @@ msgstr "Foto in den Papierkorb verschoben"
 msgid "Photo order"
 msgstr "Reihenfolge der Fotos"
 
-#: web/src/lib/features/admin/audit-action.ts:127
+#: web/src/lib/features/admin/audit-action.ts:135
 msgid "Photo restored from trash"
 msgstr "Foto aus dem Papierkorb wiederhergestellt"
 
@@ -4164,8 +4185,8 @@ msgstr "Reihenfolge der Bilder"
 
 #: web/src/routes/create/+page.svelte:24
 msgid ""
-"Plan the next thing you want to knit, or bring in a pattern from a link, a "
-"file or text."
+"Plan the next thing you want to knit, or bring in a pattern from a link, "
+"a file or text."
 msgstr ""
 "Plane, was du als Nächstes stricken willst, oder hole eine Anleitung aus "
 "einem Link, einer Datei oder einem Text."
@@ -4198,7 +4219,7 @@ msgid "Previous image"
 msgstr "Vorheriges Bild"
 
 #: web/src/lib/features/admin/AdminAudit.svelte:632
-#: web/src/lib/features/admin/AdminUsers.svelte:887
+#: web/src/lib/features/admin/AdminUsers.svelte:894
 msgid "Previous page"
 msgstr "Vorherige Seite"
 
@@ -4250,22 +4271,24 @@ msgstr "Profilbild aktualisiert."
 
 #: web/src/routes/privacy/+page.svelte:177
 msgid ""
-"Profile pictures: if you have not uploaded one, the server may look up your "
-"Gravatar. It sends Gravatar a SHA-256 hash of your email address (never the "
-"address itself), receives the image, and keeps a copy for up to 24 hours. "
-"Your browser and the Android app never contact Gravatar, so only the "
-"server's address is visible to it. Gravatar processes the request under its "
-"own privacy policy. You can turn this off in your account settings, and the "
-"instance operator can disable it for the whole instance."
+"Profile pictures: if you have not uploaded one, the server may look up "
+"your Gravatar. It sends Gravatar a SHA-256 hash of your email address "
+"(never the address itself), receives the image, and keeps a copy for up "
+"to 24 hours. Your browser and the Android app never contact Gravatar, so "
+"only the server's address is visible to it. Gravatar processes the "
+"request under its own privacy policy. You can turn this off in your "
+"account settings, and the instance operator can disable it for the whole "
+"instance."
 msgstr ""
-"Profilbilder: Wenn du keines hochgeladen hast, kann der Server dein Gravatar "
-"abrufen. Er sendet Gravatar einen SHA-256-Hash deiner E-Mail- Adresse (nie "
-"die Adresse selbst), erhält das Bild und speichert eine Kopie für bis zu 24 "
-"Stunden. Dein Browser und die Android-App kontaktieren Gravatar nie, daher "
-"ist nur die Adresse des Servers für Gravatar sichtbar. Gravatar verarbeitet "
-"die Anfrage nach der eigenen Datenschutzerklärung. Du kannst das in deinen "
-"Kontoeinstellungen ausschalten, und der Betreiber der Instanz kann es für "
-"die gesamte Instanz deaktivieren."
+"Profilbilder: Wenn du keines hochgeladen hast, kann der Server dein "
+"Gravatar abrufen. Er sendet Gravatar einen SHA-256-Hash deiner E-Mail- "
+"Adresse (nie die Adresse selbst), erhält das Bild und speichert eine "
+"Kopie für bis zu 24 Stunden. Dein Browser und die Android-App "
+"kontaktieren Gravatar nie, daher ist nur die Adresse des Servers für "
+"Gravatar sichtbar. Gravatar verarbeitet die Anfrage nach der eigenen "
+"Datenschutzerklärung. Du kannst das in deinen Kontoeinstellungen "
+"ausschalten, und der Betreiber der Instanz kann es für die gesamte "
+"Instanz deaktivieren."
 
 #: web/src/lib/features/admin/AdminAudit.svelte:280
 #: web/src/lib/features/admin/AdminAudit.svelte:372
@@ -4358,32 +4381,32 @@ msgstr "Projekt-Timer"
 
 #: web/src/lib/features/categories/CategoryManager.svelte:395
 msgid "Projects that use this category will no longer show it."
-msgstr ""
-"Projekte, die diese Kategorie verwenden, zeigen sie danach nicht mehr an."
+msgstr "Projekte, die diese Kategorie verwenden, zeigen sie danach nicht mehr an."
 
 #: web/src/routes/privacy/+page.svelte:119
 msgid ""
-"Projects, yarn entries, and their photos are cached on the device so the app "
-"can work offline. Offline edits may be queued locally and are sent to your "
-"configured server when synchronization resumes. Removing the app or clearing "
-"its application data removes the local cache according to Android behavior."
+"Projects, yarn entries, and their photos are cached on the device so the "
+"app can work offline. Offline edits may be queued locally and are sent to"
+" your configured server when synchronization resumes. Removing the app or"
+" clearing its application data removes the local cache according to "
+"Android behavior."
 msgstr ""
 "Projekte, Garneinträge und ihre Fotos werden auf dem Gerät "
-"zwischengespeichert, damit die App offline funktioniert. Offline-Änderungen "
-"können lokal in eine Warteschlange gestellt und an deinen konfigurierten "
-"Server gesendet werden, sobald die Synchronisierung fortgesetzt wird. Durch "
-"das Entfernen der App oder das Löschen ihrer App-Daten wird der lokale Cache "
-"gemäß dem Android-Verhalten entfernt."
+"zwischengespeichert, damit die App offline funktioniert. Offline-"
+"Änderungen können lokal in eine Warteschlange gestellt und an deinen "
+"konfigurierten Server gesendet werden, sobald die Synchronisierung "
+"fortgesetzt wird. Durch das Entfernen der App oder das Löschen ihrer App-"
+"Daten wird der lokale Cache gemäß dem Android-Verhalten entfernt."
 
 #: web/src/lib/features/account/BackupsSection.svelte:255
 msgid ""
 "Projects, yarns, categories, photos and attachments in one archive, "
 "including items shared with you."
 msgstr ""
-"Projekte, Garne, Kategorien, Fotos und Anhänge in einem Archiv, auch was mit "
-"dir geteilt ist."
+"Projekte, Garne, Kategorien, Fotos und Anhänge in einem Archiv, auch was "
+"mit dir geteilt ist."
 
-#: web/src/lib/features/admin/audit-action.ts:167
+#: web/src/lib/features/admin/audit-action.ts:175
 msgid "Purged automatically after 90 days"
 msgstr "Nach 90 Tagen automatisch gelöscht"
 
@@ -4406,8 +4429,8 @@ msgstr "Wartet"
 #: web/src/lib/features/media/PhotoEditor.svelte:432
 msgid "Read aloud by screen readers and shown when the photo cannot load."
 msgstr ""
-"Wird von Screenreadern vorgelesen und angezeigt, wenn das Foto nicht geladen "
-"werden kann."
+"Wird von Screenreadern vorgelesen und angezeigt, wenn das Foto nicht "
+"geladen werden kann."
 
 #: web/src/routes/about/+page.svelte:158
 msgid "Read the code, follow along or contribute."
@@ -4522,8 +4545,8 @@ msgid ""
 "Registrations are closed here, but you can set up your own private "
 "Stricknani!"
 msgstr ""
-"Hier sind Registrierungen geschlossen, aber du kannst dein eigenes privates "
-"Stricknani aufsetzen!"
+"Hier sind Registrierungen geschlossen, aber du kannst dein eigenes "
+"privates Stricknani aufsetzen!"
 
 #: web/src/lib/components/PwaUpdate.svelte:122
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:578
@@ -4669,12 +4692,12 @@ msgstr "Problem melden"
 #: web/src/routes/privacy/+page.svelte:211
 msgid ""
 "Reports go to the operator's own Sentry error tracker, through your "
-"Stricknani server. Your browser and the Android app never contact the error "
-"tracker directly."
+"Stricknani server. Your browser and the Android app never contact the "
+"error tracker directly."
 msgstr ""
-"Die Berichte gehen über deinen Stricknani-Server an den Sentry-Fehlertracker "
-"des Betreibers. Dein Browser und die Android-App kontaktieren den "
-"Fehlertracker nie direkt."
+"Die Berichte gehen über deinen Stricknani-Server an den Sentry-"
+"Fehlertracker des Betreibers. Dein Browser und die Android-App "
+"kontaktieren den Fehlertracker nie direkt."
 
 #: web/src/lib/features/media/ArchiveControl.svelte:527
 msgid "Request a new archive"
@@ -4684,8 +4707,8 @@ msgstr "Neue Archivierung anfordern"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:840
-#: web/src/lib/features/admin/AdminUsers.svelte:1185
+#: web/src/lib/features/admin/AdminUsers.svelte:847
+#: web/src/lib/features/admin/AdminUsers.svelte:1198
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
 
@@ -4693,7 +4716,7 @@ msgstr "Passwort zurücksetzen"
 msgid "Reset text size"
 msgstr "Textgröße zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1123
+#: web/src/lib/features/admin/AdminUsers.svelte:1130
 msgid "Reset this password?"
 msgstr "Dieses Passwort zurücksetzen?"
 
@@ -4701,7 +4724,7 @@ msgstr "Dieses Passwort zurücksetzen?"
 msgid "Reset to default order"
 msgstr "Auf Standardreihenfolge zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1184
+#: web/src/lib/features/admin/AdminUsers.svelte:1197
 msgid "Resetting…"
 msgstr "Wird zurückgesetzt …"
 
@@ -4767,8 +4790,8 @@ msgstr "Jetzt wiederherstellen"
 #: web/src/lib/api.ts:401
 msgid "Restore the project or yarn it belongs to from the trash first."
 msgstr ""
-"Stelle zuerst das Projekt oder Garn, zu dem es gehört, aus dem Papierkorb "
-"wieder her."
+"Stelle zuerst das Projekt oder Garn, zu dem es gehört, aus dem Papierkorb"
+" wieder her."
 
 #: web/src/lib/features/account/BackupsSection.svelte:482
 msgid "Restore this file?"
@@ -4824,7 +4847,7 @@ msgstr "Ergebnisse"
 msgid "Review the project steps."
 msgstr "Überprüfe die Projektschritte."
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:198
+#: web/src/lib/features/account/AccountTokensSection.svelte:200
 msgid "Revoke"
 msgstr "Widerrufen"
 
@@ -4833,7 +4856,7 @@ msgid "Revoke this token?"
 msgstr "Dieses Token widerrufen?"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1519
-#: web/src/lib/features/account/AccountTokensSection.svelte:197
+#: web/src/lib/features/account/AccountTokensSection.svelte:199
 msgid "Revoke token"
 msgstr "Token widerrufen"
 
@@ -4845,8 +4868,8 @@ msgstr "Wird widerrufen …"
 msgid "Rise and knit!"
 msgstr "Morgähn!"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:708
-#: web/src/lib/features/admin/AdminUsers.svelte:729
+#: web/src/lib/features/admin/AdminUsers.svelte:715
+#: web/src/lib/features/admin/AdminUsers.svelte:736
 #: web/src/lib/features/sharing/ShareDialog.svelte:319
 #: web/src/lib/features/sharing/ShareDialog.svelte:321
 msgid "Role"
@@ -4929,10 +4952,8 @@ msgid "Save new password"
 msgstr "Neues Passwort speichern"
 
 #: web/src/lib/features/yarns/YarnForm.svelte:1100
-msgid ""
-"Save this yarn first. You can add photos as soon as it has been created."
-msgstr ""
-"Speichere dieses Garn zuerst. Danach kannst du sofort Fotos hinzufügen."
+msgid "Save this yarn first. You can add photos as soon as it has been created."
+msgstr "Speichere dieses Garn zuerst. Danach kannst du sofort Fotos hinzufügen."
 
 #: web/src/lib/features/projects/ProjectTimer.svelte:772
 msgid "Save time"
@@ -4959,16 +4980,16 @@ msgstr "Speichere zuerst deine Änderungen, dann neu laden."
 
 #: web/src/lib/features/projects/ProjectMediaManager.svelte:73
 msgid ""
-"Save your changes to add or edit photos and files. You can already remove "
-"and reorder them."
+"Save your changes to add or edit photos and files. You can already remove"
+" and reorder them."
 msgstr ""
 "Speichere deine Änderungen, um Fotos und Dateien hinzuzufügen oder zu "
 "bearbeiten. Entfernen und Sortieren geht schon jetzt."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:1262
 msgid ""
-"Save your changes to add or edit photos. You can already remove and reorder "
-"them."
+"Save your changes to add or edit photos. You can already remove and "
+"reorder them."
 msgstr ""
 "Speichere deine Änderungen, um Fotos hinzuzufügen oder zu bearbeiten. "
 "Entfernen und Sortieren geht schon jetzt."
@@ -4989,11 +5010,10 @@ msgstr ""
 "erneut, um es noch einmal zu versuchen."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:977
-msgid ""
-"Saved, but some photos or files could not be removed. Save again to retry."
+msgid "Saved, but some photos or files could not be removed. Save again to retry."
 msgstr ""
-"Gespeichert, aber einige Fotos oder Dateien konnten nicht entfernt werden. "
-"Speichere erneut, um es noch einmal zu versuchen."
+"Gespeichert, aber einige Fotos oder Dateien konnten nicht entfernt "
+"werden. Speichere erneut, um es noch einmal zu versuchen."
 
 #: web/src/lib/features/trash/trash-undo.ts:86
 msgid "Saved. What you removed is in the trash for 90 days."
@@ -5003,7 +5023,7 @@ msgstr "Gespeichert. Was du entfernt hast, liegt 90 Tage im Papierkorb."
 msgid "Saving photo…"
 msgstr "Foto wird gespeichert…"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1099
+#: web/src/lib/features/admin/AdminUsers.svelte:1106
 #: web/src/lib/features/categories/CategoryManager.svelte:280
 #: web/src/lib/features/categories/CategoryManager.svelte:338
 #: web/src/lib/features/projects/ProjectEditor.svelte:1716
@@ -5041,7 +5061,7 @@ msgstr "Scrolle nach unten zu Konto löschen und wähle Mein Konto löschen."
 msgid "Search"
 msgstr "Suchen"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:109
+#: web/src/lib/features/sharing/PeoplePicker.svelte:120
 msgid "Search by name"
 msgstr "Nach Namen suchen"
 
@@ -5086,7 +5106,7 @@ msgstr "Alle anzeigen"
 msgid "Selected files are saved as attachments of the project."
 msgstr "Ausgewählte Dateien werden als Anhänge des Projekts gespeichert."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:85
+#: web/src/lib/features/sharing/PeoplePicker.svelte:96
 msgid "Selected person"
 msgstr "Ausgewählte Person"
 
@@ -5104,8 +5124,8 @@ msgid ""
 "Sends technical details of errors, never your content, to the instance "
 "operator."
 msgstr ""
-"Sendet technische Details zu Fehlern, nie deine Inhalte, an den Betreiber "
-"der Instanz."
+"Sendet technische Details zu Fehlern, nie deine Inhalte, an den Betreiber"
+" der Instanz."
 
 #: web/src/lib/features/admin/AdminAudit.svelte:375
 msgid "Server"
@@ -5208,7 +5228,7 @@ msgstr "Weniger anzeigen"
 
 #: web/src/lib/components/CommandPalette.svelte:367
 #: web/src/lib/features/home/ActivityFeed.svelte:263
-#: web/src/lib/features/sharing/PeoplePicker.svelte:151
+#: web/src/lib/features/sharing/PeoplePicker.svelte:162
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
@@ -5227,10 +5247,11 @@ msgstr "Aufgezeichnete Änderungen anzeigen"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1197
 msgid ""
-"Shows project timer reminders on this device, even when Stricknani is closed."
+"Shows project timer reminders on this device, even when Stricknani is "
+"closed."
 msgstr ""
-"Zeigt Erinnerungen an Projekttimer auf diesem Gerät, auch wenn Stricknani "
-"geschlossen ist."
+"Zeigt Erinnerungen an Projekttimer auf diesem Gerät, auch wenn Stricknani"
+" geschlossen ist."
 
 #: web/src/lib/components/SignInForm.svelte:153
 #: web/src/lib/components/SignInForm.svelte:164
@@ -5294,8 +5315,7 @@ msgstr "Melde dich an, um deine Garne anzusehen."
 
 #: web/src/lib/features/auth/LinkedLogins.svelte:229
 msgid "Sign in with a login provider instead of typing your password."
-msgstr ""
-"Melde dich über einen Anmeldedienst an, statt dein Passwort einzutippen."
+msgstr "Melde dich über einen Anmeldedienst an, statt dein Passwort einzutippen."
 
 #: web/src/lib/components/SignInForm.svelte:272
 msgid "Sign in with a passkey"
@@ -5303,12 +5323,12 @@ msgstr "Mit einem Passkey anmelden"
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:286
 msgid ""
-"Sign in with your fingerprint, face or screen lock instead of typing your "
-"password. A passkey stays on your devices and cannot be phished."
+"Sign in with your fingerprint, face or screen lock instead of typing your"
+" password. A passkey stays on your devices and cannot be phished."
 msgstr ""
-"Melde dich mit Fingerabdruck, Gesicht oder Bildschirmsperre an, statt dein "
-"Passwort einzutippen. Ein Passkey bleibt auf deinen Geräten und lässt sich "
-"nicht abfangen."
+"Melde dich mit Fingerabdruck, Gesicht oder Bildschirmsperre an, statt "
+"dein Passwort einzutippen. Ein Passkey bleibt auf deinen Geräten und "
+"lässt sich nicht abfangen."
 
 #: web/src/lib/features/auth/OidcSignIn.svelte:106
 #, python-brace-format
@@ -5332,19 +5352,20 @@ msgstr "Anmeldung läuft …"
 
 #: web/src/routes/privacy/+page.svelte:86
 msgid ""
-"Single sign-on: if the operator enables sign-in through an OpenID Connect "
-"provider such as Authelia and you link it to your account, the server stores "
-"the provider's identifier for you (issuer and subject) and the email address "
-"the provider confirmed, so it can recognise you. The provider handles the "
-"sign-in itself under its own terms. You can unlink it in your account "
-"settings."
+"Single sign-on: if the operator enables sign-in through an OpenID Connect"
+" provider such as Authelia and you link it to your account, the server "
+"stores the provider's identifier for you (issuer and subject) and the "
+"email address the provider confirmed, so it can recognise you. The "
+"provider handles the sign-in itself under its own terms. You can unlink "
+"it in your account settings."
 msgstr ""
-"Single Sign-on: Wenn der Betreiber die Anmeldung über einen OpenID-Connect-"
-"Anbieter wie Authelia aktiviert und du ihn mit deinem Konto verknüpfst, "
-"speichert der Server die Kennung des Anbieters für dich (Issuer und Subject) "
-"und die vom Anbieter bestätigte E-Mail-Adresse, um dich wiederzuerkennen. "
-"Die Anmeldung selbst übernimmt der Anbieter nach seinen eigenen Bedingungen. "
-"Du kannst die Verknüpfung in deinen Kontoeinstellungen aufheben."
+"Single Sign-on: Wenn der Betreiber die Anmeldung über einen OpenID-"
+"Connect-Anbieter wie Authelia aktiviert und du ihn mit deinem Konto "
+"verknüpfst, speichert der Server die Kennung des Anbieters für dich "
+"(Issuer und Subject) und die vom Anbieter bestätigte E-Mail-Adresse, um "
+"dich wiederzuerkennen. Die Anmeldung selbst übernimmt der Anbieter nach "
+"seinen eigenen Bedingungen. Du kannst die Verknüpfung in deinen "
+"Kontoeinstellungen aufheben."
 
 #: web/src/lib/features/imports/import-draft.ts:247
 msgid "Sizes"
@@ -5383,22 +5404,23 @@ msgstr "Einige Mediendateien konnten nicht hinzugefügt werden: {error}"
 #: web/src/lib/features/imports/ImportProgress.svelte:100
 msgid "Some pages take a minute when the AI opens them in a browser."
 msgstr ""
-"Manche Seiten brauchen eine Minute, wenn die KI sie in einem Browser öffnet."
+"Manche Seiten brauchen eine Minute, wenn die KI sie in einem Browser "
+"öffnet."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1042
 #: web/src/lib/features/yarns/YarnForm.svelte:523
 msgid "Some photos could not be uploaded. Save again to retry them."
 msgstr ""
-"Einige Fotos konnten nicht hochgeladen werden. Speichere erneut, um es noch "
-"einmal zu versuchen."
+"Einige Fotos konnten nicht hochgeladen werden. Speichere erneut, um es "
+"noch einmal zu versuchen."
 
 #: web/src/lib/features/imports/import-draft.ts:403
 msgid ""
-"Some yarn details could not be loaded from their product pages. Check the "
-"yarns below."
+"Some yarn details could not be loaded from their product pages. Check the"
+" yarns below."
 msgstr ""
-"Einige Garnangaben konnten nicht von den Produktseiten geladen werden. Prüfe "
-"die Garne unten."
+"Einige Garnangaben konnten nicht von den Produktseiten geladen werden. "
+"Prüfe die Garne unten."
 
 #: web/src/lib/features/projects/ProjectReader.svelte:978
 msgid "Some yarn details could not be loaded."
@@ -5411,12 +5433,12 @@ msgstr "Etwas ist schiefgelaufen"
 
 #: web/src/lib/error-copy.ts:75
 msgid ""
-"Something went wrong on our side. The yarn ball rolled off the table and the "
-"server got itself wrapped up in it. Give it a moment, then try again."
+"Something went wrong on our side. The yarn ball rolled off the table and "
+"the server got itself wrapped up in it. Give it a moment, then try again."
 msgstr ""
-"Bei uns ist etwas schiefgelaufen. Das Wollknäuel ist vom Tisch gerollt und "
-"der Server hat sich darin verheddert. Gib ihm einen Moment und versuch es "
-"dann noch einmal."
+"Bei uns ist etwas schiefgelaufen. Das Wollknäuel ist vom Tisch gerollt "
+"und der Server hat sich darin verheddert. Gib ihm einen Moment und "
+"versuch es dann noch einmal."
 
 #: web/src/lib/error-copy.ts:48
 msgid "Somewhere, a tension swatch is laughing."
@@ -5454,9 +5476,10 @@ msgstr "Fang etwas Neues an oder hol dir eine Anleitung, die du schon hast."
 #: web/src/lib/features/projects/ProjectLibrary.svelte:426
 msgid "Start with one project to keep its pattern and progress together."
 msgstr ""
-"Beginne mit einem Projekt und bewahre Anleitung und Fortschritt zusammen auf."
+"Beginne mit einem Projekt und bewahre Anleitung und Fortschritt zusammen "
+"auf."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1039
+#: web/src/lib/features/admin/AdminUsers.svelte:1046
 msgid "Starting…"
 msgstr "Wird gestartet …"
 
@@ -5464,8 +5487,8 @@ msgstr "Wird gestartet …"
 msgid "Stash rule one: you can never have too much, only too little."
 msgstr "Vorratsregel Nummer eins: Man kann nie zu viel haben, nur zu wenig."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:709
-#: web/src/lib/features/admin/AdminUsers.svelte:733
+#: web/src/lib/features/admin/AdminUsers.svelte:716
+#: web/src/lib/features/admin/AdminUsers.svelte:740
 #: web/src/lib/features/projects/ProjectEditor.svelte:1879
 #: web/src/lib/features/projects/ProjectLibrary.svelte:180
 #: web/src/lib/features/yarns/YarnLibrary.svelte:116
@@ -5598,19 +5621,19 @@ msgstr "Auf einem Gerät gespeichert"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:2263
 msgid ""
-"Stricknani can read the pattern behind this link and fill in the project for "
-"you."
+"Stricknani can read the pattern behind this link and fill in the project "
+"for you."
 msgstr ""
-"Stricknani kann die Anleitung hinter diesem Link lesen und das Projekt für "
-"dich ausfüllen."
+"Stricknani kann die Anleitung hinter diesem Link lesen und das Projekt "
+"für dich ausfüllen."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:2256
 msgid ""
-"Stricknani can read the pattern behind this link with the AI importer and "
-"fill in the project for you."
+"Stricknani can read the pattern behind this link with the AI importer and"
+" fill in the project for you."
 msgstr ""
-"Stricknani kann die Anleitung hinter diesem Link mit dem KI-Import lesen und "
-"das Projekt für dich ausfüllen."
+"Stricknani kann die Anleitung hinter diesem Link mit dem KI-Import lesen "
+"und das Projekt für dich ausfüllen."
 
 #: web/src/routes/about/+page.svelte:436
 msgid "Stricknani is free software, licensed under the"
@@ -5618,16 +5641,16 @@ msgstr "Stricknani ist freie Software unter der"
 
 #: web/src/routes/privacy/+page.svelte:38
 msgid ""
-"Stricknani is self-hosted software. The operator of the instance you use is "
-"responsible for its deployment, configuration, backups, and legal "
-"obligations. This page describes the default behavior of the software and is "
-"not a promise about every deployment."
+"Stricknani is self-hosted software. The operator of the instance you use "
+"is responsible for its deployment, configuration, backups, and legal "
+"obligations. This page describes the default behavior of the software and"
+" is not a promise about every deployment."
 msgstr ""
-"Stricknani ist selbst gehostete Software. Die Betreiberin oder der Betreiber "
-"der von dir verwendeten Instanz ist für deren Bereitstellung, Konfiguration, "
-"Sicherungen und rechtliche Pflichten verantwortlich. Diese Seite beschreibt "
-"das Standardverhalten der Software und ist keine Zusicherung für jede "
-"Bereitstellung."
+"Stricknani ist selbst gehostete Software. Die Betreiberin oder der "
+"Betreiber der von dir verwendeten Instanz ist für deren Bereitstellung, "
+"Konfiguration, Sicherungen und rechtliche Pflichten verantwortlich. Diese"
+" Seite beschreibt das Standardverhalten der Software und ist keine "
+"Zusicherung für jede Bereitstellung."
 
 #: web/src/lib/components/SelfHostCard.svelte:48
 msgid "Stricknani on GitHub"
@@ -5638,13 +5661,14 @@ msgid ""
 "Stricknani uses password hashing, access checks, CSRF protection, upload "
 "validation, and security response headers. Operators should use HTTPS, "
 "protect application secrets, restrict access to the database and media "
-"volume, keep the software and host updated, and configure backups securely."
+"volume, keep the software and host updated, and configure backups "
+"securely."
 msgstr ""
 "Stricknani verwendet Passwort-Hashing, Zugriffskontrollen, CSRF-Schutz, "
-"Upload-Validierung und Sicherheits-Header in Antworten. Betreiberinnen und "
-"Betreiber sollten HTTPS verwenden, Anwendungsschlüssel schützen, den Zugriff "
-"auf Datenbank und Medienvolume beschränken, Software und Host aktuell halten "
-"und Sicherungen sicher konfigurieren."
+"Upload-Validierung und Sicherheits-Header in Antworten. Betreiberinnen "
+"und Betreiber sollten HTTPS verwenden, Anwendungsschlüssel schützen, den "
+"Zugriff auf Datenbank und Medienvolume beschränken, Software und Host "
+"aktuell halten und Sicherungen sicher konfigurieren."
 
 #: web/src/lib/components/PwaUpdate.svelte:77
 msgid "Stricknani was updated."
@@ -5706,7 +5730,7 @@ msgstr ""
 "Erzähl uns, was im Knäuel steckt, und es ist bereit für dein nächstes "
 "Projekt."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:940
+#: web/src/lib/features/admin/AdminUsers.svelte:947
 msgid "Temporary password"
 msgstr "Temporäres Passwort"
 
@@ -5730,18 +5754,18 @@ msgstr ""
 
 #: web/src/lib/features/media/OcrControl.svelte:169
 #: web/src/lib/features/media/OcrControl.svelte:175
-msgid ""
-"Text recognition could not connect. Check your connection and try again."
+msgid "Text recognition could not connect. Check your connection and try again."
 msgstr ""
-"Die Texterkennung ist nicht erreichbar. Prüfe deine Verbindung und versuche "
-"es erneut."
+"Die Texterkennung ist nicht erreichbar. Prüfe deine Verbindung und "
+"versuche es erneut."
 
 #: web/src/lib/api.ts:361
 msgid ""
-"Text recognition is unavailable right now. You can enter the text manually."
+"Text recognition is unavailable right now. You can enter the text "
+"manually."
 msgstr ""
-"Die Texterkennung ist derzeit nicht verfügbar. Du kannst den Text manuell "
-"eingeben."
+"Die Texterkennung ist derzeit nicht verfügbar. Du kannst den Text manuell"
+" eingeben."
 
 #: web/src/lib/features/media/media-tools-api.ts:95
 #: web/src/lib/features/media/media-tools-api.ts:98
@@ -5771,11 +5795,11 @@ msgstr "Dieser Passkey konnte nicht überprüft werden."
 
 #: web/src/lib/components/SignInForm.svelte:114
 msgid ""
-"That passkey is not registered for any account here. Use another passkey or "
-"your password."
+"That passkey is not registered for any account here. Use another passkey "
+"or your password."
 msgstr ""
-"Dieser Passkey ist hier für kein Konto registriert. Verwende einen anderen "
-"Passkey oder dein Passwort."
+"Dieser Passkey ist hier für kein Konto registriert. Verwende einen "
+"anderen Passkey oder dein Passwort."
 
 #: web/src/lib/features/account/BackupsSection.svelte:525
 msgid "That passphrase does not open this file."
@@ -5791,14 +5815,14 @@ msgstr ""
 "Dieser Anmeldeversuch ist abgelaufen oder konnte nicht überprüft werden. "
 "Starte noch einmal von vorn."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:251
+#: web/src/lib/features/admin/AdminUsers.svelte:252
 msgid "That user could not be found."
 msgstr "Dieses Benutzerkonto wurde nicht gefunden."
 
 #: web/src/lib/features/imports/import-draft.ts:398
 msgid ""
-"The AI read this page in a browser. Check the fields marked Guessed before "
-"saving."
+"The AI read this page in a browser. Check the fields marked Guessed "
+"before saving."
 msgstr ""
 "Die KI hat diese Seite in einem Browser gelesen. Prüfe die als Geraten "
 "markierten Angaben vor dem Speichern."
@@ -5817,9 +5841,10 @@ msgstr "Das API-Token konnte nicht widerrufen werden."
 
 #: web/src/routes/privacy/+page.svelte:223
 msgid ""
-"The Android app behaves the same way whether you install it from Google Play "
-"or from GitHub: it sends nothing unless the server offers error reporting "
-"and you have not turned Send error reports off in the app settings."
+"The Android app behaves the same way whether you install it from Google "
+"Play or from GitHub: it sends nothing unless the server offers error "
+"reporting and you have not turned Send error reports off in the app "
+"settings."
 msgstr ""
 "Die Android-App verhält sich gleich, ob du sie über Google Play oder von "
 "GitHub installierst: Sie sendet nichts, solange der Server keine "
@@ -5830,41 +5855,41 @@ msgstr ""
 msgid ""
 "The Android app connects only to the Stricknani server URL that you "
 "configure. It stores that URL and your personal access token locally, "
-"encrypted at rest. If you sign in with your email and password, the password "
-"is sent only to your server to create that token and is never stored on the "
-"device."
+"encrypted at rest. If you sign in with your email and password, the "
+"password is sent only to your server to create that token and is never "
+"stored on the device."
 msgstr ""
 "Die Android-App verbindet sich nur mit der Stricknani-Server-URL, die du "
-"einstellst. Sie speichert diese URL und deinen persönlichen Zugriffstoken "
-"lokal und verschlüsselt. Wenn du dich mit E-Mail und Passwort anmeldest, "
-"wird das Passwort nur an deinen Server gesendet, um diesen Token zu "
+"einstellst. Sie speichert diese URL und deinen persönlichen Zugriffstoken"
+" lokal und verschlüsselt. Wenn du dich mit E-Mail und Passwort anmeldest,"
+" wird das Passwort nur an deinen Server gesendet, um diesen Token zu "
 "erstellen, und nie auf dem Gerät gespeichert."
 
 #: web/src/routes/privacy/+page.svelte:131
 msgid ""
-"The Android app does not use Android cloud backup. You can export a backup "
-"of the server connection and app settings, including your personal access "
-"token, to a file or folder that you choose, either manually or on a "
-"schedule. A backup can be protected with a password; without one, the file "
-"is readable by anyone who can open it."
+"The Android app does not use Android cloud backup. You can export a "
+"backup of the server connection and app settings, including your personal"
+" access token, to a file or folder that you choose, either manually or on"
+" a schedule. A backup can be protected with a password; without one, the "
+"file is readable by anyone who can open it."
 msgstr ""
 "Die Android-App nutzt die Android-Cloud-Sicherung nicht. Du kannst eine "
 "Sicherung der Serververbindung und der App-Einstellungen, einschließlich "
-"deines persönlichen Zugriffstokens, manuell oder nach Zeitplan in eine Datei "
-"oder einen Ordner deiner Wahl exportieren. Eine Sicherung kann mit einem "
-"Passwort geschützt werden; ohne Passwort kann jeder die Datei lesen, der sie "
-"öffnen kann."
+"deines persönlichen Zugriffstokens, manuell oder nach Zeitplan in eine "
+"Datei oder einen Ordner deiner Wahl exportieren. Eine Sicherung kann mit "
+"einem Passwort geschützt werden; ohne Passwort kann jeder die Datei "
+"lesen, der sie öffnen kann."
 
 #: web/src/routes/privacy/+page.svelte:125
 msgid ""
 "The Android app has no analytics, advertising, or tracking service. Data "
-"sent during synchronization goes to the server you configured. Error reports "
-"are optional and described under Error reporting below."
+"sent during synchronization goes to the server you configured. Error "
+"reports are optional and described under Error reporting below."
 msgstr ""
-"Die Android-App hat keinen Analyse-, Werbe- oder Tracking-Dienst. Bei der "
-"Synchronisierung gesendete Daten gehen an den Server, den du eingerichtet "
-"hast. Fehlerberichte sind optional und unten unter Fehlerberichte "
-"beschrieben."
+"Die Android-App hat keinen Analyse-, Werbe- oder Tracking-Dienst. Bei der"
+" Synchronisierung gesendete Daten gehen an den Server, den du "
+"eingerichtet hast. Fehlerberichte sind optional und unten unter "
+"Fehlerberichte beschrieben."
 
 #: web/src/lib/features/account/AccountSettings.svelte:645
 msgid "The Gravatar setting could not be saved."
@@ -5872,17 +5897,18 @@ msgstr "Die Gravatar-Einstellung konnte nicht gespeichert werden."
 
 #: web/src/lib/features/auth/SignupForm.svelte:69
 msgid ""
-"The account could not be created. If you already have one, sign in instead."
+"The account could not be created. If you already have one, sign in "
+"instead."
 msgstr ""
-"Das Konto konnte nicht erstellt werden. Falls du schon eins hast, melde dich "
-"stattdessen an."
+"Das Konto konnte nicht erstellt werden. Falls du schon eins hast, melde "
+"dich stattdessen an."
 
 #: web/src/lib/features/auth/SignupForm.svelte:67
 #: web/src/lib/features/auth/SignupForm.svelte:79
 msgid "The account could not be created. Try again."
 msgstr "Das Konto konnte nicht erstellt werden. Bitte versuche es erneut."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:553
+#: web/src/lib/features/admin/AdminUsers.svelte:554
 msgid "The account status could not be changed."
 msgstr "Der Kontostatus konnte nicht geändert werden."
 
@@ -5892,17 +5918,17 @@ msgstr "Die App konnte nicht verbunden werden. Bitte versuche es erneut."
 
 #: web/src/routes/privacy/+page.svelte:137
 msgid ""
-"The app uses the camera only when you choose to scan a setup QR code. The "
-"camera image is processed on the device."
+"The app uses the camera only when you choose to scan a setup QR code. The"
+" camera image is processed on the device."
 msgstr ""
-"Die App verwendet die Kamera nur, wenn du einen Einrichtungs-QR-Code scannen "
-"möchtest. Das Kamerabild wird auf dem Gerät verarbeitet."
+"Die App verwendet die Kamera nur, wenn du einen Einrichtungs-QR-Code "
+"scannen möchtest. Das Kamerabild wird auf dem Gerät verarbeitet."
 
 #: web/src/lib/features/media/ArchiveControl.svelte:351
 msgid "The archive completed, but the updated details could not be loaded."
 msgstr ""
-"Die Archivierung ist abgeschlossen, aber die aktualisierten Details konnten "
-"nicht geladen werden."
+"Die Archivierung ist abgeschlossen, aber die aktualisierten Details "
+"konnten nicht geladen werden."
 
 #: web/src/lib/features/media/ArchiveControl.svelte:450
 msgid "The archive could not be completed."
@@ -5994,16 +6020,16 @@ msgstr ""
 
 #: web/src/routes/privacy/+page.svelte:239
 msgid ""
-"The instance stores account data and content in its configured database and "
-"media storage. There is no universal retention period: the operator "
+"The instance stores account data and content in its configured database "
+"and media storage. There is no universal retention period: the operator "
 "determines retention, backups, log rotation, and whether deleted data "
 "remains in backups for a time."
 msgstr ""
-"Die Instanz speichert Kontodaten und Inhalte in der konfigurierten Datenbank "
-"und im Medienspeicher. Es gibt keine einheitliche Aufbewahrungsfrist: Die "
-"Betreiberin oder der Betreiber bestimmt Aufbewahrung, Sicherungen, "
-"Protokollrotation und ob gelöschte Daten eine Zeit lang in Sicherungen "
-"verbleiben."
+"Die Instanz speichert Kontodaten und Inhalte in der konfigurierten "
+"Datenbank und im Medienspeicher. Es gibt keine einheitliche "
+"Aufbewahrungsfrist: Die Betreiberin oder der Betreiber bestimmt "
+"Aufbewahrung, Sicherungen, Protokollrotation und ob gelöschte Daten eine "
+"Zeit lang in Sicherungen verbleiben."
 
 #: web/src/lib/features/trash/TrashManager.svelte:177
 #: web/src/lib/features/trash/TrashedBanner.svelte:109
@@ -6017,12 +6043,12 @@ msgstr "Das Element konnte nicht wiederhergestellt werden."
 #: web/src/routes/delete-account/+page.svelte:139
 msgid ""
 "The last administrator of a server cannot delete their account, because "
-"nobody would be left to look after it. Make someone else an administrator "
-"first."
+"nobody would be left to look after it. Make someone else an administrator"
+" first."
 msgstr ""
-"Die letzte Administration eines Servers kann ihr Konto nicht löschen, weil "
-"sich sonst niemand mehr darum kümmern könnte. Mache zuerst jemand anderen "
-"zum Administrator."
+"Die letzte Administration eines Servers kann ihr Konto nicht löschen, "
+"weil sich sonst niemand mehr darum kümmern könnte. Mache zuerst jemand "
+"anderen zum Administrator."
 
 #: web/src/lib/features/admin/AdminBackups.svelte:176
 #, python-brace-format
@@ -6060,8 +6086,7 @@ msgid "The new passwords do not match."
 msgstr "Die neuen Passwörter stimmen nicht überein."
 
 #: web/src/lib/features/media/ReorderableMedia.svelte:220
-msgid ""
-"The new photo order could not be saved. The previous order was restored."
+msgid "The new photo order could not be saved. The previous order was restored."
 msgstr ""
 "Die neue Fotoreihenfolge konnte nicht gespeichert werden. Die vorherige "
 "Reihenfolge wurde wiederhergestellt."
@@ -6087,11 +6112,11 @@ msgstr "Die Passphrasen stimmen nicht überein."
 msgid "The password could not be changed."
 msgstr "Das Passwort konnte nicht geändert werden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:634
+#: web/src/lib/features/admin/AdminUsers.svelte:641
 msgid "The password could not be reset."
 msgstr "Das Passwort konnte nicht zurückgesetzt werden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:244
+#: web/src/lib/features/admin/AdminUsers.svelte:245
 msgid "The password is too long."
 msgstr "Das Passwort ist zu lang."
 
@@ -6118,8 +6143,7 @@ msgstr "Das Foto konnte nicht gespeichert werden."
 
 #: web/src/lib/features/account/AccountSettings.svelte:728
 msgid "The photo privacy setting could not be saved."
-msgstr ""
-"Die Einstellung für den Foto-Datenschutz konnte nicht gespeichert werden."
+msgstr "Die Einstellung für den Foto-Datenschutz konnte nicht gespeichert werden."
 
 #: web/src/lib/features/account/AccountSettings.svelte:585
 msgid "The profile picture could not be removed."
@@ -6183,13 +6207,13 @@ msgstr "Der aufgezeichnete Änderungsstand ist nicht verfügbar."
 msgid "The request could not be completed."
 msgstr "Die Anfrage konnte nicht abgeschlossen werden."
 
-#: web/src/lib/api.ts:354 web/src/lib/features/admin/AdminUsers.svelte:253
+#: web/src/lib/api.ts:354 web/src/lib/features/admin/AdminUsers.svelte:254
 msgid "The request could not be read. Refresh and try again."
 msgstr ""
-"Die Anfrage konnte nicht gelesen werden. Aktualisiere die Seite und versuche "
-"es erneut."
+"Die Anfrage konnte nicht gelesen werden. Aktualisiere die Seite und "
+"versuche es erneut."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:257
+#: web/src/lib/features/admin/AdminUsers.svelte:258
 msgid "The request is larger than the allowed size."
 msgstr "Die Anfrage überschreitet die zulässige Größe."
 
@@ -6199,8 +6223,8 @@ msgstr "Die Wiederherstellung hat nicht geklappt"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:521
 msgid ""
-"The restore is ready. Restart the server to finish it; until then it only "
-"accepts reads."
+"The restore is ready. Restart the server to finish it; until then it only"
+" accepts reads."
 msgstr ""
 "Die Wiederherstellung ist vorbereitet. Starte den Server neu, um sie "
 "abzuschließen; bis dahin nimmt er nur Lesezugriffe an."
@@ -6218,8 +6242,8 @@ msgid ""
 "The safety copy of the current data could not be written. Nothing was "
 "changed."
 msgstr ""
-"Die Sicherheitskopie der aktuellen Daten konnte nicht geschrieben werden. Es "
-"wurde nichts verändert."
+"Die Sicherheitskopie der aktuellen Daten konnte nicht geschrieben werden."
+" Es wurde nichts verändert."
 
 #: web/src/lib/api.ts:219
 msgid "The server could not be reached. Check your connection and try again."
@@ -6237,11 +6261,11 @@ msgstr "Der Server braucht länger als erwartet, um wieder zu starten."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:509
 msgid ""
-"The server restarted but could not use this backup. Your data from before is "
-"unchanged."
+"The server restarted but could not use this backup. Your data from before"
+" is unchanged."
 msgstr ""
-"Der Server wurde neu gestartet, konnte dieses Backup aber nicht verwenden. "
-"Deine Daten von vorher sind unverändert."
+"Der Server wurde neu gestartet, konnte dieses Backup aber nicht "
+"verwenden. Deine Daten von vorher sind unverändert."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:419
 msgid "The server restarts and is unavailable for a short while."
@@ -6253,7 +6277,7 @@ msgid "The server returned an unexpected import response."
 msgstr "Der Server lieferte eine unerwartete Importantwort."
 
 #: web/src/lib/api.ts:524 web/src/lib/features/account/account-api.ts:65
-#: web/src/lib/features/admin/admin-api.ts:227
+#: web/src/lib/features/admin/admin-api.ts:229
 #: web/src/lib/features/admin/backups-api.ts:113
 #: web/src/lib/features/auth/oidc-api.ts:75
 #: web/src/lib/features/auth/signup-api.ts:46
@@ -6269,11 +6293,11 @@ msgstr "Der Server hat unerwartet geantwortet."
 
 #: web/src/routes/+layout.svelte:102
 msgid ""
-"The server was restored from a backup. Changes on this device that had not "
-"been synced are gone."
+"The server was restored from a backup. Changes on this device that had "
+"not been synced are gone."
 msgstr ""
-"Der Server wurde aus einem Backup wiederhergestellt. Änderungen auf diesem "
-"Gerät, die noch nicht synchronisiert waren, sind weg."
+"Der Server wurde aus einem Backup wiederhergestellt. Änderungen auf "
+"diesem Gerät, die noch nicht synchronisiert waren, sind weg."
 
 #: web/src/lib/session.svelte.ts:256 web/src/routes/+layout.svelte:306
 msgid "The session could not be loaded."
@@ -6295,8 +6319,8 @@ msgstr "Die Freigabe konnte nicht entfernt werden."
 #: web/src/lib/api.ts:376
 msgid "The source could not be downloaded. Check the link and try again."
 msgstr ""
-"Die Quelle konnte nicht heruntergeladen werden. Prüfe den Link und versuche "
-"es erneut."
+"Die Quelle konnte nicht heruntergeladen werden. Prüfe den Link und "
+"versuche es erneut."
 
 #: web/src/lib/features/media/ArchiveControl.svelte:452
 msgid "The source link changed; request a new archive."
@@ -6321,49 +6345,51 @@ msgstr "Der Papierkorb ist leer."
 #: web/src/lib/api.ts:356
 msgid "The uploaded form could not be read. Choose the file again."
 msgstr ""
-"Das Upload-Formular konnte nicht gelesen werden. Wähle die Datei erneut aus."
+"Das Upload-Formular konnte nicht gelesen werden. Wähle die Datei erneut "
+"aus."
 
 #: web/src/lib/features/account/AccountSettings.svelte:859
 msgid "The uploaded image could not be read. Choose it again."
-msgstr ""
-"Das hochgeladene Bild konnte nicht gelesen werden. Wähle es erneut aus."
+msgstr "Das hochgeladene Bild konnte nicht gelesen werden. Wähle es erneut aus."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:430
+#: web/src/lib/features/admin/AdminUsers.svelte:431
 msgid "The user account could not be created."
 msgstr "Das Benutzerkonto konnte nicht erstellt werden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1069
+#: web/src/lib/features/admin/AdminUsers.svelte:1076
 msgid "The user will be able to sign in again."
 msgstr "Die Person kann sich danach wieder anmelden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1070
+#: web/src/lib/features/admin/AdminUsers.svelte:1077
 msgid "The user will be signed out and will not be able to sign in."
 msgstr "Die Person wird abgemeldet und kann sich nicht mehr anmelden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1132
+#: web/src/lib/features/admin/AdminUsers.svelte:1139
 msgid "The user will need to sign in with the new password."
 msgstr "Die Person muss sich mit dem neuen Passwort anmelden."
 
 #: web/src/routes/privacy/+page.svelte:103
 msgid ""
-"The web app uses this information to authenticate you, provide project and "
-"yarn management, synchronize API clients, serve your authorized media, "
-"process imports, protect the service, and diagnose failures. It does not "
-"sell your information or use it for advertising."
+"The web app uses this information to authenticate you, provide project "
+"and yarn management, synchronize API clients, serve your authorized "
+"media, process imports, protect the service, and diagnose failures. It "
+"does not sell your information or use it for advertising."
 msgstr ""
 "Die Web-App verwendet diese Informationen, um dich zu authentifizieren, "
 "Projekte und Garne zu verwalten, API-Clients zu synchronisieren, deine "
-"autorisierten Medien bereitzustellen, Importe zu verarbeiten, den Dienst zu "
-"schützen und Fehler zu diagnostizieren. Sie verkauft deine Informationen "
-"nicht und verwendet sie nicht für Werbung."
+"autorisierten Medien bereitzustellen, Importe zu verarbeiten, den Dienst "
+"zu schützen und Fehler zu diagnostizieren. Sie verkauft deine "
+"Informationen nicht und verwendet sie nicht für Werbung."
 
 #: web/src/routes/privacy/+page.svelte:189
 msgid ""
-"The web interface itself uses locally served assets and does not require an "
-"analytics or advertising network. It loads nothing from third-party servers."
+"The web interface itself uses locally served assets and does not require "
+"an analytics or advertising network. It loads nothing from third-party "
+"servers."
 msgstr ""
-"Die Weboberfläche selbst verwendet lokal ausgelieferte Dateien und benötigt "
-"kein Analyse- oder Werbenetzwerk. Sie lädt nichts von Servern Dritter."
+"Die Weboberfläche selbst verwendet lokal ausgelieferte Dateien und "
+"benötigt kein Analyse- oder Werbenetzwerk. Sie lädt nichts von Servern "
+"Dritter."
 
 #: web/src/lib/features/yarns/YarnDetail.svelte:337
 #: web/src/lib/features/yarns/YarnForm.svelte:672
@@ -6393,10 +6419,6 @@ msgstr "Das Garn wurde gelesen. Prüfe die Felder unten."
 msgid "Theme"
 msgstr "Design"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:158
-msgid "There is no one else to share with yet."
-msgstr "Es gibt noch niemanden, mit dem du teilen kannst."
-
 #: web/src/lib/features/auth/ReauthDialog.svelte:200
 msgid "There is no way to confirm your identity right now."
 msgstr "Du kannst deine Identität gerade nicht bestätigen."
@@ -6409,12 +6431,14 @@ msgstr "Diese Änderungen konnten nicht geladen werden."
 msgid ""
 "These integrations are optional and controlled by the instance operator. "
 "Their providers process information under their own terms and privacy "
-"policies; review those policies before enabling or using the related feature."
+"policies; review those policies before enabling or using the related "
+"feature."
 msgstr ""
-"Diese Integrationen sind optional und werden von der Betreiberin oder dem "
-"Betreiber der Instanz kontrolliert. Ihre Anbieter verarbeiten Informationen "
-"nach ihren eigenen Nutzungs- und Datenschutzbestimmungen; lies diese "
-"Bestimmungen, bevor du die betreffende Funktion aktivierst oder verwendest."
+"Diese Integrationen sind optional und werden von der Betreiberin oder dem"
+" Betreiber der Instanz kontrolliert. Ihre Anbieter verarbeiten "
+"Informationen nach ihren eigenen Nutzungs- und Datenschutzbestimmungen; "
+"lies diese Bestimmungen, bevor du die betreffende Funktion aktivierst "
+"oder verwendest."
 
 #: web/src/lib/api.ts:346
 msgid "This account cannot be impersonated."
@@ -6439,8 +6463,8 @@ msgstr "Dieses Backup wurde am {time} erstellt."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:165
 msgid ""
-"This backup was written by a newer version of Stricknani than this server "
-"runs."
+"This backup was written by a newer version of Stricknani than this server"
+" runs."
 msgstr ""
 "Dieses Backup stammt aus einer neueren Stricknani-Version als der, die "
 "dieser Server verwendet."
@@ -6450,8 +6474,8 @@ msgid ""
 "This basket belongs to someone else. You will need an invitation, or at "
 "least a very good cookie."
 msgstr ""
-"Dieser Korb gehört jemand anderem. Du brauchst eine Einladung oder zumindest "
-"einen richtig guten Keks."
+"Dieser Korb gehört jemand anderem. Du brauchst eine Einladung oder "
+"zumindest einen richtig guten Keks."
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:145
 msgid "This browser cannot create a passkey here."
@@ -6459,8 +6483,8 @@ msgstr "Dieser Browser kann hier keinen Passkey erstellen."
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:409
 msgid ""
-"This browser cannot create passkeys. Open Stricknani in a current browser to "
-"add one."
+"This browser cannot create passkeys. Open Stricknani in a current browser"
+" to add one."
 msgstr ""
 "Dieser Browser kann keine Passkeys erstellen. Öffne Stricknani in einem "
 "aktuellen Browser, um einen hinzuzufügen."
@@ -6473,9 +6497,10 @@ msgstr "Dieser Browser kann keine Benachrichtigungen anzeigen."
 msgid "This category is no longer available."
 msgstr "Diese Kategorie ist nicht mehr verfügbar."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:247
+#: web/src/lib/features/admin/AdminUsers.svelte:248
 msgid ""
-"This change would leave the account system without an active administrator."
+"This change would leave the account system without an active "
+"administrator."
 msgstr ""
 "Dadurch gäbe es im Kontosystem keine aktive Administratorin und keinen "
 "aktiven Administrator mehr."
@@ -6487,8 +6512,8 @@ msgstr "Dieses Gerät hat bereits einen Passkey für dein Konto."
 #: web/src/lib/api.ts:383
 msgid "This document could not be read. Try another file."
 msgstr ""
-"Dieses Dokument konnte nicht gelesen werden. Versuche es mit einer anderen "
-"Datei."
+"Dieses Dokument konnte nicht gelesen werden. Versuche es mit einer "
+"anderen Datei."
 
 #: web/src/lib/features/imports/import-api.ts:170
 #: web/src/lib/features/imports/import-api.ts:204
@@ -6497,18 +6522,19 @@ msgstr "Dieses Dokument überschreitet das Importlimit von 5 MiB."
 
 #: web/src/lib/api.ts:380
 msgid ""
-"This document type is not supported. Try a web page, text, Markdown, PDF, or "
-"image."
+"This document type is not supported. Try a web page, text, Markdown, PDF,"
+" or image."
 msgstr ""
-"Dieses Dokumentformat wird nicht unterstützt. Verwende eine Webseite, Text, "
-"Markdown, PDF oder ein Bild."
+"Dieses Dokumentformat wird nicht unterstützt. Verwende eine Webseite, "
+"Text, Markdown, PDF oder ein Bild."
 
 #: web/src/lib/features/account/BackupsSection.svelte:421
 msgid ""
-"This download is from a newer version of Stricknani. Update the server first."
+"This download is from a newer version of Stricknani. Update the server "
+"first."
 msgstr ""
-"Dieser Download stammt aus einer neueren Stricknani-Version. Bitte zuerst "
-"den Server aktualisieren."
+"Dieser Download stammt aus einer neueren Stricknani-Version. Bitte zuerst"
+" den Server aktualisieren."
 
 #: web/src/lib/api.ts:355
 msgid "This feature is not enabled for this account."
@@ -6528,8 +6554,7 @@ msgstr "Dieser Dateityp wird nicht unterstützt."
 
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:144
 msgid "This image could not be edited. Choose another image."
-msgstr ""
-"Dieses Bild konnte nicht bearbeitet werden. Wähle ein anderes Bild aus."
+msgstr "Dieses Bild konnte nicht bearbeitet werden. Wähle ein anderes Bild aus."
 
 #: web/src/lib/api.ts:371
 msgid "This image is not available for text recognition."
@@ -6548,11 +6573,10 @@ msgid "This is not available while you are acting as another user."
 msgstr "Das ist nicht verfügbar, solange du als anderer Nutzer handelst."
 
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:170
-msgid ""
-"This is the only way this account can sign in, so it cannot be unlinked."
+msgid "This is the only way this account can sign in, so it cannot be unlinked."
 msgstr ""
-"Das ist die einzige Möglichkeit, wie sich dieses Konto anmelden kann, daher "
-"kann sie nicht getrennt werden."
+"Das ist die einzige Möglichkeit, wie sich dieses Konto anmelden kann, "
+"daher kann sie nicht getrennt werden."
 
 #: web/src/lib/features/auth/LinkedLogins.svelte:295
 #: web/src/lib/features/auth/LinkedLogins.svelte:311
@@ -6568,8 +6592,7 @@ msgstr ""
 "andere Anmeldemethode ein."
 
 #: web/src/lib/api.ts:350
-msgid ""
-"This item changed in another window. Your unsaved changes are still here."
+msgid "This item changed in another window. Your unsaved changes are still here."
 msgstr ""
 "Dieser Eintrag wurde in einem anderen Fenster geändert. Deine nicht "
 "gespeicherten Änderungen sind weiterhin vorhanden."
@@ -6597,8 +6620,8 @@ msgstr "Diese Anmeldung ist bereits mit einem Stricknani-Konto verknüpft."
 #: web/src/lib/features/imports/import-draft.ts:393
 msgid "This looks like a pattern page, not a yarn. Check the fields below."
 msgstr ""
-"Das sieht nach einer Anleitung aus, nicht nach einem Garn. Prüfe die Felder "
-"unten."
+"Das sieht nach einer Anleitung aus, nicht nach einem Garn. Prüfe die "
+"Felder unten."
 
 #: web/src/lib/features/imports/import-draft.ts:387
 msgid "This looks like a yarn page. Import it as a yarn instead?"
@@ -6610,11 +6633,11 @@ msgstr "Hier ist eine Masche gefallen"
 
 #: web/src/lib/features/imports/import-draft.ts:408
 msgid ""
-"This page has little readable text. It may load its content with JavaScript, "
-"so some details can be missing."
+"This page has little readable text. It may load its content with "
+"JavaScript, so some details can be missing."
 msgstr ""
-"Diese Seite enthält kaum lesbaren Text. Sie lädt ihre Inhalte vielleicht per "
-"JavaScript, daher können Angaben fehlen."
+"Diese Seite enthält kaum lesbaren Text. Sie lädt ihre Inhalte vielleicht "
+"per JavaScript, daher können Angaben fehlen."
 
 #: web/src/lib/api.ts:392
 msgid "This passkey is already registered."
@@ -6622,13 +6645,13 @@ msgstr "Dieser Passkey ist bereits registriert."
 
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:142
 msgid ""
-"This permanently deletes your account and everything in it: projects, yarns, "
-"photos, attachments, favourites, your picture, and every app and device you "
-"connected. It cannot be undone."
+"This permanently deletes your account and everything in it: projects, "
+"yarns, photos, attachments, favourites, your picture, and every app and "
+"device you connected. It cannot be undone."
 msgstr ""
 "Das löscht dein Konto und alles darin endgültig: Projekte, Garne, Fotos, "
-"Anhänge, Favoriten, dein Bild und jede verbundene App und jedes verbundene "
-"Gerät. Das lässt sich nicht rückgängig machen."
+"Anhänge, Favoriten, dein Bild und jede verbundene App und jedes "
+"verbundene Gerät. Das lässt sich nicht rückgängig machen."
 
 #: web/src/lib/features/yarns/yarn-api.ts:305
 msgid "This photo is larger than the 25 MiB limit."
@@ -6639,18 +6662,18 @@ msgid ""
 "This policy explains how Stricknani handles information when you use a "
 "Stricknani web instance or the companion Android app."
 msgstr ""
-"Diese Richtlinie erklärt, wie Stricknani mit Informationen umgeht, wenn du "
-"eine Stricknani-Webinstanz oder die zugehörige Android-App nutzt."
+"Diese Richtlinie erklärt, wie Stricknani mit Informationen umgeht, wenn "
+"du eine Stricknani-Webinstanz oder die zugehörige Android-App nutzt."
 
 #: web/src/routes/privacy/+page.svelte:299
 msgid ""
-"This policy may be updated when Stricknani behavior or integrations change. "
-"The current version is published at this URL. Check the effective date above "
-"for the latest revision."
+"This policy may be updated when Stricknani behavior or integrations "
+"change. The current version is published at this URL. Check the effective"
+" date above for the latest revision."
 msgstr ""
-"Diese Richtlinie kann aktualisiert werden, wenn sich das Verhalten oder die "
-"Integrationen von Stricknani ändern. Die aktuelle Fassung wird unter dieser "
-"URL veröffentlicht. Das Gültigkeitsdatum oben zeigt die neueste "
+"Diese Richtlinie kann aktualisiert werden, wenn sich das Verhalten oder "
+"die Integrationen von Stricknani ändern. Die aktuelle Fassung wird unter "
+"dieser URL veröffentlicht. Das Gültigkeitsdatum oben zeigt die neueste "
 "Überarbeitung."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1101
@@ -6699,17 +6722,17 @@ msgstr "Diese Anmeldemethode ist nicht verfügbar."
 
 #: web/src/lib/components/MarkdownEditor.svelte:361
 msgid ""
-"This text uses formatting the visual editor cannot show, so it is edited as "
-"Markdown."
+"This text uses formatting the visual editor cannot show, so it is edited "
+"as Markdown."
 msgstr ""
-"Dieser Text enthält Formatierungen, die der visuelle Editor nicht darstellen "
-"kann. Er wird daher als Markdown bearbeitet."
+"Dieser Text enthält Formatierungen, die der visuelle Editor nicht "
+"darstellen kann. Er wird daher als Markdown bearbeitet."
 
 #: web/src/lib/components/MarkdownEditor.svelte:302
 msgid "This text uses formatting the visual editor cannot show."
 msgstr ""
-"Dieser Text enthält Formatierungen, die der visuelle Editor nicht darstellen "
-"kann."
+"Dieser Text enthält Formatierungen, die der visuelle Editor nicht "
+"darstellen kann."
 
 #: web/src/lib/features/projects/project-api.ts:454
 msgid "This upload is larger than the 25 MiB limit."
@@ -6755,8 +6778,8 @@ msgstr "Zeit für dieses Projekt"
 
 #: web/src/routes/delete-account/+page.svelte:29
 msgid ""
-"Time to cast off? You can unravel your Stricknani account yourself, in about "
-"a minute. No email to write and no waiting for anyone."
+"Time to cast off? You can unravel your Stricknani account yourself, in "
+"about a minute. No email to write and no waiting for anyone."
 msgstr ""
 "Zeit zum Abketten? Dein Stricknani-Konto kannst du selbst auftrennen, in "
 "etwa einer Minute. Ohne E-Mail und ohne auf jemanden zu warten."
@@ -6808,7 +6831,7 @@ msgstr "Dunklen Modus umschalten"
 msgid "Token copied. Keep it somewhere safe."
 msgstr "Token kopiert. Bewahre es sicher auf."
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:99
+#: web/src/lib/features/account/AccountTokensSection.svelte:98
 msgid "Token name"
 msgstr "Tokenname"
 
@@ -6847,7 +6870,8 @@ msgstr "Zu viele Registrierungsversuche. Bitte versuche es später erneut."
 #: web/src/lib/features/media/OcrControl.svelte:159
 msgid "Too many text recognition requests. Wait a moment and try again."
 msgstr ""
-"Zu viele Texterkennungsanfragen. Warte einen Moment und versuche es erneut."
+"Zu viele Texterkennungsanfragen. Warte einen Moment und versuche es "
+"erneut."
 
 #: web/src/lib/features/account/AccountSettings.svelte:848
 #: web/src/lib/features/account/ConnectAppDialog.svelte:41
@@ -6897,12 +6921,12 @@ msgstr ""
 #: web/src/lib/components/CommandPalette.svelte:353
 #: web/src/lib/components/ErrorPanel.svelte:55
 #: web/src/lib/features/account/AccountSettings.svelte:933
-#: web/src/lib/features/account/AccountTokensSection.svelte:159
+#: web/src/lib/features/account/AccountTokensSection.svelte:158
 #: web/src/lib/features/account/BackupsSection.svelte:441
 #: web/src/lib/features/admin/AdminAudit.svelte:446
 #: web/src/lib/features/admin/AdminBackups.svelte:151
 #: web/src/lib/features/admin/AdminResource.svelte:384
-#: web/src/lib/features/admin/AdminUsers.svelte:702
+#: web/src/lib/features/admin/AdminUsers.svelte:709
 #: web/src/lib/features/admin/DiffPanel.svelte:136
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:150
 #: web/src/lib/features/auth/LinkedLogins.svelte:267
@@ -6917,7 +6941,7 @@ msgstr ""
 #: web/src/lib/features/media/ArchiveControl.svelte:513
 #: web/src/lib/features/projects/ProjectLibrary.svelte:401
 #: web/src/lib/features/projects/ProjectReader.svelte:858
-#: web/src/lib/features/sharing/PeoplePicker.svelte:123
+#: web/src/lib/features/sharing/PeoplePicker.svelte:134
 #: web/src/lib/features/sharing/ShareDialog.svelte:253
 #: web/src/lib/features/trash/TrashManager.svelte:297
 #: web/src/lib/features/yarns/YarnDetail.svelte:415
@@ -6954,6 +6978,10 @@ msgstr "Gib zur Bestätigung DELETE oder deine E-Mail-Adresse ein."
 #: web/src/routes/delete-account/+page.svelte:58
 msgid "Type DELETE or your email address, and confirm."
 msgstr "Gib DELETE oder deine E-Mail-Adresse ein und bestätige."
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:167
+msgid "Type at least 2 letters of a name"
+msgstr "Mindestens 2 Buchstaben eines Namens eingeben"
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:474
 msgid "Type the backup name to confirm"
@@ -7023,8 +7051,7 @@ msgstr "Ungespeicherte Änderungen"
 #: web/src/lib/features/projects/ProjectEditor.svelte:2171
 #: web/src/lib/features/yarns/YarnForm.svelte:1303
 msgid "Unsaved changes. Removed items go to the trash when you save."
-msgstr ""
-"Ungespeicherte Änderungen. Entferntes landet beim Speichern im Papierkorb."
+msgstr "Ungespeicherte Änderungen. Entferntes landet beim Speichern im Papierkorb."
 
 #: web/src/lib/features/home/greeting.ts:15
 msgid "Up already?"
@@ -7089,16 +7116,17 @@ msgstr "Verwende höchstens 256 Zeichen."
 msgid "Use Gravatar"
 msgstr "Gravatar verwenden"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:240
+#: web/src/lib/features/admin/AdminUsers.svelte:241
 msgid "Use a password with at least 12 characters."
 msgstr "Verwende ein Passwort mit mindestens 12 Zeichen."
 
-#: web/src/lib/features/account/AccountTokensSection.svelte:88
+#: web/src/lib/features/account/AccountTokensSection.svelte:87
 msgid ""
-"Use a token for a trusted app or device. You can only see a new token once."
+"Use a token for a trusted app or device. You can only see a new token "
+"once."
 msgstr ""
-"Verwende ein Token für eine vertrauenswürdige App oder ein Gerät. Ein neues "
-"Token wird nur einmal angezeigt."
+"Verwende ein Token für eine vertrauenswürdige App oder ein Gerät. Ein "
+"neues Token wird nur einmal angezeigt."
 
 #: web/src/lib/features/account/AccountSettings.svelte:761
 msgid "Use at least 12 characters for your new password."
@@ -7115,12 +7143,13 @@ msgstr "Verwende mindestens 12 Zeichen und kein häufig verwendetes Passwort."
 #: web/src/lib/features/projects/ProjectEditor.svelte:2043
 msgid "Use plain text or Markdown. The reader formats it safely for you."
 msgstr ""
-"Verwende Klartext oder Markdown. Die Leseansicht formatiert den Text sicher."
+"Verwende Klartext oder Markdown. Die Leseansicht formatiert den Text "
+"sicher."
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:137
 msgid ""
-"Use the arrows to choose the default order. Optional sections appear when "
-"they have content."
+"Use the arrows to choose the default order. Optional sections appear when"
+" they have content."
 msgstr ""
 "Mit den Pfeilen die Standardreihenfolge wählen. Optionale Bereiche "
 "erscheinen, wenn sie Inhalte haben."
@@ -7142,27 +7171,27 @@ msgstr "In Projekten verwendet"
 msgid "Used when reading projects and yarns."
 msgstr "Gilt beim Lesen von Projekten und Garnen."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:404
+#: web/src/lib/features/admin/AdminUsers.svelte:405
 msgid "User account created."
 msgstr "Benutzerkonto erstellt."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:537
+#: web/src/lib/features/admin/AdminUsers.svelte:538
 msgid "User account disabled."
 msgstr "Benutzerkonto deaktiviert."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:536
+#: web/src/lib/features/admin/AdminUsers.svelte:537
 msgid "User account enabled."
 msgstr "Benutzerkonto aktiviert."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:878
+#: web/src/lib/features/admin/AdminUsers.svelte:885
 msgid "User account pages"
 msgstr "Seiten der Benutzerkonten"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:706
+#: web/src/lib/features/admin/AdminUsers.svelte:713
 msgid "User accounts"
 msgstr "Benutzerkonten"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:202
+#: web/src/lib/features/admin/AdminUsers.svelte:203
 msgid "User accounts could not be loaded."
 msgstr "Benutzerkonten konnten nicht geladen werden."
 
@@ -7219,34 +7248,35 @@ msgstr "Waschtemperatur"
 
 #: web/src/lib/error-copy.ts:87
 msgid ""
-"We cannot reach Stricknani right now. Check your connection, because Wi-Fi "
-"loves hiding in the yarn basket."
+"We cannot reach Stricknani right now. Check your connection, because Wi-"
+"Fi loves hiding in the yarn basket."
 msgstr ""
-"Wir erreichen Stricknani gerade nicht. Prüf deine Verbindung, denn das WLAN "
-"versteckt sich gern im Wollkorb."
+"Wir erreichen Stricknani gerade nicht. Prüf deine Verbindung, denn das "
+"WLAN versteckt sich gern im Wollkorb."
 
 #: web/src/lib/error-copy.ts:26
 msgid ""
 "We checked the whole basket: under the sofa, behind the cat, inside that "
 "suspiciously lumpy sock. Nothing. Whatever lived here has been frogged."
 msgstr ""
-"Wir haben den ganzen Wollkorb durchwühlt: unterm Sofa, hinter der Katze, im "
-"verdächtig dicken Socken. Nichts. Was hier mal wohnte, wurde aufgeribbelt."
+"Wir haben den ganzen Wollkorb durchwühlt: unterm Sofa, hinter der Katze, "
+"im verdächtig dicken Socken. Nichts. Was hier mal wohnte, wurde "
+"aufgeribbelt."
 
 #: web/src/lib/components/PwaUpdate.svelte:19
 msgid ""
 "We couldn’t reach Stricknani. Check your connection, because Wi-Fi loves "
-"hiding in the yarn basket. Your projects, yarn, photos, and edits are not "
-"stored offline."
+"hiding in the yarn basket. Your projects, yarn, photos, and edits are not"
+" stored offline."
 msgstr ""
-"Wir konnten Stricknani nicht erreichen. Prüf deine Verbindung, denn das WLAN "
-"versteckt sich gern im Wollkorb. Deine Projekte, Garne, Fotos und Änderungen "
-"werden nicht offline gespeichert."
+"Wir konnten Stricknani nicht erreichen. Prüf deine Verbindung, denn das "
+"WLAN versteckt sich gern im Wollkorb. Deine Projekte, Garne, Fotos und "
+"Änderungen werden nicht offline gespeichert."
 
 #: web/src/lib/error-copy.ts:42
 msgid ""
-"We pulled and pulled, but there is no project at the end of this thread. It "
-"may have been frogged, or it lives in someone else’s basket."
+"We pulled and pulled, but there is no project at the end of this thread. "
+"It may have been frogged, or it lives in someone else’s basket."
 msgstr ""
 "Wir haben gezogen und gezogen, aber am Ende dieses Fadens hängt kein "
 "Projekt. Vielleicht wurde es aufgeribbelt, oder es liegt im Wollkorb von "
@@ -7298,19 +7328,21 @@ msgstr "Was du entfernst, bleibt 90 Tage im Papierkorb."
 
 #: web/src/routes/privacy/+page.svelte:205
 msgid ""
-"When it is on, the server, the web app, and the Android app report errors: "
-"the error message, a stack trace, the app version, and your browser or "
-"operating system version. They do not report account contents such as "
-"projects, yarns, photos, or notes, and they remove access tokens, cookies, "
-"email addresses, and IP addresses before sending. The only account detail "
-"attached to a report from the server is your numeric account ID."
+"When it is on, the server, the web app, and the Android app report "
+"errors: the error message, a stack trace, the app version, and your "
+"browser or operating system version. They do not report account contents "
+"such as projects, yarns, photos, or notes, and they remove access tokens,"
+" cookies, email addresses, and IP addresses before sending. The only "
+"account detail attached to a report from the server is your numeric "
+"account ID."
 msgstr ""
-"Wenn sie eingeschaltet sind, melden der Server, die Web-App und die Android-"
-"App Fehler: die Fehlermeldung, einen Stacktrace, die App-Version sowie die "
-"Version deines Browsers oder Betriebssystems. Kontoinhalte wie Projekte, "
-"Garne, Fotos oder Notizen werden nicht gemeldet; Zugriffstokens, Cookies, E-"
-"Mail-Adressen und IP-Adressen werden vor dem Senden entfernt. Das einzige "
-"Kontodetail in einem Bericht des Servers ist deine numerische Konto-ID."
+"Wenn sie eingeschaltet sind, melden der Server, die Web-App und die "
+"Android-App Fehler: die Fehlermeldung, einen Stacktrace, die App-Version "
+"sowie die Version deines Browsers oder Betriebssystems. Kontoinhalte wie "
+"Projekte, Garne, Fotos oder Notizen werden nicht gemeldet; "
+"Zugriffstokens, Cookies, E-Mail-Adressen und IP-Adressen werden vor dem "
+"Senden entfernt. Das einzige Kontodetail in einem Bericht des Servers ist"
+" deine numerische Konto-ID."
 
 #: web/src/lib/features/imports/ImportedYarns.svelte:127
 msgid "Which yarn from my stash?"
@@ -7341,7 +7373,7 @@ msgid "Winky lost the thread"
 msgstr "Winky hat den Faden verloren"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1394
-#: web/src/lib/features/account/AccountTokensSection.svelte:122
+#: web/src/lib/features/account/AccountTokensSection.svelte:121
 #: web/src/lib/features/account/ConnectAppDialog.svelte:89
 msgid "Working…"
 msgstr "Wird verarbeitet …"
@@ -7427,7 +7459,7 @@ msgstr "Garnstärke"
 msgid "Yesterday"
 msgstr "Gestern"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:725
+#: web/src/lib/features/admin/AdminUsers.svelte:732
 #: web/src/lib/user-label.ts:47
 msgid "You"
 msgstr "Du"
@@ -7464,8 +7496,8 @@ msgstr "Du bist jetzt Entwickler!"
 
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:93
 msgid ""
-"You are the last administrator. Make someone else an administrator before "
-"deleting your account."
+"You are the last administrator. Make someone else an administrator before"
+" deleting your account."
 msgstr ""
 "Du bist der letzte Administrator. Mache zuerst jemand anderen zum "
 "Administrator, bevor du dein Konto löschst."
@@ -7475,58 +7507,62 @@ msgstr ""
 #, python-brace-format
 msgid "You can have up to {count} passkeys. Remove one to add another."
 msgstr ""
-"Du kannst bis zu {count} Passkeys haben. Entferne einen, um einen weiteren "
-"hinzuzufügen."
+"Du kannst bis zu {count} Passkeys haben. Entferne einen, um einen "
+"weiteren hinzuzufügen."
 
 #: web/src/lib/features/imports/ImportCard.svelte:407
 msgid ""
-"You can leave this page. The import waits for you under Waiting for review."
+"You can leave this page. The import waits for you under Waiting for "
+"review."
 msgstr ""
 "Du kannst diese Seite verlassen. Der Import wartet unter „Wartet auf "
 "Prüfung“ auf dich."
 
 #: web/src/routes/privacy/+page.svelte:245
 msgid ""
-"You can manage your content and revoke personal access tokens through the "
-"available features. You can also delete your account yourself, in the web "
-"app or the Android app, under Account. You confirm it is you with your "
-"password or your login provider, and the server then permanently deletes "
-"your projects, yarns, photos, attachments, favourites, profile picture, "
-"sessions, connected apps, linked logins, and the edit history of your "
-"content, together with the account itself."
+"You can manage your content and revoke personal access tokens through the"
+" available features. You can also delete your account yourself, in the "
+"web app or the Android app, under Account. You confirm it is you with "
+"your password or your login provider, and the server then permanently "
+"deletes your projects, yarns, photos, attachments, favourites, profile "
+"picture, sessions, connected apps, linked logins, and the edit history of"
+" your content, together with the account itself."
 msgstr ""
 "Mit den vorhandenen Funktionen kannst du deine Inhalte verwalten und "
-"persönliche Zugriffstokens widerrufen. Du kannst dein Konto außerdem selbst "
-"löschen, in der Web-App oder der Android-App unter Konto. Du bestätigst mit "
-"deinem Passwort oder deinem Login-Anbieter, dass du es bist, und der Server "
-"löscht dann endgültig deine Projekte, Garne, Fotos, Anhänge, Favoriten, dein "
-"Profilbild, Sitzungen, verbundene Apps, verknüpfte Logins und den "
-"Bearbeitungsverlauf deiner Inhalte, zusammen mit dem Konto selbst."
+"persönliche Zugriffstokens widerrufen. Du kannst dein Konto außerdem "
+"selbst löschen, in der Web-App oder der Android-App unter Konto. Du "
+"bestätigst mit deinem Passwort oder deinem Login-Anbieter, dass du es "
+"bist, und der Server löscht dann endgültig deine Projekte, Garne, Fotos, "
+"Anhänge, Favoriten, dein Profilbild, Sitzungen, verbundene Apps, "
+"verknüpfte Logins und den Bearbeitungsverlauf deiner Inhalte, zusammen "
+"mit dem Konto selbst."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1111
 msgid "You can no longer edit this project. Your changes are still here."
 msgstr ""
-"Du kannst dieses Projekt nicht mehr bearbeiten. Deine Änderungen sind noch "
-"hier."
+"Du kannst dieses Projekt nicht mehr bearbeiten. Deine Änderungen sind "
+"noch hier."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:588
 msgid "You can no longer edit this yarn. Your changes are still here."
 msgstr ""
-"Du kannst dieses Garn nicht mehr bearbeiten. Deine Änderungen sind noch hier."
+"Du kannst dieses Garn nicht mehr bearbeiten. Deine Änderungen sind noch "
+"hier."
 
 #: web/src/routes/privacy/+page.svelte:217
 msgid ""
 "You can turn it off at any time with Send error reports in your account "
-"settings (Preferences) or in the Android app settings. The server then drops "
-"errors that occur while handling your requests. Errors that have no "
-"connection to a signed-in user, such as a server start-up failure, are "
+"settings (Preferences) or in the Android app settings. The server then "
+"drops errors that occur while handling your requests. Errors that have no"
+" connection to a signed-in user, such as a server start-up failure, are "
 "governed by the operator's setting."
 msgstr ""
 "Du kannst sie jederzeit mit Fehlerberichte senden in deinen "
-"Kontoeinstellungen (Einstellungen) oder in den Einstellungen der Android-App "
-"ausschalten. Der Server verwirft dann Fehler, die bei der Bearbeitung deiner "
-"Anfragen auftreten. Fehler ohne Bezug zu einem angemeldeten Konto, etwa ein "
-"Startfehler des Servers, richten sich nach der Einstellung des Betreibers."
+"Kontoeinstellungen (Einstellungen) oder in den Einstellungen der Android-"
+"App ausschalten. Der Server verwirft dann Fehler, die bei der Bearbeitung"
+" deiner Anfragen auftreten. Fehler ohne Bezug zu einem angemeldeten "
+"Konto, etwa ein Startfehler des Servers, richten sich nach der "
+"Einstellung des Betreibers."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1683
 msgid "You can view this project but not edit it."
@@ -7536,8 +7572,8 @@ msgstr "Du kannst dieses Projekt ansehen, aber nicht bearbeiten."
 msgid "You can view this yarn but not edit it."
 msgstr "Du kannst dieses Garn ansehen, aber nicht bearbeiten."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:759
 #: web/src/lib/features/admin/AdminUsers.svelte:766
+#: web/src/lib/features/admin/AdminUsers.svelte:773
 msgid "You cannot disable your own account."
 msgstr "Du kannst dein eigenes Konto nicht deaktivieren."
 
@@ -7548,12 +7584,12 @@ msgstr "Du hast bestätigt, dass du es bist."
 #: web/src/lib/features/auth/LinkedLogins.svelte:244
 msgid "You confirmed it is you. Continue where you left off."
 msgstr ""
-"Du hast bestätigt, dass du es bist. Mach dort weiter, wo du aufgehört hast."
+"Du hast bestätigt, dass du es bist. Mach dort weiter, wo du aufgehört "
+"hast."
 
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:149
 msgid "You confirmed it is you. One last step below."
-msgstr ""
-"Du hast bestätigt, dass du es bist. Unten folgt noch ein letzter Schritt."
+msgstr "Du hast bestätigt, dass du es bist. Unten folgt noch ein letzter Schritt."
 
 #: web/src/lib/features/sharing/AccessNotice.svelte:71
 msgid "You could not leave. Try again."
@@ -7591,16 +7627,16 @@ msgstr ""
 "Du entscheidest, was du eingibst, hochlädst, synchronisierst oder an "
 "optionale Integrationen sendest. Du kannst die Android-App nicht mehr "
 "verwenden, ihre lokalen Daten löschen, API-Token widerrufen und dich "
-"bezüglich deiner Rechte nach geltendem Recht an die zuständige Betreiberin "
-"oder den zuständigen Betreiber der Instanz wenden."
+"bezüglich deiner Rechte nach geltendem Recht an die zuständige "
+"Betreiberin oder den zuständigen Betreiber der Instanz wenden."
 
 #: web/src/routes/delete-account/+page.svelte:71
 msgid ""
-"You need to be signed in to delete your account, so that nobody else can do "
-"it for you."
+"You need to be signed in to delete your account, so that nobody else can "
+"do it for you."
 msgstr ""
-"Zum Löschen deines Kontos musst du angemeldet sein, damit das niemand sonst "
-"für dich tun kann."
+"Zum Löschen deines Kontos musst du angemeldet sein, damit das niemand "
+"sonst für dich tun kann."
 
 #: web/src/lib/resource-actions.ts:31
 msgid "You no longer have access to this project."
@@ -7609,8 +7645,8 @@ msgstr "Du hast keinen Zugriff mehr auf dieses Projekt."
 #: web/src/lib/features/projects/ProjectEditor.svelte:1106
 msgid "You no longer have access to this project. Your changes are still here."
 msgstr ""
-"Du hast keinen Zugriff mehr auf dieses Projekt. Deine Änderungen sind noch "
-"hier."
+"Du hast keinen Zugriff mehr auf dieses Projekt. Deine Änderungen sind "
+"noch hier."
 
 #: web/src/lib/resource-actions.ts:32
 msgid "You no longer have access to this yarn."
@@ -7619,23 +7655,24 @@ msgstr "Du hast keinen Zugriff mehr auf dieses Garn."
 #: web/src/lib/features/yarns/YarnForm.svelte:583
 msgid "You no longer have access to this yarn. Your changes are still here."
 msgstr ""
-"Du hast keinen Zugriff mehr auf dieses Garn. Deine Änderungen sind noch hier."
+"Du hast keinen Zugriff mehr auf dieses Garn. Deine Änderungen sind noch "
+"hier."
 
 #: web/src/lib/features/auth/LinkedLogins.svelte:350
 msgid ""
-"You will no longer be able to sign in with this login. You can link it again "
-"later."
+"You will no longer be able to sign in with this login. You can link it "
+"again later."
 msgstr ""
-"Du kannst dich dann nicht mehr mit dieser Anmeldung anmelden. Du kannst sie "
-"später wieder verknüpfen."
+"Du kannst dich dann nicht mehr mit dieser Anmeldung anmelden. Du kannst "
+"sie später wieder verknüpfen."
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:427
 msgid ""
 "You will no longer be able to sign in with this passkey. You can add it "
 "again later. Your password keeps working."
 msgstr ""
-"Du kannst dich mit diesem Passkey nicht mehr anmelden. Du kannst ihn später "
-"wieder hinzufügen. Dein Passwort funktioniert weiterhin."
+"Du kannst dich mit diesem Passkey nicht mehr anmelden. Du kannst ihn "
+"später wieder hinzufügen. Dein Passwort funktioniert weiterhin."
 
 #: web/src/lib/features/account/AccountSettings.svelte:249
 #: web/src/lib/features/account/AccountSettings.svelte:357
@@ -7644,17 +7681,17 @@ msgstr "Deine API-Tokens konnten nicht geladen werden."
 
 #: web/src/lib/components/SignInForm.svelte:186
 msgid ""
-"Your account and everything in it have been deleted. Goodbye, and thank you "
-"for knitting with us."
+"Your account and everything in it have been deleted. Goodbye, and thank "
+"you for knitting with us."
 msgstr ""
-"Dein Konto und alles darin wurde gelöscht. Auf Wiedersehen, und danke, dass "
-"du mit uns gestrickt hast."
+"Dein Konto und alles darin wurde gelöscht. Auf Wiedersehen, und danke, "
+"dass du mit uns gestrickt hast."
 
 #: web/src/lib/features/account/AccountSettings.svelte:864
 msgid "Your account changed in another window. Refresh and try again."
 msgstr ""
-"Dein Konto wurde in einem anderen Fenster geändert. Lade die Seite neu und "
-"versuche es erneut."
+"Dein Konto wurde in einem anderen Fenster geändert. Lade die Seite neu "
+"und versuche es erneut."
 
 #: web/src/lib/features/account/AccountSettings.svelte:233
 #: web/src/lib/features/account/AccountSettings.svelte:336
@@ -7672,14 +7709,14 @@ msgid ""
 "Your browser did not allow reading the clipboard. Paste with Ctrl+V or a "
 "long press."
 msgstr ""
-"Dein Browser hat das Lesen der Zwischenablage nicht erlaubt. Füge mit Strg+V "
-"oder langem Drücken ein."
+"Dein Browser hat das Lesen der Zwischenablage nicht erlaubt. Füge mit "
+"Strg+V oder langem Drücken ein."
 
 #: web/src/lib/components/ForeignOwnerBanner.svelte:29
 msgid "Your changes are saved to their project and recorded in the audit log."
 msgstr ""
-"Deine Änderungen werden in dessen Projekt gespeichert und im Prüfprotokoll "
-"festgehalten."
+"Deine Änderungen werden in dessen Projekt gespeichert und im "
+"Prüfprotokoll festgehalten."
 
 #: web/src/lib/components/ForeignOwnerBanner.svelte:33
 msgid "Your changes are saved to their yarn and recorded in the audit log."
@@ -7702,20 +7739,19 @@ msgstr "Deine Daten, deine Entscheidung"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1695
 msgid "Your draft is unchanged. Choose which version to keep."
-msgstr ""
-"Dein Entwurf ist unverändert. Wähle, welche Version du behalten möchtest."
+msgstr "Dein Entwurf ist unverändert. Wähle, welche Version du behalten möchtest."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:892
 msgid ""
-"Your draft is unchanged. Compare the latest details, then choose whether to "
-"load them or save your draft over that version."
+"Your draft is unchanged. Compare the latest details, then choose whether "
+"to load them or save your draft over that version."
 msgstr ""
-"Dein Entwurf ist unverändert. Vergleiche die neuesten Angaben und entscheide "
-"dann, ob du sie laden oder deinen Entwurf darüber speichern möchtest."
+"Dein Entwurf ist unverändert. Vergleiche die neuesten Angaben und "
+"entscheide dann, ob du sie laden oder deinen Entwurf darüber speichern "
+"möchtest."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:741
-msgid ""
-"Your edits changed while the photo was uploading. Save before continuing."
+msgid "Your edits changed while the photo was uploading. Save before continuing."
 msgstr ""
 "Deine Änderungen haben sich während des Foto-Uploads geändert. Speichere "
 "sie, bevor du fortfährst."
@@ -7754,9 +7790,9 @@ msgstr "Dein neues API-Token"
 
 #: web/src/routes/delete-account/+page.svelte:95
 msgid ""
-"Your photos and attachments, including the image files stored on the server."
-msgstr ""
-"Deine Fotos und Anhänge, einschließlich der Bilddateien auf dem Server."
+"Your photos and attachments, including the image files stored on the "
+"server."
+msgstr "Deine Fotos und Anhänge, einschließlich der Bilddateien auf dem Server."
 
 #: web/src/lib/components/GetAppCard.svelte:73
 msgid "Your projects and yarn stay with you, even without a connection."
@@ -7773,8 +7809,8 @@ msgstr "Deine Referenz"
 #: web/src/lib/api.ts:331
 msgid "Your session check failed. Refresh the page and try again."
 msgstr ""
-"Die Sitzungsprüfung ist fehlgeschlagen. Lade die Seite neu und versuche es "
-"erneut."
+"Die Sitzungsprüfung ist fehlgeschlagen. Lade die Seite neu und versuche "
+"es erneut."
 
 #: web/src/lib/components/SignInForm.svelte:171
 msgid "Your session expired. Sign in again to continue."
@@ -7788,8 +7824,7 @@ msgstr "Deine Sitzung ist abgelaufen. Melde dich erneut an."
 
 #: web/src/lib/api.ts:328 web/src/lib/api.ts:334
 msgid "Your session has expired. Refresh the page and try again."
-msgstr ""
-"Deine Sitzung ist abgelaufen. Lade die Seite neu und versuche es erneut."
+msgstr "Deine Sitzung ist abgelaufen. Lade die Seite neu und versuche es erneut."
 
 #: web/src/lib/api.ts:338
 msgid "Your session has expired. Sign in again."
@@ -7798,8 +7833,8 @@ msgstr "Deine Sitzung ist abgelaufen. Melde dich erneut an."
 #: web/src/lib/features/auth/SignupForm.svelte:78
 msgid "Your sign-up session expired. Refresh and try again."
 msgstr ""
-"Deine Registrierungssitzung ist abgelaufen. Lade die Seite neu und versuche "
-"es erneut."
+"Deine Registrierungssitzung ist abgelaufen. Lade die Seite neu und "
+"versuche es erneut."
 
 #: web/src/lib/features/yarns/YarnLibrary.svelte:296
 msgid "Your stash is empty"
@@ -8058,8 +8093,7 @@ msgstr "{name} wurde von deinem Konto getrennt."
 #: web/src/lib/features/trash/TrashedBanner.svelte:158
 #, python-brace-format
 msgid "{name} will be deleted permanently. This cannot be undone."
-msgstr ""
-"{name} wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr "{name} wird endgültig gelöscht. Das lässt sich nicht rückgängig machen."
 
 #: web/src/lib/components/ForeignOwnerBanner.svelte:23
 #, python-brace-format
@@ -8101,8 +8135,8 @@ msgstr "{projects} Projekte"
 #, python-brace-format
 msgid "{time} spent so far. Open the project to stop the timer or keep timing."
 msgstr ""
-"{time} bisher. Öffne das Projekt, um den Timer zu stoppen oder weiterlaufen "
-"zu lassen."
+"{time} bisher. Öffne das Projekt, um den Timer zu stoppen oder "
+"weiterlaufen zu lassen."
 
 #: web/src/lib/features/admin/AdminBackups.svelte:309
 #, python-brace-format
@@ -8123,45 +8157,25 @@ msgstr "{user} als {actor}"
 #: web/src/lib/features/admin/AdminBackups.svelte:217
 #, python-brace-format
 msgid ""
-"{user} restored {name} on {time}. The data from before is saved as {saved}; "
-"restoring it brings that state back."
+"{user} restored {name} on {time}. The data from before is saved as "
+"{saved}; restoring it brings that state back."
 msgstr ""
-"{user} hat {name} am {time} wiederhergestellt. Die Daten von vorher sind als "
-"{saved} gesichert; sie wiederherzustellen bringt diesen Stand zurück."
+"{user} hat {name} am {time} wiederhergestellt. Die Daten von vorher sind "
+"als {saved} gesichert; sie wiederherzustellen bringt diesen Stand zurück."
 
 #: web/src/lib/features/admin/AdminBackups.svelte:303
 #, python-brace-format
 msgid "{yarns} yarns"
 msgstr "{yarns} Garne"
 
-#: web/src/lib/features/admin/audit-action.ts:103
-msgid "Account disabled"
-msgstr "Konto deaktiviert"
+#~ msgid "There is no one else to share with yet."
+#~ msgstr "Es gibt noch niemanden, mit dem du teilen kannst."
 
-#: web/src/lib/features/admin/audit-action.ts:100
-msgid "Account enabled"
-msgstr "Konto aktiviert"
+#~ msgid "Follow system"
+#~ msgstr "System folgen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1177
-msgid "Also enable password sign-in"
-msgstr "Anmeldung mit Passwort ebenfalls aktivieren"
+#~ msgid "This area is not connected yet."
+#~ msgstr "Dieser Bereich ist noch nicht angebunden."
 
-#: web/src/lib/components/ThemeSwitcher.svelte:12
-msgid "Follow system"
-msgstr "System folgen"
-
-#: web/src/lib/components/PreviewSection.svelte:16
-msgid "This area is not connected yet."
-msgstr "Dieser Bereich ist noch nicht angebunden."
-
-#: web/src/lib/features/categories/CategoryManager.svelte:227
-msgid "categories"
-msgstr "Kategorien"
-
-#: web/src/lib/features/sharing/PeoplePicker.svelte:173
-msgid "No contacts yet. Search by name."
-msgstr "Noch keine Kontakte. Suche nach einem Namen."
-
-#: web/src/lib/features/sharing/PeoplePicker.svelte:167
-msgid "Type at least 2 letters of a name"
-msgstr "Mindestens 2 Buchstaben eines Namens eingeben"
+#~ msgid "categories"
+#~ msgstr "Kategorien"
