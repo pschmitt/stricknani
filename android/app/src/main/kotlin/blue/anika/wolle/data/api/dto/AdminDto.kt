@@ -54,6 +54,8 @@ data class AdminUserDto(
     @SerialName("avatar_url") val avatarUrl: String? = null,
     /** Linked single sign-on identities; null on servers that do not say. */
     @SerialName("linked_identities") val linkedIdentities: Int? = null,
+    /** Whether the account can sign in with a password; null on servers that do not say. */
+    @SerialName("password_enabled") val passwordEnabled: Boolean? = null,
 )
 
 @Serializable data class AdminUsersPageDto(val data: List<AdminUserDto>, val meta: AdminPageMetaDto)

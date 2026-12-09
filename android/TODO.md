@@ -3099,16 +3099,5 @@ editor's scroll state passed into `EditorPhotoStrip`.
 
 Left open by the December audit pass (A1-A15, U1-U4, P1-P8).
 
-- [ ] P1 Editors keep unsaved drafts per user and resource and offer "Restore your unsaved changes?"
-      (Restore / Discard) when reopened; cleared on save, discard or confirmed leave. Android only
-      persists import drafts; the editor form state needs a serializable snapshot first (web:
-      `Restore your unsaved changes?` / "Deine ungespeicherten Änderungen wiederherstellen?").
-- [ ] P2 The editor save bar is one compact row (status left, Save right) with "All changes saved"
-      beside the disabled Save; there is no Cancel button on Android (Up asks to discard).
 - [ ] P6 The command palette searches Room only, so it has no failing search to show "Something
       went wrong / Try again" for; add it when the palette gets a server search.
-- [ ] A11 Split `ProjectEditorScreen` (1186 lines), `ProjectDetailScreen` (1617) and
-      `AboutSettingsScreen` (1121) into section composables; not done in the audit pass to keep
-      the diff reviewable.
-- [ ] U1 The OIDC "try again in N seconds" message is a plain string (`%2$d seconds`); it needs
-      plumbing a plural through `OidcFailure.messageResId()`.

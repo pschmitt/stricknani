@@ -197,7 +197,13 @@ constructor(
 /** The server refused a write because the account reached its storage or item limit. */
 internal fun isQuotaExceeded(errorBody: String): Boolean = errorBody.contains("quota_exceeded")
 
-internal const val QUOTA_EXCEEDED_MESSAGE =
+/**
+ * A direct (online) write the server refused for the account limit: 422 on create, 413 on upload.
+ */
+fun Throwable.isQuotaExceededFailure(): Boolean =
+    this is HttpException && (code() == 413 || code() == 422) && isQuotaExceeded(errorBodyText())
+
+const val QUOTA_EXCEEDED_MESSAGE =
     "Storage limit reached: you have reached the limit for your account."
 
 internal const val IDEMPOTENCY_KEY_REUSED_MESSAGE =

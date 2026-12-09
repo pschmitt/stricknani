@@ -29,6 +29,7 @@ import blue.anika.wolle.data.db.dao.SyncStateDao
 import blue.anika.wolle.data.db.entity.MutationEntityType
 import blue.anika.wolle.data.db.entity.MutationOperation
 import blue.anika.wolle.data.db.entity.PendingMutationEntity
+import blue.anika.wolle.data.drafts.EditorDraftStore
 import blue.anika.wolle.data.export.LocalMoveCoordinator
 import blue.anika.wolle.data.impersonation.ImpersonationController
 import blue.anika.wolle.data.impersonation.SessionMode
@@ -108,6 +109,7 @@ constructor(
     private val updateChecker: UpdateChecker,
     private val timerReminderScheduler: ProjectTimerReminderScheduler,
     private val runningTimers: RunningTimers,
+    private val editorDrafts: EditorDraftStore,
     private val localMove: LocalMoveCoordinator,
     private val impersonation: ImpersonationController,
     @ApplicationContext private val context: Context,
@@ -612,6 +614,8 @@ constructor(
             writeReplayEngine.whileIdle {
                 withContext(Dispatchers.IO) {
                     database.clearAllTables()
+                    // Unsaved editor text belongs to the account too.
+                    editorDrafts.clearAll()
                     // The queued upload files belong to the account that picked them; their rows
                     // are gone now, so the files must not outlive the sign-out either.
                     runCatching {

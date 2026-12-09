@@ -5,6 +5,7 @@ import blue.anika.wolle.R
 import blue.anika.wolle.data.db.entity.MutationEntityType
 import blue.anika.wolle.data.db.entity.MutationOperation
 import blue.anika.wolle.data.db.entity.PendingMutationEntity
+import blue.anika.wolle.sync.QUOTA_EXCEEDED_MESSAGE
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -54,12 +55,16 @@ fun PendingMutationEntity.syncIssuePresentation(): SyncIssuePresentation {
         headlineResId =
             when {
                 isConflict -> R.string.sync_issue_conflict_headline
+                isFailed && lastErrorMessage == QUOTA_EXCEEDED_MESSAGE ->
+                    R.string.sync_issue_quota_headline
                 isFailed -> R.string.sync_issue_refused_headline
                 else -> R.string.sync_issue_failure_headline
             },
         detailResId =
             when {
                 isConflict -> R.string.sync_issue_conflict_detail
+                isFailed && lastErrorMessage == QUOTA_EXCEEDED_MESSAGE ->
+                    R.string.sync_issue_quota_detail
                 isFailed -> R.string.sync_issue_refused_detail
                 else -> R.string.sync_issue_failure_detail
             },

@@ -477,6 +477,9 @@
     <string name="sync_issue_conflict_detail">This was edited on another device in the meantime, so the newer version was kept and your edit was not applied. You can re-apply it or copy its text.</string>
     <string name="sync_issue_failure_headline">Not saved to your account yet</string>
     <string name="sync_issue_failure_detail">It’s safe on this phone. The app tries again on its own once the connection or the server is back.</string>
+    <string name="error_quota_exceeded">Storage limit reached. You have reached the limit for your account.</string>
+    <string name="sync_issue_quota_headline">Storage limit reached</string>
+    <string name="sync_issue_quota_detail">Your account has reached its limit, so the server refused this change. Free some space, then retry or dismiss it.</string>
     <string name="sync_issue_refused_headline">The server refused this change</string>
     <string name="sync_issue_refused_detail">It is not retried automatically. Your change stays on this phone until you retry or dismiss it.</string>
     <string name="sync_issue_reapply">Re-apply my change</string>
@@ -929,6 +932,9 @@
     <string name="editor_staged_title">Will be removed when you save</string>
     <string name="editor_staged_hint">What you remove stays in the trash for 90 days.</string>
     <string name="editor_staged_photo_label">Photo %1$d</string>
+    <string name="editor_restore_draft_title">Restore your unsaved changes?</string>
+    <string name="editor_restore_draft_restore">Restore</string>
+    <string name="editor_restore_draft_discard">Discard</string>
     <string name="editor_all_saved">All changes saved</string>
     <string name="editor_yarn_edits_stay">Your edits stay here if saving fails.</string>
     <string name="editor_unsaved_changes">Unsaved changes</string>
@@ -1212,6 +1218,8 @@
 
     <!-- Reading text size (detail menus) -->
     <string name="text_size_title">Text size</string>
+    <string name="text_size_smaller_label">A−</string>
+    <string name="text_size_larger_label">A+</string>
     <string name="text_size_reset">Reset text size</string>
     <string name="text_size_smaller">Smaller text</string>
     <string name="text_size_larger">Larger text</string>
@@ -1224,7 +1232,6 @@
     <string name="error_oidc_unlinked">No Stricknani account is linked to this %1$s login yet. Sign in with your password, then link %1$s in Settings → Account.</string>
     <string name="error_oidc_unavailable">Signing in with %1$s isn’t available right now. You can sign in with your password instead.</string>
     <string name="error_oidc_rate_limited">Too many attempts. Please try again in a bit.</string>
-    <string name="error_oidc_rate_limited_seconds">Too many attempts. Please try again in %2$d seconds.</string>
     <string name="error_oidc_already_linked">That %1$s login is already linked to another account.</string>
     <string name="error_oidc_last_login_method">That’s your only way to sign in, so it can’t be unlinked. Set a password first.</string>
     <string name="error_oidc_reauth_required">Please confirm it’s you and try again.</string>

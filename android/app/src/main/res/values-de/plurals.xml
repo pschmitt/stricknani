@@ -48,4 +48,8 @@
         <item quantity="one">Gelöschte Projekte, Garne und mehr erscheinen hier %d Tag lang.</item>
         <item quantity="other">Gelöschte Projekte, Garne und mehr erscheinen hier %d Tage lang.</item>
     </plurals>
+    <plurals name="error_oidc_rate_limited_seconds">
+        <item quantity="one">Zu viele Versuche. Bitte versuche es in %2$d Sekunde noch einmal.</item>
+        <item quantity="other">Zu viele Versuche. Bitte versuche es in %2$d Sekunden noch einmal.</item>
+    </plurals>
 </resources>

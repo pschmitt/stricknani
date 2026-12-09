@@ -741,6 +741,8 @@ fun EditorSaveBar(
     isSaving: Boolean,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Cancel: the same as Up, so a dirty form asks before it is discarded. Null shows none. */
+    onCancel: (() -> Unit)? = null,
     /** An existing record with nothing pending: the button is disabled and says so. */
     allSaved: Boolean = false,
     /** The dirty-state line above the button ("Unsaved changes ..."); null shows none. */
@@ -773,6 +775,15 @@ fun EditorSaveBar(
                 maxLines = 2,
                 modifier = Modifier.weight(1f),
             )
+            if (onCancel != null) {
+                TextButton(
+                    onClick = onCancel,
+                    enabled = !isSaving,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("editor-cancel"),
+                ) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
             Button(
                 onClick = onSave,
                 enabled = !isSaving && !allSaved,
@@ -786,6 +797,42 @@ fun EditorSaveBar(
                     stringResource(R.string.common_save),
                     style = MaterialTheme.typography.titleMedium,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * "Restore your unsaved changes?" at the top of an editor that has a stored draft of the text the
+ * user left unsaved: Restore puts it back, Discard drops it.
+ */
+@Composable
+fun DraftRestoreBanner(
+    onRestore: () -> Unit,
+    onDiscard: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.fillMaxWidth().testTag("draft-restore-banner"),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+                stringResource(R.string.editor_restore_draft_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                TextButton(onClick = onDiscard, modifier = Modifier.testTag("draft-discard")) {
+                    Text(stringResource(R.string.editor_restore_draft_discard))
+                }
+                TextButton(onClick = onRestore, modifier = Modifier.testTag("draft-restore")) {
+                    Text(stringResource(R.string.editor_restore_draft_restore))
+                }
             }
         }
     }

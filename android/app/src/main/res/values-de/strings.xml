@@ -476,6 +476,9 @@
     <string name="sync_issue_conflict_detail">Das wurde inzwischen auf einem anderen Gerät bearbeitet, deshalb bleibt die neuere Version und deine Änderung wurde nicht übernommen. Du kannst sie erneut anwenden oder den Text kopieren.</string>
     <string name="sync_issue_failure_headline">Noch nicht in deinem Konto gespeichert</string>
     <string name="sync_issue_failure_detail">Es ist auf diesem Gerät sicher. Die App versucht es von selbst erneut, sobald Verbindung oder Server wieder da sind.</string>
+    <string name="error_quota_exceeded">Speicherlimit erreicht. Du hast das Limit deines Kontos erreicht.</string>
+    <string name="sync_issue_quota_headline">Speicherlimit erreicht</string>
+    <string name="sync_issue_quota_detail">Dein Konto hat sein Limit erreicht, deshalb hat der Server diese Änderung abgelehnt. Gib etwas Platz frei und versuche es dann erneut oder verwirf die Änderung.</string>
     <string name="sync_issue_refused_headline">Der Server hat diese Änderung abgelehnt</string>
     <string name="sync_issue_refused_detail">Sie wird nicht automatisch erneut versucht. Deine Änderung bleibt auf diesem Gerät, bis du sie erneut versuchst oder ausblendest.</string>
     <string name="sync_issue_reapply">Meine Änderung erneut anwenden</string>
@@ -928,6 +931,9 @@
     <string name="editor_staged_title">Wird beim Speichern entfernt</string>
     <string name="editor_staged_hint">Was du entfernst, bleibt 90 Tage im Papierkorb.</string>
     <string name="editor_staged_photo_label">Foto %1$d</string>
+    <string name="editor_restore_draft_title">Deine ungespeicherten Änderungen wiederherstellen?</string>
+    <string name="editor_restore_draft_restore">Wiederherstellen</string>
+    <string name="editor_restore_draft_discard">Verwerfen</string>
     <string name="editor_all_saved">Alle Änderungen gespeichert</string>
     <string name="editor_yarn_edits_stay">Deine Änderungen bleiben erhalten, falls das Speichern fehlschlägt.</string>
     <string name="editor_unsaved_changes">Ungespeicherte Änderungen</string>
@@ -1211,6 +1217,8 @@
 
     <!-- Reading text size (detail menus) -->
     <string name="text_size_title">Textgröße</string>
+    <string name="text_size_smaller_label">A−</string>
+    <string name="text_size_larger_label">A+</string>
     <string name="text_size_reset">Textgröße zurücksetzen</string>
     <string name="text_size_smaller">Kleinerer Text</string>
     <string name="text_size_larger">Größerer Text</string>
@@ -1223,7 +1231,6 @@
     <string name="error_oidc_unlinked">Mit diesem %1$s-Login ist noch kein Stricknani-Konto verknüpft. Melde dich mit deinem Passwort an und verknüpfe %1$s dann unter Einstellungen → Konto.</string>
     <string name="error_oidc_unavailable">Die Anmeldung mit %1$s ist gerade nicht verfügbar. Du kannst dich stattdessen mit deinem Passwort anmelden.</string>
     <string name="error_oidc_rate_limited">Zu viele Versuche. Bitte versuche es gleich noch einmal.</string>
-    <string name="error_oidc_rate_limited_seconds">Zu viele Versuche. Bitte versuche es in %2$d Sekunden noch einmal.</string>
     <string name="error_oidc_already_linked">Dieser %1$s-Login ist bereits mit einem anderen Konto verknüpft.</string>
     <string name="error_oidc_last_login_method">Das ist deine einzige Anmeldemöglichkeit und kann deshalb nicht getrennt werden. Lege zuerst ein Passwort fest.</string>
     <string name="error_oidc_reauth_required">Bitte bestätige kurz, dass du es bist, und versuche es noch einmal.</string>

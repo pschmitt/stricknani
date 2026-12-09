@@ -635,8 +635,8 @@ private fun ResetPasswordDialog(
 ) {
     var password by rememberSaveable(user.id) { mutableStateOf("") }
     var enablePassword by rememberSaveable(user.id) { mutableStateOf(false) }
-    // Accounts that sign in with single sign-on may have password sign-in off.
-    val ssoLinked = (user.linkedIdentities ?: 0) > 0
+    // Offered when password sign-in is off; a server that does not say falls back to SSO-linked.
+    val ssoLinked = user.passwordEnabled?.not() ?: ((user.linkedIdentities ?: 0) > 0)
     val saving = form == FormState.Saving
     val tooShort = password.isNotEmpty() && password.length < MIN_PASSWORD_LENGTH
     val serverError = (form as? FormState.Failed)?.failure
