@@ -54,6 +54,8 @@ data class AdminUserDto(
     @SerialName("avatar_url") val avatarUrl: String? = null,
     /** Linked single sign-on identities; null on servers that do not say. */
     @SerialName("linked_identities") val linkedIdentities: Int? = null,
+    /** Whether the account can sign in with a password; null on servers that do not say. */
+    @SerialName("password_enabled") val passwordEnabled: Boolean? = null,
 )
 
 @Serializable data class AdminUsersPageDto(val data: List<AdminUserDto>, val meta: AdminPageMetaDto)
@@ -69,12 +71,18 @@ data class CreateAdminUserRequest(
 
 @Serializable data class SetUserActiveRequest(val active: Boolean)
 
-@Serializable data class ResetPasswordRequest(@SerialName("new_password") val newPassword: String)
+@Serializable
+data class ResetPasswordRequest(
+    @SerialName("new_password") val newPassword: String,
+    /** Also switch password sign-in on for an SSO-only account (the server's default is off). */
+    @SerialName("enable_password") val enablePassword: Boolean = false,
+)
 
 @Serializable
 data class ResetPasswordDataDto(
     val id: Long,
     @SerialName("session_revoked") val sessionRevoked: Boolean = true,
+    @SerialName("password_enabled") val passwordEnabled: Boolean? = null,
 )
 
 @Serializable data class ResetPasswordEnvelopeDto(val data: ResetPasswordDataDto)

@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import blue.anika.wolle.BuildConfig
+import blue.anika.wolle.IntentGuard.withIntentNonce
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.R
 import blue.anika.wolle.notify.VersionKind
@@ -100,11 +101,16 @@ constructor(@ApplicationContext private val context: Context) {
         PendingIntent.getActivity(
             context,
             requestCode,
-            Intent(context, MainActivity::class.java)
-                .setAction(ACTION_OPEN_UPDATE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            updateIntent(),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /** What tapping the notification sends to [MainActivity]: Settings -> About. */
+    internal fun updateIntent(): Intent =
+        Intent(context, MainActivity::class.java)
+            .setAction(ACTION_OPEN_UPDATE)
+            .withIntentNonce(context)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     /** The running version: `1.5.1`, or `build abc1234` for a rolling build. */
     private fun currentVersionText(): String =

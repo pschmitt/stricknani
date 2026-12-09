@@ -30,7 +30,8 @@ data class TrashUndo(val items: List<TrashRef>, val viaQueue: Boolean = false)
 
 /** A localized, one-shot result emitted after a user-triggered data mutation. */
 data class MutationFeedbackEvent(
-    @StringRes val messageResId: Int,
+    /** A string resource, or a plurals resource when [pluralQuantity] is set. */
+    val messageResId: Int,
     val formatArgs: List<Any> = emptyList(),
     /**
      * Set when the message says something moved to the trash: the snackbar then offers "Undo",
@@ -39,6 +40,8 @@ data class MutationFeedbackEvent(
     val undo: TrashUndo? = null,
     /** What the message is about; null derives it from the message ([defaultFeedbackKind]). */
     val kind: FeedbackKind? = null,
+    /** Set when [messageResId] is a plurals resource: the quantity that picks its form. */
+    val pluralQuantity: Int? = null,
 )
 
 /**
@@ -59,6 +62,17 @@ class MutationFeedback @Inject constructor() {
     internal var isOffline: () -> Boolean = { NetworkStatus.hasValidatedInternet == false }
 
     /** A plain confirmation, or an error when the message is an `error_*` one. */
+    /** Shows a plurals resource; [quantity] picks the form and is not added to [formatArgs]. */
+    fun showPlural(
+        @androidx.annotation.PluralsRes pluralResId: Int,
+        quantity: Int,
+        vararg formatArgs: Any,
+    ) {
+        _events.tryEmit(
+            MutationFeedbackEvent(pluralResId, formatArgs.toList(), pluralQuantity = quantity)
+        )
+    }
+
     fun show(@StringRes messageResId: Int, vararg formatArgs: Any) {
         _events.tryEmit(MutationFeedbackEvent(messageResId, formatArgs.toList()))
     }
@@ -189,7 +203,10 @@ internal fun savedFeedbackEvent(
     else MutationFeedbackEvent(savedResId, kind = FeedbackKind.Success)
 
 private fun Context.localizedMutationMessage(event: MutationFeedbackEvent): String =
-    getString(event.messageResId, *event.formatArgs.toTypedArray())
+    event.pluralQuantity?.let {
+        @Suppress("ResourceType")
+        resources.getQuantityString(event.messageResId, it, *event.formatArgs.toTypedArray())
+    } ?: getString(event.messageResId, *event.formatArgs.toTypedArray())
 
 /** Network failures are reported separately because queued writes remain safe to retry offline. */
 fun Throwable.isOfflineFailure(): Boolean {

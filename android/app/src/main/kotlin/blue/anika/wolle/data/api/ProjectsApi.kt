@@ -10,6 +10,7 @@ import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -37,7 +38,10 @@ interface ProjectsApi {
     suspend fun getProject(@Path("projectId") projectId: Int): ProjectDto
 
     @POST("api/v1/projects")
-    suspend fun createProject(@Body request: ProjectWriteRequest): ProjectDto
+    suspend fun createProject(
+        @Body request: ProjectWriteRequest,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
+    ): ProjectDto
 
     @PUT("api/v1/projects/{projectId}")
     suspend fun updateProject(

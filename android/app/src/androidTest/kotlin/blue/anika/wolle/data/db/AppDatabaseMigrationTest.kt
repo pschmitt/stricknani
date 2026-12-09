@@ -393,6 +393,100 @@ class AppDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun migrate7To8_keepsTheQueueKeysQueuedCreatesAndDefaultsTheNewColumns() {
+        helper.createDatabase(DB, 7).apply {
+            execSQL(
+                "INSERT INTO pending_mutations (entityType, operation, localId, payloadJson, " +
+                    "createdAt, lastErrorMessage, isConflict) " +
+                    "VALUES ('project', 'create', -1, '{\"name\":\"New\"}', 1000, NULL, 0)"
+            )
+            execSQL(
+                "INSERT INTO pending_mutations (entityType, operation, localId, payloadJson, " +
+                    "createdAt, lastErrorMessage, isConflict) " +
+                    "VALUES ('project', 'update', 5, '{}', 2000, 'timeout', 0)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 8, true, MIGRATION_7_8)
+
+        db.query(
+                "SELECT operation, localId, payloadJson, lastErrorMessage, idempotencyKey, " +
+                    "attemptCount, isFailed FROM pending_mutations ORDER BY id"
+            )
+            .use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals("create", c.getString(0))
+                assertEquals(-1, c.getInt(1))
+                assertEquals("{\"name\":\"New\"}", c.getString(2))
+                // A create that was queued before the key existed gets one now.
+                assertEquals(32, c.getString(4).length)
+                assertEquals(0, c.getInt(5))
+                assertEquals(0, c.getInt(6))
+                assertTrue(c.moveToNext())
+                assertEquals("update", c.getString(0))
+                assertEquals("timeout", c.getString(3))
+                assertTrue(c.isNull(4))
+                assertEquals(0, c.getInt(5))
+                assertEquals(0, c.getInt(6))
+            }
+    }
+
+    @Test
+    fun migrateFrom3_throughEveryMigrationKeepsTheQueuedWriteAndOpensWithRoom() = runBlocking {
+        helper.createDatabase(DB, 3).apply {
+            execSQL(
+                "INSERT INTO projects (id, name, category, tagsJson, isFavorite, updatedAt, " +
+                    "previewUrl, detailJson) VALUES (5, 'Socks', NULL, '[]', 0, 1000, NULL, '{}')"
+            )
+            execSQL(
+                "INSERT INTO pending_mutations (entityType, operation, localId, payloadJson, " +
+                    "createdAt, lastErrorMessage, isConflict) " +
+                    "VALUES ('project', 'create', -1, '{\"name\":\"Queued\"}', 3000, NULL, 0)"
+            )
+            close()
+        }
+
+        helper
+            .runMigrationsAndValidate(
+                DB,
+                8,
+                true,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+            )
+            .close()
+
+        // The real database builder, configured like DatabaseModule (no destructive fallback from
+        // version 3 on), opens the migrated file: schema validation by Room itself.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database =
+            Room.databaseBuilder(context, AppDatabase::class.java, DB)
+                .addMigrations(
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                    MIGRATION_6_7,
+                    MIGRATION_7_8,
+                )
+                .fallbackToDestructiveMigrationFrom(true, 1, 2)
+                .build()
+        try {
+            val queued = database.pendingMutationDao().getAll()
+            assertEquals(1, queued.size)
+            assertEquals("create", queued.single().operation)
+            assertEquals("{\"name\":\"Queued\"}", queued.single().payloadJson)
+            assertEquals(32, queued.single().idempotencyKey!!.length)
+            assertEquals(5, database.projectDao().getById(5)!!.id)
+        } finally {
+            database.close()
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

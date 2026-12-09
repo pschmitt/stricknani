@@ -221,6 +221,7 @@ constructor(
                     localId = tempId,
                     payloadJson = json.encodeToString(request),
                     createdAt = System.currentTimeMillis(),
+                    idempotencyKey = java.util.UUID.randomUUID().toString(),
                 )
             )
             tempId
@@ -230,9 +231,9 @@ constructor(
     /**
      * See `ProjectRepository.updateProject`'s kdoc - same `expectedUpdatedAt` stamping (SNA-33).
      */
-    suspend fun updateYarn(id: Int, request: YarnWriteRequest) {
-        database.withTransaction {
-            val existing = yarnDao.getById(id) ?: return@withTransaction
+    suspend fun updateYarn(id: Int, request: YarnWriteRequest): Boolean {
+        return database.withTransaction {
+            val existing = yarnDao.getById(id) ?: return@withTransaction false
             yarnDao.upsertAll(listOf(request.applyTo(existing, json)))
             pendingMutationDao.deleteResolvedConflicts(MutationEntityType.YARN, id)
             val queued =
@@ -260,6 +261,7 @@ constructor(
             } else {
                 pendingMutationDao.replacePayload(queued.id, payload)
             }
+            true
         }
     }
 
@@ -278,6 +280,7 @@ constructor(
                     createdAt = System.currentTimeMillis(),
                 )
             )
+            true
         }
     }
 
@@ -412,10 +415,14 @@ constructor(
     }
 
     /** Called only by `WriteReplayWorker` once a queued create actually reaches the server. */
-    suspend fun replayCreate(tempId: Int, request: YarnWriteRequest): Int {
+    suspend fun replayCreate(
+        tempId: Int,
+        request: YarnWriteRequest,
+        idempotencyKey: String? = null,
+    ): Int {
         val created =
-            if (capabilities.useV2()) yarnsV2Api.createYarn(request).data.toV1()
-            else yarnsApi.createYarn(request)
+            if (capabilities.useV2()) yarnsV2Api.createYarn(request, idempotencyKey).data.toV1()
+            else yarnsApi.createYarn(request, idempotencyKey)
         database.withTransaction {
             yarnDao.deleteByIds(listOf(tempId))
             yarnDao.upsertAll(listOf(created.toEntity(json)))

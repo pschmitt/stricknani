@@ -17,11 +17,8 @@ class OidcMessagesTest {
     }
 
     @Test
-    fun `rate limits mention the wait only when the server said how long`() {
-        assertEquals(
-            R.string.error_oidc_rate_limited_seconds,
-            OidcFailure.RateLimited(30).messageResId(),
-        )
+    fun `rate limits use one base message and a plural for the wait`() {
+        assertEquals(R.string.error_oidc_rate_limited, OidcFailure.RateLimited(30).messageResId())
         assertEquals(R.string.error_oidc_rate_limited, OidcFailure.RateLimited(null).messageResId())
     }
 

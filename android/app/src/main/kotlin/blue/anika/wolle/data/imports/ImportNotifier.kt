@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import blue.anika.wolle.IntentGuard.withIntentNonce
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.R
 import blue.anika.wolle.data.api.v2.ImportJobDto
@@ -93,11 +94,7 @@ constructor(
         PendingIntent.getActivity(
             context,
             notificationId(draft),
-            Intent(context, MainActivity::class.java)
-                .setAction(ACTION_OPEN_DRAFT)
-                .putExtra(EXTRA_DRAFT_ID, draft.id)
-                .putExtra(EXTRA_DRAFT_YARN, draft.isYarn)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            draftIntent(context, draft),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -140,6 +137,15 @@ constructor(
 
     companion object {
         /** Opens the editor of [EXTRA_DRAFT_YARN] on the draft [EXTRA_DRAFT_ID]. */
+        /** What tapping the notification sends to [MainActivity]: the editor on this draft. */
+        internal fun draftIntent(context: Context, draft: ImportJobDto): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_OPEN_DRAFT)
+                .withIntentNonce(context)
+                .putExtra(EXTRA_DRAFT_ID, draft.id)
+                .putExtra(EXTRA_DRAFT_YARN, draft.isYarn)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
         const val ACTION_OPEN_DRAFT = "blue.anika.wolle.action.OPEN_IMPORT_DRAFT"
         const val EXTRA_DRAFT_ID = "blue.anika.wolle.extra.IMPORT_DRAFT_ID"
         const val EXTRA_DRAFT_YARN = "blue.anika.wolle.extra.IMPORT_DRAFT_YARN"

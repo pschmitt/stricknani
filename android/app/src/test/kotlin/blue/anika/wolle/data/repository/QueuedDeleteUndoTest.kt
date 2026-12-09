@@ -196,6 +196,29 @@ private class FakeOutbox : PendingMutationDao {
         }
     }
 
+    override suspend fun recordAttemptFailure(id: Long, message: String) =
+        update(id) { it.copy(lastErrorMessage = message, attemptCount = it.attemptCount + 1) }
+
+    override suspend fun markFailed(id: Long, message: String) =
+        update(id) { it.copy(lastErrorMessage = message, isFailed = true) }
+
+    override suspend fun retryFailed() {
+        rows.replaceAll { if (it.isFailed) it.copy(isFailed = false) else it }
+    }
+
+    override suspend fun retryFailed(id: Long) =
+        update(id) { if (it.isFailed) it.copy(isFailed = false) else it }
+
+    override suspend fun deleteForLocalId(entityType: String, localId: Int) {
+        rows.removeAll { it.entityType == entityType && it.localId == localId }
+    }
+
+    override suspend fun deleteAll() {
+        rows.clear()
+    }
+
+    override suspend fun countUnsynced() = rows.count { !it.isConflict }
+
     private fun update(id: Long, change: (PendingMutationEntity) -> PendingMutationEntity) {
         rows.replaceAll { if (it.id == id) change(it) else it }
     }

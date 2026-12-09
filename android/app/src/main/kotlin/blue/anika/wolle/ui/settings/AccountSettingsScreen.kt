@@ -88,6 +88,7 @@ internal fun AccountSettingsScreen(
     val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
     val textStep by viewModel.readingTextStep.collectAsStateWithLifecycle()
     var showSignOutDialog by remember { mutableStateOf(false) }
+    val unsyncedCount by viewModel.pendingSyncCount.collectAsStateWithLifecycle()
     var showUseServerDialog by remember { mutableStateOf(false) }
     val moveExport by viewModel.moveExport.collectAsStateWithLifecycle()
     val localMode = viewModel.isLocalMode
@@ -512,6 +513,7 @@ internal fun AccountSettingsScreen(
                 viewModel.signOut()
             },
             onDismiss = { showSignOutDialog = false },
+            unsyncedCount = unsyncedCount,
         )
     }
 }

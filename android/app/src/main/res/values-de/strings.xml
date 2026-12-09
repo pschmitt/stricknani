@@ -473,9 +473,16 @@
     <string name="sync_issue_trash_restore">Aus dem Papierkorb wiederherstellen</string>
     <string name="sync_issue_unknown_change">Eine Änderung</string>
     <string name="sync_issue_conflict_headline">Woanders geändert</string>
-    <string name="sync_issue_conflict_detail">Das wurde inzwischen auf einem anderen Gerät bearbeitet, deshalb bleibt die neuere Version.</string>
+    <string name="sync_issue_conflict_detail">Das wurde inzwischen auf einem anderen Gerät bearbeitet, deshalb bleibt die neuere Version und deine Änderung wurde nicht übernommen. Du kannst sie erneut anwenden oder den Text kopieren.</string>
     <string name="sync_issue_failure_headline">Noch nicht in deinem Konto gespeichert</string>
-    <string name="sync_issue_failure_detail">Es ist auf diesem Gerät sicher, und die App versucht es von selbst weiter.</string>
+    <string name="sync_issue_failure_detail">Es ist auf diesem Gerät sicher. Die App versucht es von selbst erneut, sobald Verbindung oder Server wieder da sind.</string>
+    <string name="error_quota_exceeded">Speicherlimit erreicht. Du hast das Limit deines Kontos erreicht.</string>
+    <string name="sync_issue_quota_headline">Speicherlimit erreicht</string>
+    <string name="sync_issue_quota_detail">Dein Konto hat sein Limit erreicht, deshalb hat der Server diese Änderung abgelehnt. Gib etwas Platz frei und versuche es dann erneut oder verwirf die Änderung.</string>
+    <string name="sync_issue_refused_headline">Der Server hat diese Änderung abgelehnt</string>
+    <string name="sync_issue_refused_detail">Sie wird nicht automatisch erneut versucht. Deine Änderung bleibt auf diesem Gerät, bis du sie erneut versuchst oder ausblendest.</string>
+    <string name="sync_issue_reapply">Meine Änderung erneut anwenden</string>
+    <string name="sync_issue_copy_text">Text kopieren</string>
     <string name="settings_sign_out">Abmelden</string>
     <string name="settings_sign_out_description">Entfernt die gespeicherte Server-URL und das API-Token von diesem Gerät.</string>
 
@@ -499,6 +506,14 @@
     <string name="account_settings_server_url_label">Server-URL</string>
     <string name="account_settings_not_connected">Nicht verbunden</string>
     <string name="account_settings_sign_out_dialog_title">Abmelden?</string>
+    <string name="onboarding_error_cleartext_public">http:// ist nur für Server in deinem Heimnetz erlaubt. Verwende https:// für Server im Internet.</string>
+    <string name="onboarding_cleartext_title">Unverschlüsselte Verbindung</string>
+    <string name="onboarding_cleartext_text">%1$s verwendet unverschlüsseltes http://. Dein Passwort und deine Daten würden unverschlüsselt übertragen. Fahre nur in einem Netzwerk fort, dem du vertraust.</string>
+    <string name="onboarding_cleartext_continue">Trotzdem fortfahren</string>
+    <string name="onboarding_setup_confirm_title">Mit %1$s verbinden?</string>
+    <string name="onboarding_setup_confirm_text">Ein Link oder eine andere App möchte diese App bei diesem Server anmelden. Fahre nur fort, wenn du das selbst ausgelöst hast.</string>
+    <string name="onboarding_setup_confirm_cleartext">Dieser Server verwendet unverschlüsseltes http://, deine Daten würden also unverschlüsselt übertragen.</string>
+    <string name="onboarding_setup_confirm_connect">Verbinden</string>
     <!-- Account: picture, password, apps and devices -->
     <string name="account_avatar_change">Profilbild ändern</string>
     <string name="account_use_gravatar">Gravatar verwenden</string>
@@ -904,6 +919,7 @@
     <string name="photo_choose">Foto auswählen</string>
     <string name="photo_camera_denied">Der Kamerazugriff ist aus. Erlaube ihn in den Systemeinstellungen, um ein Foto aufzunehmen.</string>
     <string name="editor_photo_move_first">An den Anfang</string>
+    <string name="editor_photo_actions">Foto-Aktionen</string>
     <string name="editor_photo_move_earlier">Weiter nach vorn</string>
     <string name="editor_photo_move_later">Weiter nach hinten</string>
     <string name="editor_photo_position">Foto %1$d von %2$d</string>
@@ -915,6 +931,9 @@
     <string name="editor_staged_title">Wird beim Speichern entfernt</string>
     <string name="editor_staged_hint">Was du entfernst, bleibt 90 Tage im Papierkorb.</string>
     <string name="editor_staged_photo_label">Foto %1$d</string>
+    <string name="editor_restore_draft_title">Deine ungespeicherten Änderungen wiederherstellen?</string>
+    <string name="editor_restore_draft_restore">Wiederherstellen</string>
+    <string name="editor_restore_draft_discard">Verwerfen</string>
     <string name="editor_all_saved">Alle Änderungen gespeichert</string>
     <string name="editor_yarn_edits_stay">Deine Änderungen bleiben erhalten, falls das Speichern fehlschlägt.</string>
     <string name="editor_unsaved_changes">Ungespeicherte Änderungen</string>
@@ -961,6 +980,9 @@
     <string name="admin_actor_unknown">Unbekannte Person</string>
     <string name="admin_event_description">%1$s: %2$s, von %3$s um %4$s</string>
     <string name="admin_event_open">Details anzeigen</string>
+    <string name="admin_action_account_enabled">Konto aktiviert</string>
+    <string name="admin_action_account_disabled">Konto deaktiviert</string>
+    <string name="admin_accounts_reset_enable_password">Anmeldung mit Passwort ebenfalls aktivieren</string>
     <string name="admin_action_created">Erstellt</string>
     <string name="admin_action_updated">Geändert</string>
     <string name="admin_action_deleted">Endgültig gelöscht</string>
@@ -1195,6 +1217,8 @@
 
     <!-- Reading text size (detail menus) -->
     <string name="text_size_title">Textgröße</string>
+    <string name="text_size_smaller_label">A−</string>
+    <string name="text_size_larger_label">A+</string>
     <string name="text_size_reset">Textgröße zurücksetzen</string>
     <string name="text_size_smaller">Kleinerer Text</string>
     <string name="text_size_larger">Größerer Text</string>
@@ -1207,7 +1231,6 @@
     <string name="error_oidc_unlinked">Mit diesem %1$s-Login ist noch kein Stricknani-Konto verknüpft. Melde dich mit deinem Passwort an und verknüpfe %1$s dann unter Einstellungen → Konto.</string>
     <string name="error_oidc_unavailable">Die Anmeldung mit %1$s ist gerade nicht verfügbar. Du kannst dich stattdessen mit deinem Passwort anmelden.</string>
     <string name="error_oidc_rate_limited">Zu viele Versuche. Bitte versuche es gleich noch einmal.</string>
-    <string name="error_oidc_rate_limited_seconds">Zu viele Versuche. Bitte versuche es in %2$d Sekunden noch einmal.</string>
     <string name="error_oidc_already_linked">Dieser %1$s-Login ist bereits mit einem anderen Konto verknüpft.</string>
     <string name="error_oidc_last_login_method">Das ist deine einzige Anmeldemöglichkeit und kann deshalb nicht getrennt werden. Lege zuerst ein Passwort fest.</string>
     <string name="error_oidc_reauth_required">Bitte bestätige kurz, dass du es bist, und versuche es noch einmal.</string>
@@ -1449,6 +1472,11 @@
     <string name="owner_filter_mine">Meine</string>
     <string name="owner_filter_shared">Mit mir geteilt</string>
     <string name="list_filter_trash">Papierkorb</string>
+    <string name="list_filters">Filter</string>
+    <string name="list_filters_with_count">Filter · %1$d</string>
+    <string name="list_filters_owner">Eigentümer</string>
+    <string name="list_filters_category">Kategorie</string>
+    <string name="list_filters_clear">Filter löschen</string>
     <plurals name="library_card_in_trash">
         <item quantity="one">Im Papierkorb · noch %1$d Tag</item>
         <item quantity="other">Im Papierkorb · noch %1$d Tage</item>
@@ -1473,6 +1501,8 @@
     <string name="sharing_avatars_description">Geteilt mit %1$s</string>
     <string name="sharing_share_with">Teilen mit</string>
     <string name="sharing_people_search">Nach Namen suchen</string>
+    <string name="sharing_people_min_letters">Mindestens 2 Buchstaben eines Namens eingeben</string>
+    <string name="sharing_people_no_contacts">Noch keine Kontakte. Suche nach einem Namen.</string>
     <string name="sharing_people_none">Niemand passt zu dieser Suche.</string>
     <string name="sharing_nobody_yet">Noch mit niemandem geteilt</string>
     <string name="sharing_role_label">Rolle für neue Personen</string>
@@ -1578,9 +1608,7 @@
     <!-- Papierkorb -->
     <string name="trash_title">Papierkorb</string>
     <string name="more_trash_subtitle">Gelöschte Elemente wiederherstellen oder endgültig löschen.</string>
-    <string name="trash_intro">Gelöschte Elemente bleiben hier %1$d Tage lang erhalten. Stelle sie wieder her oder lösche sie endgültig.</string>
     <string name="trash_empty_title">Der Papierkorb ist leer.</string>
-    <string name="trash_empty_subtitle">Gelöschte Projekte, Garne und mehr erscheinen hier %1$d Tage lang.</string>
     <string name="trash_kind_project">Projekt</string>
     <string name="trash_kind_yarn">Garn</string>
     <string name="trash_kind_category">Kategorie</string>

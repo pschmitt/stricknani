@@ -121,8 +121,9 @@ fun TrashScreen(
                                         icon = PhosphorIcons.Trash,
                                         title = stringResource(R.string.trash_empty_title),
                                         subtitle =
-                                            stringResource(
-                                                R.string.trash_empty_subtitle,
+                                            pluralStringResource(
+                                                R.plurals.trash_empty_subtitle,
+                                                state.retentionDays,
                                                 state.retentionDays,
                                             ),
                                     )
@@ -203,7 +204,11 @@ private fun TrashList(
     ) {
         item {
             Text(
-                stringResource(R.string.trash_intro, state.retentionDays),
+                pluralStringResource(
+                    R.plurals.trash_intro,
+                    state.retentionDays,
+                    state.retentionDays,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),

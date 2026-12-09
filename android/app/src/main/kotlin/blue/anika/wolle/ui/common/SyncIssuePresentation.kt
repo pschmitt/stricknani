@@ -5,6 +5,13 @@ import blue.anika.wolle.R
 import blue.anika.wolle.data.db.entity.MutationEntityType
 import blue.anika.wolle.data.db.entity.MutationOperation
 import blue.anika.wolle.data.db.entity.PendingMutationEntity
+import blue.anika.wolle.sync.QUOTA_EXCEEDED_MESSAGE
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** The stable, localized copy used to explain a queued mutation that needs attention. */
 data class SyncIssuePresentation(
@@ -46,12 +53,67 @@ fun PendingMutationEntity.syncIssuePresentation(): SyncIssuePresentation {
     return SyncIssuePresentation(
         operationLabelResId = operationLabelResId,
         headlineResId =
-            if (isConflict) R.string.sync_issue_conflict_headline
-            else R.string.sync_issue_failure_headline,
+            when {
+                isConflict -> R.string.sync_issue_conflict_headline
+                isFailed && lastErrorMessage == QUOTA_EXCEEDED_MESSAGE ->
+                    R.string.sync_issue_quota_headline
+                isFailed -> R.string.sync_issue_refused_headline
+                else -> R.string.sync_issue_failure_headline
+            },
         detailResId =
-            if (isConflict) R.string.sync_issue_conflict_detail
-            else R.string.sync_issue_failure_detail,
+            when {
+                isConflict -> R.string.sync_issue_conflict_detail
+                isFailed && lastErrorMessage == QUOTA_EXCEEDED_MESSAGE ->
+                    R.string.sync_issue_quota_detail
+                isFailed -> R.string.sync_issue_refused_detail
+                else -> R.string.sync_issue_failure_detail
+            },
     )
 }
 
+/** Anything that is not a resolved conflict can be sent again: transient errors and refusals. */
 fun List<PendingMutationEntity>.hasRetryableSyncIssues(): Boolean = any { !it.isConflict }
+
+/** A conflicted project or yarn edit whose item still exists can be applied again. */
+fun PendingMutationEntity.canReapplyConflict(): Boolean =
+    isConflict &&
+        operation == MutationOperation.UPDATE &&
+        (entityType == MutationEntityType.PROJECT || entityType == MutationEntityType.YARN) &&
+        localId > 0 &&
+        !payloadJson.isNullOrBlank()
+
+/**
+ * The text of a queued edit as plain `field: value` lines, so a conflicted edit can be copied out
+ * and pasted back by hand. Null when the payload holds nothing readable.
+ */
+fun conflictDraftText(json: Json, payloadJson: String?): String? {
+    if (payloadJson.isNullOrBlank()) return null
+    val root = runCatching { json.parseToJsonElement(payloadJson) }.getOrNull() ?: return null
+    val lines = mutableListOf<String>()
+    fun walk(key: String?, element: JsonElement, depth: Int) {
+        val indent = "  ".repeat(depth)
+        when (element) {
+            is JsonNull -> Unit
+            is JsonPrimitive -> {
+                val value = element.content.trim()
+                if (value.isNotEmpty()) {
+                    lines += if (key == null) "$indent$value" else "$indent$key: $value"
+                }
+            }
+            is JsonArray -> {
+                if (element.isEmpty()) return
+                if (key != null) lines += "$indent$key:"
+                element.forEach { walk(null, it, depth + 1) }
+            }
+            is JsonObject -> {
+                if (key != null) lines += "$indent$key:"
+                element.forEach { (k, v) ->
+                    if (k != "expected_updated_at")
+                        walk(k, v, if (key != null) depth + 1 else depth)
+                }
+            }
+        }
+    }
+    walk(null, root, 0)
+    return lines.joinToString("\n").ifBlank { null }
+}

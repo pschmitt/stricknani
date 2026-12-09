@@ -42,12 +42,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -97,7 +94,6 @@ import blue.anika.wolle.data.update.AppUpdate
 import blue.anika.wolle.data.update.PrivilegedState
 import blue.anika.wolle.data.update.UpdateChannel
 import blue.anika.wolle.data.update.UpdateInstallState
-import blue.anika.wolle.data.update.backgroundUpdatesAvailable
 import blue.anika.wolle.data.update.canInstallInApp
 import blue.anika.wolle.data.update.updateChannelChoiceVisible
 import blue.anika.wolle.ui.common.Mascot
@@ -108,22 +104,19 @@ import blue.anika.wolle.ui.common.animationsDisabled
 import blue.anika.wolle.ui.common.mascot.MascotCue
 import blue.anika.wolle.ui.common.mascot.MascotCueKind
 import blue.anika.wolle.ui.common.privacyPolicyUrl
-import blue.anika.wolle.ui.update.UpdateFailureActions
 import blue.anika.wolle.ui.update.UpdateInstallEffects
-import blue.anika.wolle.ui.update.UpdateInstallProgress
 import blue.anika.wolle.ui.update.UpdateInstallViewModel
-import blue.anika.wolle.ui.update.updateInstallStatusText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
 
-private const val PLAY_URL = "https://play.google.com/store/apps/details?id=blue.anika.wolle"
-private const val GITHUB_URL = "https://github.com/pschmitt/stricknani"
-private const val SPONSOR_URL = "https://github.com/sponsors/pschmitt"
-private const val LICENSE_URL = "https://github.com/pschmitt/stricknani/blob/main/LICENSE"
-private const val ISSUES_URL = "https://github.com/pschmitt/stricknani/issues"
+internal const val PLAY_URL = "https://play.google.com/store/apps/details?id=blue.anika.wolle"
+internal const val GITHUB_URL = "https://github.com/pschmitt/stricknani"
+internal const val SPONSOR_URL = "https://github.com/sponsors/pschmitt"
+internal const val LICENSE_URL = "https://github.com/pschmitt/stricknani/blob/main/LICENSE"
+internal const val ISSUES_URL = "https://github.com/pschmitt/stricknani/issues"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -292,162 +285,46 @@ internal fun AboutSettingsScreen(
             ) {
                 item { AboutHero(mascotCue) }
                 item {
-                    SettingsGroupCard(
-                        title = stringResource(R.string.about_settings_version_title),
-                        icon = PhosphorIcons.Info,
-                        headerAction = {
-                            IconButton(
-                                onClick = { copyToClipboard(context, copyText, copiedMessage) }
-                            ) {
-                                Icon(
-                                    Icons.Filled.ContentCopy,
-                                    contentDescription = stringResource(R.string.about_copy_button),
-                                )
+                    AboutVersionCard(
+                        appVersion = appVersion,
+                        installState = installState,
+                        installing = installing,
+                        failedInstall = failedInstall,
+                        offer = offer,
+                        trailing = trailing,
+                        updateChannel = updateChannel,
+                        build = build,
+                        buildDate = buildDate,
+                        revision = revision,
+                        hasServerMeta = serverMeta != null,
+                        serverVersion = serverVersion,
+                        serverBuild = serverBuild,
+                        serverRevision = serverRevision,
+                        autoUpdate = autoUpdate,
+                        silentPossible = silentPossible,
+                        notifyUpdates = notifyUpdates,
+                        onCopy = { copyToClipboard(context, copyText, copiedMessage) },
+                        onOpenUrl = uriHandler::openUri,
+                        onTryAgain = {
+                            installViewModel.dismissFailure()
+                            availableUpdate?.let(installViewModel::start)
+                        },
+                        onOpenBrowser = {
+                            installViewModel.dismissFailure()
+                            availableUpdate?.let { uriHandler.openUri(it.downloadUrl) }
+                        },
+                        onUpdate = {
+                            // In-app install where the build supports it, else the browser
+                            // download.
+                            offer?.let {
+                                if (it.canInstallInApp()) installViewModel.start(it)
+                                else uriHandler.openUri(it.downloadUrl)
                             }
                         },
-                    ) {
-                        SettingsListItem(
-                            headlineContent = {
-                                Text(stringResource(R.string.about_settings_app_version_label))
-                            },
-                            supportingContent = {
-                                Column {
-                                    Text(appVersion)
-                                    if (installing) {
-                                        updateInstallStatusText(installState)?.let { Text(it) }
-                                        UpdateInstallProgress(
-                                            installState,
-                                            Modifier.padding(top = 8.dp),
-                                        )
-                                    }
-                                    if (failedInstall != null) {
-                                        updateInstallStatusText(installState)?.let { Text(it) }
-                                        UpdateFailureActions(
-                                            failedInstall.failure,
-                                            onTryAgain = {
-                                                installViewModel.dismissFailure()
-                                                availableUpdate?.let(installViewModel::start)
-                                            },
-                                            onOpenBrowser = {
-                                                installViewModel.dismissFailure()
-                                                availableUpdate?.let {
-                                                    uriHandler.openUri(it.downloadUrl)
-                                                }
-                                            },
-                                        )
-                                    }
-                                    if (offer != null && !offer.canInstallInApp()) {
-                                        Text(stringResource(R.string.about_update_browser_hint))
-                                    }
-                                }
-                            },
-                            trailingContent =
-                                if (trailing == AboutUpdateTrailing.None) null
-                                else {
-                                    {
-                                        AboutUpdateTrailingContent(
-                                            trailing = trailing,
-                                            offer = offer,
-                                            channel = updateChannel,
-                                            onUpdate = {
-                                                // In-app install where the build supports it, else
-                                                // the
-                                                // browser download.
-                                                offer?.let {
-                                                    if (it.canInstallInApp())
-                                                        installViewModel.start(it)
-                                                    else uriHandler.openUri(it.downloadUrl)
-                                                }
-                                            },
-                                            onOpenPlay = { uriHandler.openUri(PLAY_URL) },
-                                        )
-                                    }
-                                },
-                        )
-                        if (backgroundUpdatesAvailable) {
-                            AutoUpdateRow(
-                                checked = autoUpdate,
-                                silentPossible = silentPossible,
-                                onChange = installViewModel::setAutoUpdate,
-                            )
-                        }
-                        if (backgroundUpdatesAvailable) {
-                            NotifyUpdatesRow(
-                                checked = notifyUpdates,
-                                onChange = installViewModel::setNotifyUpdates,
-                            )
-                        }
-                        val buildHint = stringResource(R.string.about_settings_build_hint)
-                        SettingsListItem(
-                            modifier =
-                                Modifier.clickable(
-                                    onClickLabel = buildHint,
-                                    role = Role.Button,
-                                    onClick = viewModel::onBuildRowTap,
-                                ),
-                            headlineContent = {
-                                Text(stringResource(R.string.about_settings_build_label))
-                            },
-                            supportingContent = {
-                                Text(build ?: stringResource(R.string.about_settings_build_unknown))
-                            },
-                            trailingContent =
-                                revision?.let {
-                                    {
-                                        IconButton(onClick = { uriHandler.openUri(it.commitUrl) }) {
-                                            Icon(
-                                                PhosphorIcons.GithubLogo,
-                                                contentDescription =
-                                                    stringResource(R.string.about_open_commit),
-                                            )
-                                        }
-                                    }
-                                },
-                        )
-                        SettingsListItem(
-                            headlineContent = {
-                                Text(stringResource(R.string.about_settings_build_date_label))
-                            },
-                            supportingContent = {
-                                Text(
-                                    buildDate
-                                        ?: stringResource(R.string.about_settings_build_unknown)
-                                )
-                            },
-                        )
-                        if (serverMeta != null)
-                            SettingsListItem(
-                                headlineContent = {
-                                    Text(
-                                        stringResource(R.string.about_settings_server_version_label)
-                                    )
-                                },
-                                supportingContent = { Text(serverVersion) },
-                            )
-                        if (serverMeta != null)
-                            SettingsListItem(
-                                headlineContent = {
-                                    Text(stringResource(R.string.about_settings_server_build_label))
-                                },
-                                supportingContent = { Text(serverBuild) },
-                                trailingContent =
-                                    serverRevision?.let {
-                                        {
-                                            IconButton(
-                                                onClick = { uriHandler.openUri(it.commitUrl) }
-                                            ) {
-                                                Icon(
-                                                    PhosphorIcons.GithubLogo,
-                                                    contentDescription =
-                                                        stringResource(
-                                                            R.string.about_open_server_commit
-                                                        ),
-                                                )
-                                            }
-                                        }
-                                    },
-                            )
-                    }
+                        onAutoUpdateChange = installViewModel::setAutoUpdate,
+                        onNotifyUpdatesChange = installViewModel::setNotifyUpdates,
+                        onBuildRowTap = viewModel::onBuildRowTap,
+                    )
                 }
                 item {
                     val motion = !animationsDisabled()
@@ -506,88 +383,16 @@ internal fun AboutSettingsScreen(
                     }
                 }
                 item {
-                    SettingsSingleItemCard {
-                        AboutLinkRow(
-                            icon = Icons.Filled.Code,
-                            title = stringResource(R.string.about_link_source_title),
-                            description = stringResource(R.string.about_link_source_description),
-                            onClick = { uriHandler.openUri(GITHUB_URL) },
-                        )
-                        AboutLinkRow(
-                            icon = PhosphorIcons.Heart,
-                            title = stringResource(R.string.about_link_sponsor_title),
-                            description = stringResource(R.string.about_link_sponsor_description),
-                            warm = true,
-                            onClick = { uriHandler.openUri(SPONSOR_URL) },
-                        )
-                        AboutLinkRow(
-                            icon = PhosphorIcons.ShieldCheck,
-                            title = stringResource(R.string.about_settings_privacy_label),
-                            description =
-                                stringResource(R.string.about_settings_privacy_description),
-                            chevron = true,
-                            onClick = {
-                                uriHandler.openUri(
-                                    privacyPolicyUrl(if (viewModel.isLocalMode) "" else serverUrl)
-                                )
-                            },
-                        )
-                        AboutLinkRow(
-                            icon = Icons.Filled.BugReport,
-                            title = stringResource(R.string.about_link_issues_title),
-                            description = stringResource(R.string.about_link_issues_description),
-                            onClick = { uriHandler.openUri(ISSUES_URL) },
-                        )
-                    }
+                    AboutLinksCard(
+                        privacyUrl = privacyPolicyUrl(if (viewModel.isLocalMode) "" else serverUrl),
+                        onOpenUrl = uriHandler::openUri,
+                    )
                 }
                 item {
-                    SettingsGroupCard(
-                        title = stringResource(R.string.about_credits_title),
-                        icon = PhosphorIcons.Sparkle,
-                    ) {
-                        AboutCreditRow(
-                            title = stringResource(R.string.about_credits_license_prefix),
-                            detail = null,
-                            onClick = { uriHandler.openUri(LICENSE_URL) },
-                        )
-                        AboutCreditRow(
-                            title = stringResource(R.string.about_credit_icons_title),
-                            detail = stringResource(R.string.about_credit_icons_detail),
-                            onClick = { uriHandler.openUri("https://phosphoricons.com") },
-                        )
-                        AboutCreditRow(
-                            title = stringResource(R.string.about_credit_display_title),
-                            detail = stringResource(R.string.about_credit_display_detail),
-                            onClick = {
-                                uriHandler.openUri("https://github.com/undercasetype/Fraunces")
-                            },
-                        )
-                        AboutCreditRow(
-                            title = stringResource(R.string.about_credit_text_title),
-                            detail = stringResource(R.string.about_credit_text_detail),
-                            onClick = {
-                                uriHandler.openUri("https://github.com/googlefonts/nunito")
-                            },
-                        )
-                        SettingsListItem(
-                            modifier =
-                                Modifier.clickable(
-                                    onClickLabel = stringResource(R.string.libraries_title),
-                                    role = Role.Button,
-                                    onClick = onShowLibraries,
-                                ),
-                            leadingContent = {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.LibraryBooks,
-                                    contentDescription = null,
-                                )
-                            },
-                            headlineContent = { Text(stringResource(R.string.libraries_title)) },
-                            supportingContent = {
-                                Text(stringResource(R.string.about_settings_libraries_description))
-                            },
-                        )
-                    }
+                    AboutCreditsCard(
+                        onOpenUrl = uriHandler::openUri,
+                        onShowLibraries = onShowLibraries,
+                    )
                 }
                 item {
                     Text(
@@ -654,7 +459,7 @@ private fun availableText(update: AppUpdate, channel: UpdateChannel): String =
 
 /** The version row's trailing slot: a spinner, a status icon, the Update button or Play. */
 @Composable
-private fun AboutUpdateTrailingContent(
+internal fun AboutUpdateTrailingContent(
     trailing: AboutUpdateTrailing,
     offer: AppUpdate?,
     channel: UpdateChannel,
@@ -844,7 +649,7 @@ private fun ShizukuUpdaterRow(
 
 /** "Update automatically" (GitHub APK builds): background check plus install while idle. */
 @Composable
-private fun AutoUpdateRow(checked: Boolean, silentPossible: Boolean, onChange: (Boolean) -> Unit) {
+internal fun AutoUpdateRow(checked: Boolean, silentPossible: Boolean, onChange: (Boolean) -> Unit) {
     SettingsListItem(
         modifier =
             Modifier.fillMaxWidth()
@@ -865,7 +670,7 @@ private fun AutoUpdateRow(checked: Boolean, silentPossible: Boolean, onChange: (
 
 /** "Notify me about app updates" (GitHub APK builds): at most one notification a day. */
 @Composable
-private fun NotifyUpdatesRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun NotifyUpdatesRow(checked: Boolean, onChange: (Boolean) -> Unit) {
     SettingsListItem(
         modifier =
             Modifier.fillMaxWidth()
@@ -879,7 +684,7 @@ private fun NotifyUpdatesRow(checked: Boolean, onChange: (Boolean) -> Unit) {
 
 /** A link row: icon chip, label and a short description; opens in the browser. */
 @Composable
-private fun AboutLinkRow(
+internal fun AboutLinkRow(
     icon: ImageVector,
     title: String,
     description: String,
@@ -927,7 +732,7 @@ private fun AboutLinkRow(
     )
 }
 
-private fun copyToClipboard(context: Context, text: String, confirmation: String) {
+internal fun copyToClipboard(context: Context, text: String, confirmation: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     clipboard.setPrimaryClip(ClipData.newPlainText("Stricknani", text))
     Toast.makeText(context, confirmation, Toast.LENGTH_LONG).show()
@@ -935,7 +740,7 @@ private fun copyToClipboard(context: Context, text: String, confirmation: String
 
 /** A credit or licence line that opens its project page or licence text. */
 @Composable
-private fun AboutCreditRow(title: String, detail: String?, onClick: () -> Unit) {
+internal fun AboutCreditRow(title: String, detail: String?, onClick: () -> Unit) {
     SettingsListItem(
         modifier =
             Modifier.heightIn(min = 48.dp)

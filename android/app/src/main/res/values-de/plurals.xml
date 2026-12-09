@@ -28,4 +28,28 @@
         <item quantity="one">%d Eintrag wiederhergestellt</item>
         <item quantity="other">%d Einträge wiederhergestellt</item>
     </plurals>
+    <plurals name="sync_issue_attempts">
+        <item quantity="one">%d Versuch bisher</item>
+        <item quantity="other">%d Versuche bisher</item>
+    </plurals>
+    <plurals name="sign_out_unsynced_warning">
+        <item quantity="one">%d Änderung ist noch nicht auf dem Server und geht verloren.</item>
+        <item quantity="other">%d Änderungen sind noch nicht auf dem Server und gehen verloren.</item>
+    </plurals>
+    <plurals name="list_filters_category_count">
+        <item quantity="one">%d Kategorie</item>
+        <item quantity="other">%d Kategorien</item>
+    </plurals>
+    <plurals name="trash_intro">
+        <item quantity="one">Gelöschte Elemente bleiben hier %d Tag lang erhalten. Stelle sie wieder her oder lösche sie endgültig.</item>
+        <item quantity="other">Gelöschte Elemente bleiben hier %d Tage lang erhalten. Stelle sie wieder her oder lösche sie endgültig.</item>
+    </plurals>
+    <plurals name="trash_empty_subtitle">
+        <item quantity="one">Gelöschte Projekte, Garne und mehr erscheinen hier %d Tag lang.</item>
+        <item quantity="other">Gelöschte Projekte, Garne und mehr erscheinen hier %d Tage lang.</item>
+    </plurals>
+    <plurals name="error_oidc_rate_limited_seconds">
+        <item quantity="one">Zu viele Versuche. Bitte versuche es in %2$d Sekunde noch einmal.</item>
+        <item quantity="other">Zu viele Versuche. Bitte versuche es in %2$d Sekunden noch einmal.</item>
+    </plurals>
 </resources>

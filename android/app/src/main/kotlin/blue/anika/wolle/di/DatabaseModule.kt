@@ -7,6 +7,7 @@ import blue.anika.wolle.data.db.MIGRATION_3_4
 import blue.anika.wolle.data.db.MIGRATION_4_5
 import blue.anika.wolle.data.db.MIGRATION_5_6
 import blue.anika.wolle.data.db.MIGRATION_6_7
+import blue.anika.wolle.data.db.MIGRATION_7_8
 import blue.anika.wolle.data.db.dao.CategoryDao
 import blue.anika.wolle.data.db.dao.PendingMutationDao
 import blue.anika.wolle.data.db.dao.ProjectDao
@@ -38,10 +39,21 @@ object DatabaseModule {
         @Suppress("UNUSED_PARAMETER") settings: SettingsRepository,
     ): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, SessionMode.databaseName)
-            // 3 -> 4 keeps queued offline writes. Older versions only held a rebuildable server
-            // cache (plus a few queued writes of long-gone builds), so they still wipe and resync.
-            .addMigrations(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
-            .fallbackToDestructiveMigration(dropAllTables = true)
+            // 3 -> 4 keeps queued offline writes. Versions 1 and 2 only held a rebuildable server
+            // cache (plus a few queued writes of long-gone builds), so only they wipe and resync:
+            // a missing migration from 3 on must fail loudly instead of silently dropping the
+            // queue of unsynced writes.
+            .addMigrations(
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+            )
+            .fallbackToDestructiveMigrationFrom(true, 1, 2)
+            // An older build cannot read a newer schema and a downgrade has no migration path;
+            // starting over with a cache that resyncs beats a crash loop at launch.
+            .fallbackToDestructiveMigrationOnDowngrade(true)
             .build()
 
     @Provides fun provideProjectDao(database: AppDatabase): ProjectDao = database.projectDao()

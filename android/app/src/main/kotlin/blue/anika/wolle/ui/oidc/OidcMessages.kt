@@ -13,9 +13,7 @@ fun OidcFailure.messageResId(): Int =
         OidcFailure.Expired -> R.string.error_oidc_expired
         OidcFailure.Unlinked -> R.string.error_oidc_unlinked
         OidcFailure.Unavailable -> R.string.error_oidc_unavailable
-        is OidcFailure.RateLimited ->
-            if (retryAfterSeconds != null) R.string.error_oidc_rate_limited_seconds
-            else R.string.error_oidc_rate_limited
+        is OidcFailure.RateLimited -> R.string.error_oidc_rate_limited
         OidcFailure.AlreadyLinked -> R.string.error_oidc_already_linked
         OidcFailure.LastLoginMethod -> R.string.error_oidc_last_login_method
         OidcFailure.ReauthRequired -> R.string.error_oidc_reauth_required
@@ -34,7 +32,12 @@ fun OidcFailure.message(context: Context, providerName: String): String =
     when (this) {
         is OidcFailure.RateLimited ->
             if (retryAfterSeconds != null)
-                context.getString(messageResId(), providerName, retryAfterSeconds)
+                context.resources.getQuantityString(
+                    R.plurals.error_oidc_rate_limited_seconds,
+                    retryAfterSeconds.toInt(),
+                    providerName,
+                    retryAfterSeconds,
+                )
             else context.getString(messageResId(), providerName)
         else -> context.getString(messageResId(), providerName)
     }
@@ -45,6 +48,12 @@ const val DEFAULT_PROVIDER_NAME = "Authelia"
 /** Shows [failure] in the app-wide snackbar (an `error_*` string, so it gets the error badge). */
 fun MutationFeedback.showOidcFailure(failure: OidcFailure, providerName: String) {
     val seconds = (failure as? OidcFailure.RateLimited)?.retryAfterSeconds
-    if (seconds != null) show(failure.messageResId(), providerName, seconds)
+    if (seconds != null)
+        showPlural(
+            R.plurals.error_oidc_rate_limited_seconds,
+            seconds.toInt(),
+            providerName,
+            seconds,
+        )
     else show(failure.messageResId(), providerName)
 }

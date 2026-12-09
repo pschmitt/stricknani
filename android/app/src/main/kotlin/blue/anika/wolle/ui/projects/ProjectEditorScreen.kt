@@ -14,37 +14,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +47,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -68,49 +57,29 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import blue.anika.wolle.R
 import blue.anika.wolle.data.api.dto.ImageDto
-import blue.anika.wolle.ui.common.CategorySelectField
 import blue.anika.wolle.ui.common.DestructiveDeleteDialog
-import blue.anika.wolle.ui.common.DestructiveDeleteIcon
 import blue.anika.wolle.ui.common.DiscardChangesDialog
-import blue.anika.wolle.ui.common.EditorListRow
 import blue.anika.wolle.ui.common.EditorPhoto
 import blue.anika.wolle.ui.common.EditorPhotoStrip
-import blue.anika.wolle.ui.common.EditorSaveBar
-import blue.anika.wolle.ui.common.EditorSectionCard
 import blue.anika.wolle.ui.common.FeedbackKind
 import blue.anika.wolle.ui.common.FieldLabel
-import blue.anika.wolle.ui.common.ImportAssetRow
-import blue.anika.wolle.ui.common.ImportImagePicker
 import blue.anika.wolle.ui.common.MarkdownTextField
-import blue.anika.wolle.ui.common.NewBanner
-import blue.anika.wolle.ui.common.NewBannerKind
-import blue.anika.wolle.ui.common.OwnerBanner
 import blue.anika.wolle.ui.common.PhosphorIcons
 import blue.anika.wolle.ui.common.PhotoEditHostProvider
 import blue.anika.wolle.ui.common.PhotoEditTarget
 import blue.anika.wolle.ui.common.PhotoEditorDialog
 import blue.anika.wolle.ui.common.PhotoReorder
-import blue.anika.wolle.ui.common.ProjectStatusSelectField
 import blue.anika.wolle.ui.common.StagedPhoto
 import blue.anika.wolle.ui.common.StagedRemovalList
-import blue.anika.wolle.ui.common.StickyNoteField
 import blue.anika.wolle.ui.common.StricknaniSnackbarHost
-import blue.anika.wolle.ui.common.UrlTextField
-import blue.anika.wolle.ui.common.WashingInstructionsCard
 import blue.anika.wolle.ui.common.photoAutoScroll
 import blue.anika.wolle.ui.common.rememberCameraDeniedNotifier
 import blue.anika.wolle.ui.common.rememberPhotoCapture
 import blue.anika.wolle.ui.common.rememberPhotoRemovalAnnouncer
 import blue.anika.wolle.ui.common.showFeedback
-import blue.anika.wolle.ui.common.stagedPhotoLabel
 import blue.anika.wolle.ui.common.urlHostOrNull
 import blue.anika.wolle.ui.imports.EditorImportState
-import blue.anika.wolle.ui.imports.ImportLinkCard
 import blue.anika.wolle.ui.imports.readPickedImportFile
-import blue.anika.wolle.ui.trash.UnsavedStatus
-import blue.anika.wolle.ui.trash.saveBarState
-import blue.anika.wolle.ui.trash.stagedRemovals
-import blue.anika.wolle.ui.trash.unsavedStatus
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -176,6 +145,7 @@ fun ProjectEditorScreen(
         }
     }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    val storedDraft by viewModel.restorableDraft.collectAsStateWithLifecycle()
     var showYarnPicker by rememberSaveable { mutableStateOf(false) }
     val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -301,57 +271,23 @@ fun ProjectEditorScreen(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { StricknaniSnackbarHost(snackbarHostState) },
             topBar = {
-                Column {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                stringResource(
-                                    if (viewModel.isEditing) R.string.project_editor_title_edit
-                                    else R.string.project_new_label
-                                )
-                            )
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = leave) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.common_back),
-                                )
-                            }
-                        },
-                        actions = {
-                            if (viewModel.isEditing && canDelete) {
-                                IconButton(
-                                    onClick = { deleteRequestId = viewModel.projectId },
-                                    enabled = !isSaving,
-                                ) {
-                                    DestructiveDeleteIcon(
-                                        contentDescription =
-                                            stringResource(
-                                                R.string.project_editor_delete_description
-                                            )
-                                    )
-                                }
-                            }
-                        },
-                    )
-                    banner?.let {
-                        OwnerBanner(it, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                    }
-                }
+                ProjectEditorTopBar(
+                    isEditing = viewModel.isEditing,
+                    banner = banner,
+                    canDelete = canDelete,
+                    isSaving = isSaving,
+                    onBack = leave,
+                    onDelete = { deleteRequestId = viewModel.projectId },
+                )
             },
             bottomBar = {
-                EditorSaveBar(
+                ProjectEditorSaveBar(
+                    isEditing = viewModel.isEditing,
+                    isDirty = isDirty,
                     isSaving = isSaving,
+                    removedImages = form.removedImageIds.size,
                     onSave = { viewModel.save(amountLabel) },
-                    allSaved = saveBarState(viewModel.isEditing, isDirty, isSaving).allSaved,
-                    statusText =
-                        when (unsavedStatus(isDirty, isSaving, form.removedImageIds.size)) {
-                            UnsavedStatus.Plain -> stringResource(R.string.editor_unsaved_changes)
-                            UnsavedStatus.WithRemovals ->
-                                stringResource(R.string.editor_unsaved_changes_removals)
-                            null -> null
-                        },
+                    onCancel = leave,
                 )
             },
         ) { innerPadding ->
@@ -369,536 +305,150 @@ fun ProjectEditorScreen(
                 // 0: the import card (new projects) and the name, at the top like the title of the
                 // project page.
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        if (!viewModel.isEditing) {
-                            NewBanner(
-                                kind = NewBannerKind.Project,
-                                title = stringResource(R.string.new_banner_project_title),
-                                subtitle = stringResource(R.string.new_banner_project_subtitle),
-                            )
-                        }
-                        if (
-                            !viewModel.isEditing &&
-                                (viewModel.offersImport() ||
-                                    importState !is EditorImportState.Idle ||
-                                    importNotice != null)
-                        ) {
-                            ImportLinkCard(
-                                yarn = false,
-                                state = importState,
-                                notice = importNotice,
-                                ai = viewModel.aiImports(),
-                                onStart = viewModel::startImport,
-                                initialUrl = viewModel.sharedLink.orEmpty(),
-                                allowLink = viewModel.allowsLinkImport(),
-                                onStartText = viewModel::startTextImport,
-                                onStartFile = { picked ->
-                                    scope.launch {
-                                        viewModel.startFileImport(
-                                            readPickedImportFile(context.contentResolver, picked)
-                                        )
-                                    }
-                                },
-                            )
-                        }
-                        OutlinedTextField(
-                            value = form.name,
-                            onValueChange = { value ->
-                                viewModel.updateForm { it.copy(name = value) }
-                            },
-                            label = {
-                                FieldLabel(
-                                    stringResource(R.string.project_editor_name_label),
-                                    PhosphorIcons.Hoodie,
+                    ProjectEditorHeaderSection(
+                        form = form,
+                        isEditing = viewModel.isEditing,
+                        hasStoredDraft = storedDraft != null,
+                        importState = importState,
+                        importNotice = importNotice,
+                        importOffered = viewModel.offersImport(),
+                        aiImports = viewModel.aiImports(),
+                        allowLink = viewModel.allowsLinkImport(),
+                        sharedLink = viewModel.sharedLink.orEmpty(),
+                        onRestoreDraft = viewModel::restoreDraft,
+                        onDiscardDraft = viewModel::discardDraft,
+                        onStartImport = viewModel::startImport,
+                        onStartText = viewModel::startTextImport,
+                        onStartFile = { picked ->
+                            scope.launch {
+                                viewModel.startFileImport(
+                                    readPickedImportFile(context.contentResolver, picked)
                                 )
-                            },
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .focusRequester(nameFocus)
-                                    .testTag("e2e-project-editor-name"),
-                            singleLine = true,
-                            keyboardOptions =
-                                KeyboardOptions(
-                                    capitalization = KeyboardCapitalization.Sentences,
-                                    imeAction = ImeAction.Next,
-                                ),
-                        )
-                    }
+                            }
+                        },
+                        onFormChange = viewModel::updateForm,
+                        nameFocus = nameFocus,
+                    )
                 }
                 // 1: photos (add tile last), first like the gallery on the project page.
                 item {
-                    EditorSectionCard(
-                        title = stringResource(R.string.editor_section_gallery),
-                        icon = PhosphorIcons.Images,
-                    ) {
-                        val removeLabel = stringResource(R.string.project_editor_remove_image)
-                        EditorPhotoStrip(
-                            photos =
-                                form.existingTitleImages.map { image ->
-                                    EditorPhoto(
-                                        key = "existing-${image.id}",
-                                        model = viewModel.imageUrl(image.thumbnailUrl),
-                                        description = image.altText,
-                                        onRemove = {
-                                            viewModel
-                                                .removeExistingTitleImage(image.id)
-                                                ?.let(announceRemoval)
-                                        },
-                                        onEdit = { editImage(image) },
-                                    )
-                                } +
-                                    form.titleImages.mapIndexed { index, upload ->
-                                        EditorPhoto(
-                                            key = "new-${upload.path}",
-                                            model = File(upload.path),
-                                            description = upload.fileName,
-                                            onRemove = {
-                                                viewModel
-                                                    .removeTitleImage(index)
-                                                    ?.let(announceRemoval)
-                                            },
-                                        )
-                                    },
-                            addLabel = stringResource(R.string.editor_add_photo_short),
-                            removeLabel = removeLabel,
-                            editLabel = stringResource(R.string.photo_edit_title),
-                            onAdd = { titleImagePicker.launch("image/*") },
-                            takePhotoLabel = stringResource(R.string.photo_take),
-                            onTakePhoto = titleCapture.launch.takeIf { titleCapture.available },
-                            reorder =
-                                if (reorderAvailable) {
-                                    PhotoReorder(form.existingTitleImages.size) { from, to ->
-                                        viewModel.moveTitleImage(from, to)
-                                    }
-                                } else null,
-                        )
-                        StagedRemovalList(
-                            photos =
-                                stagedRemovals(
-                                        initialForm.existingTitleImages,
-                                        form.removedImageIds,
-                                    ) {
-                                        it.id
-                                    }
-                                    .map { image ->
-                                        StagedPhoto(
-                                            key = "title-${image.id}",
-                                            model = viewModel.imageUrl(image.thumbnailUrl),
-                                            label =
-                                                stagedPhotoLabel(
-                                                    image.altText,
-                                                    initialForm.existingTitleImages.indexOf(image) +
-                                                        1,
-                                                ),
-                                            onUndo = { viewModel.restoreTitleImage(image.id) },
-                                        )
-                                    },
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                        // Pictures the import found: tick the ones to keep.
-                        if (form.importImageUrls.isNotEmpty()) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(top = 12.dp),
-                            ) {
-                                Text(
-                                    stringResource(R.string.import_pick_photos),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                ImportImagePicker(
-                                    urls = form.importImageUrls,
-                                    selected = form.selectedImportImages,
-                                    onToggle = viewModel::toggleImportImage,
-                                    thumbnailUrl = viewModel::importThumbnailUrl,
-                                )
-                            }
-                        }
-                    }
+                    ProjectGallerySection(
+                        form = form,
+                        initialForm = initialForm,
+                        reorderAvailable = reorderAvailable,
+                        imageUrl = viewModel::imageUrl,
+                        importThumbnailUrl = viewModel::importThumbnailUrl,
+                        onRemoveExisting = { id ->
+                            viewModel.removeExistingTitleImage(id)?.let(announceRemoval)
+                        },
+                        onRemoveNew = { index ->
+                            viewModel.removeTitleImage(index)?.let(announceRemoval)
+                        },
+                        onEditImage = editImage,
+                        onAddPhoto = { titleImagePicker.launch("image/*") },
+                        onTakePhoto = titleCapture.launch.takeIf { titleCapture.available },
+                        onMoveImage = viewModel::moveTitleImage,
+                        onRestoreImage = viewModel::restoreTitleImage,
+                        onToggleImportImage = viewModel::toggleImportImage,
+                    )
                 }
                 // 2: pattern PDFs and other files, close to the photos (SNA-81).
                 item {
-                    EditorSectionCard(
-                        title = stringResource(R.string.project_editor_attachments_label),
-                        icon = PhosphorIcons.Paperclip,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val removeLabel =
-                                stringResource(R.string.project_editor_remove_attachment)
-                            form.attachments.forEachIndexed { index, attachment ->
-                                EditorListRow(
-                                    leading = {
-                                        Icon(
-                                            Icons.Filled.InsertDriveFile,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    title = attachment.fileName,
-                                    subtitle = null,
-                                    removeLabel = removeLabel,
-                                    onRemove = { viewModel.removeAttachment(index) },
-                                )
-                            }
-                            // Diagrams and PDFs the import found: tick the ones to keep.
-                            if (form.importAssets.isNotEmpty()) {
-                                Text(
-                                    stringResource(R.string.import_pick_assets),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                form.importAssets.forEach { asset ->
-                                    ImportAssetRow(
-                                        asset = asset,
-                                        selected = asset.url in form.selectedImportAssets,
-                                        onToggle = { viewModel.toggleImportAsset(asset.url) },
-                                    )
-                                }
-                            }
-                            OutlinedButton(
-                                onClick = { attachmentPicker.launch("*/*") },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.padding(end = 8.dp),
-                                )
-                                Text(stringResource(R.string.project_editor_add_attachment))
-                            }
-                        }
-                    }
+                    ProjectAttachmentsSection(
+                        form = form,
+                        onRemove = viewModel::removeAttachment,
+                        onToggleAsset = viewModel::toggleImportAsset,
+                        onAdd = { attachmentPicker.launch("*/*") },
+                    )
                 }
                 // 3: the details card: category, needles, stitch sample, tags, link.
                 item {
-                    EditorSectionCard(
-                        title = stringResource(R.string.editor_section_project_details),
-                        icon = PhosphorIcons.Info,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            ProjectStatusSelectField(
-                                value = form.status,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(status = value) }
-                                },
-                                label = stringResource(R.string.project_editor_status_label),
-                                labelIcon = Icons.Outlined.Flag,
-                            )
-                            CategorySelectField(
-                                value = form.category,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(category = value) }
-                                },
-                                label = stringResource(R.string.common_field_category),
-                                labelIcon = PhosphorIcons.FolderSimple,
-                                categories = categories.map { it.name },
-                                modifier = Modifier.focusRequester(detailsFocus),
-                            )
-                            OutlinedTextField(
-                                value = form.needles,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(needles = value) }
-                                },
-                                label = {
-                                    FieldLabel(
-                                        stringResource(R.string.common_field_needles),
-                                        PhosphorIcons.Needle,
-                                    )
-                                },
-                                placeholder = {
-                                    Text(stringResource(R.string.project_editor_needles_hint))
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                            )
-                            // Stitch samples are often several lines (stitches, rows, needle,
-                            // washed or not): the shared Markdown editor, one line break per line.
-                            MarkdownTextField(
-                                value = form.stitchSample,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(stitchSample = value) }
-                                },
-                                label = stringResource(R.string.common_field_stitch_sample),
-                                labelIcon = PhosphorIcons.Ruler,
-                                fieldModifier = Modifier.focusRequester(stitchSampleFocus),
-                                minLines = 2,
-                                keepLineBreaks = true,
-                            )
-                            TagChipField(
-                                tags = form.tags,
-                                text = form.tagInput,
-                                suggestions =
-                                    remember(knownTags, form.tagInput, form.tags) {
-                                        suggestTags(knownTags, form.tagInput, form.tags)
-                                    },
-                                onPickSuggestion = { tag ->
-                                    viewModel.updateForm { it.withPickedTag(tag) }
-                                },
-                                onTextChange = { value, commitAll ->
-                                    viewModel.updateForm { it.withTagText(value, commitAll) }
-                                },
-                                onRemove = { index ->
-                                    viewModel.updateForm { it.withoutTag(index) }
-                                },
-                                onBackspaceInEmptyField = {
-                                    viewModel.updateForm { it.withoutLastTagIfInputEmpty() }
-                                },
-                            )
-                            UrlTextField(
-                                value = form.link,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(link = value) }
-                                },
-                                label = stringResource(R.string.project_editor_link_label),
-                                labelIcon = PhosphorIcons.Link,
-                                modifier = Modifier.fillMaxWidth(),
-                                onFocusLost = offerImport,
-                            )
-                        }
-                    }
+                    ProjectDetailsSection(
+                        form = form,
+                        categoryNames = categories.map { it.name },
+                        knownTags = knownTags,
+                        onFormChange = viewModel::updateForm,
+                        onLinkFocusLost = offerImport,
+                        detailsFocus = detailsFocus,
+                        stitchSampleFocus = stitchSampleFocus,
+                    )
                 }
                 // 4: what you knit it with: linked yarns, then other materials.
                 item {
-                    EditorSectionCard(
-                        title = stringResource(R.string.editor_section_materials),
-                        icon = PhosphorIcons.Needle,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val linked = yarns.filter { it.id in form.selectedYarnIds }
-                            linked.forEach { yarn ->
-                                EditorListRow(
-                                    leading = {
-                                        YarnThumbnail(viewModel.previewUrl(yarn), size = 40)
-                                    },
-                                    title = yarn.name,
-                                    subtitle = yarnSubtitle(yarn),
-                                    removeLabel =
-                                        stringResource(
-                                            R.string.project_editor_unlink_yarn,
-                                            yarn.name,
-                                        ),
-                                    onRemove = { viewModel.toggleYarnSelected(yarn.id) },
-                                )
-                            }
-                            if (linked.isEmpty()) {
-                                Text(
-                                    stringResource(R.string.project_editor_no_yarns_yet),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (yarns.isNotEmpty()) {
-                                OutlinedButton(
-                                    onClick = { showYarnPicker = true },
-                                    modifier =
-                                        Modifier.fillMaxWidth()
-                                            .testTag("project-editor-pick-yarns"),
-                                ) {
-                                    Icon(
-                                        Icons.Filled.Add,
-                                        contentDescription = null,
-                                        modifier = Modifier.padding(end = 8.dp),
-                                    )
-                                    Text(stringResource(R.string.project_editor_add_yarn))
-                                }
-                            }
-                            // The yarns the pattern names: from the stash, new, or left out.
-                            if (form.importYarns.isNotEmpty()) {
-                                ProjectImportYarns(
-                                    review = ProjectImportReview(form.importYarns),
-                                    onReview = { viewModel.setImportYarns(it.yarns) },
-                                    stash = yarns,
-                                    previewUrl = viewModel::previewUrl,
-                                    showExtras = false,
-                                )
-                            }
-                            // Other materials go under the linked yarns, as on the project page.
-                            MarkdownTextField(
-                                value = form.otherMaterials,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(otherMaterials = value) }
-                                },
-                                label = stringResource(R.string.common_field_other_materials),
-                                labelIcon = PhosphorIcons.Scissors,
-                                modifier = Modifier.padding(top = 4.dp),
-                                minLines = 2,
-                                keepLineBreaks = true,
-                            )
-                            WashingInstructionsCard(
-                                value = form.washingInstructions,
-                                symbols = form.washingSymbols,
-                                onSymbolsChange = { value ->
-                                    viewModel.updateForm { it.copy(washingSymbols = value) }
-                                },
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(washingInstructions = value) }
-                                },
-                            )
-                        }
-                    }
+                    ProjectMaterialsSection(
+                        form = form,
+                        yarns = yarns,
+                        previewUrl = viewModel::previewUrl,
+                        onUnlinkYarn = viewModel::toggleYarnSelected,
+                        onPickYarns = { showYarnPicker = true },
+                        onSetImportYarns = viewModel::setImportYarns,
+                        onFormChange = viewModel::updateForm,
+                    )
                 }
                 // 5: free text.
                 item {
-                    EditorSectionCard(
-                        title = stringResource(R.string.editor_section_pattern),
-                        icon = PhosphorIcons.NotePencil,
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            MarkdownTextField(
-                                value = form.description,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(description = value) }
-                                },
-                                label = stringResource(R.string.project_detail_pattern_notes_title),
-                                labelIcon = PhosphorIcons.TextAlignLeft,
-                                fieldModifier =
-                                    Modifier.focusRequester(descriptionFocus)
-                                        .testTag("e2e-project-editor-description"),
-                                minLines = 4,
-                            )
-                            StickyNoteField(
-                                value = form.notes,
-                                onValueChange = { value ->
-                                    viewModel.updateForm { it.copy(notes = value) }
-                                },
-                                label = stringResource(R.string.project_detail_notes_title),
-                                labelIcon = PhosphorIcons.NotePencil,
-                                fieldModifier = Modifier.focusRequester(notesFocus),
-                                minLines = 3,
-                            )
-                        }
-                    }
-                }
-                // 6: steps header.
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-                    ) {
-                        Icon(
-                            PhosphorIcons.ListNumbers,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            stringResource(R.string.editor_section_steps),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(start = 12.dp),
-                        )
-                    }
-                }
-                itemsIndexed(form.steps, key = { index, step -> step.id ?: "new-step-$index" }) {
-                    index,
-                    step ->
-                    StepEditorCard(
-                        number = index + 1,
-                        step = step,
-                        canMoveUp = index > 0,
-                        canMoveDown = index < form.steps.lastIndex,
-                        titleModifier =
-                            Modifier.let {
-                                    if (step.id != null && step.id == focusedStepId) {
-                                        it.focusRequester(stepFocus)
-                                    } else it
-                                }
-                                .let {
-                                    if (index == newStepIndex) it.focusRequester(newStepFocus)
-                                    else it
-                                },
-                        imageUrl = viewModel::imageUrl,
-                        importImageUrl = viewModel::importThumbnailUrl,
-                        onRemoveImportImage = { url ->
-                            viewModel.removeStepImportImage(index, url)
-                        },
-                        onTitleChange = { value ->
-                            viewModel.updateStep(index) { it.copy(title = value) }
-                        },
-                        onDescriptionChange = { value ->
-                            viewModel.updateStep(index) { it.copy(description = value) }
-                        },
-                        onMove = { direction -> viewModel.moveStep(index, direction) },
-                        onRemove = {
-                            viewModel.removeStep(index)
-                            scope.launch {
-                                snackbarHostState.currentSnackbarData?.dismiss()
-                                val result =
-                                    snackbarHostState.showFeedback(
-                                        message = stepRemovedMessage,
-                                        kind = FeedbackKind.Info,
-                                        actionLabel = undoLabel,
-                                    )
-                                if (result == SnackbarResult.ActionPerformed) {
-                                    viewModel.insertStep(index, step)
-                                }
-                            }
-                        },
-                        onAddImage = {
-                            pickingStepIndex = index
-                            stepImagePicker.launch("image/*")
-                        },
-                        onTakePhoto =
-                            if (stepCapture.available) {
-                                {
-                                    pickingStepIndex = index
-                                    stepCapture.launch()
-                                }
-                            } else null,
-                        reorder =
-                            if (reorderAvailable) {
-                                PhotoReorder(step.existingImages.size, firstIsCover = false) {
-                                    from,
-                                    to ->
-                                    viewModel.moveStepImage(index, from, to)
-                                }
-                            } else null,
-                        onEditExistingImage = editImage,
-                        onRemoveExistingImage = { id ->
-                            viewModel.removeExistingStepImage(index, id)?.let(announceRemoval)
-                        },
-                        onRemoveNewImage = { imageIndex ->
-                            viewModel.removeStepImage(index, imageIndex)?.let(announceRemoval)
-                        },
-                        stagedImages =
-                            run {
-                                val initialImages =
-                                    initialForm.steps
-                                        .firstOrNull { it.id != null && it.id == step.id }
-                                        ?.existingImages
-                                        .orEmpty()
-                                stagedRemovals(initialImages, form.removedImageIds) { it.id }
-                                    .map { image ->
-                                        StagedPhoto(
-                                            key = "step-${image.id}",
-                                            model = viewModel.imageUrl(image.thumbnailUrl),
-                                            label =
-                                                stagedPhotoLabel(
-                                                    image.altText,
-                                                    initialImages.indexOf(image) + 1,
-                                                ),
-                                            onUndo = {
-                                                viewModel.restoreStepImage(index, image.id)
-                                            },
-                                        )
-                                    }
-                            },
+                    ProjectPatternSection(
+                        form = form,
+                        onFormChange = viewModel::updateForm,
+                        descriptionFocus = descriptionFocus,
+                        notesFocus = notesFocus,
                     )
                 }
+                // 6: steps header.
+                item { ProjectStepsHeader() }
+                projectEditorStepItems(
+                    form = form,
+                    initialForm = initialForm,
+                    focusedStepId = focusedStepId,
+                    stepFocus = stepFocus,
+                    newStepIndex = newStepIndex,
+                    newStepFocus = newStepFocus,
+                    reorderAvailable = reorderAvailable,
+                    imageUrl = viewModel::imageUrl,
+                    importThumbnailUrl = viewModel::importThumbnailUrl,
+                    onRemoveImportImage = viewModel::removeStepImportImage,
+                    onUpdateStep = viewModel::updateStep,
+                    onMoveStep = viewModel::moveStep,
+                    onRemoveStep = { index, step ->
+                        viewModel.removeStep(index)
+                        scope.launch {
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            val result =
+                                snackbarHostState.showFeedback(
+                                    message = stepRemovedMessage,
+                                    kind = FeedbackKind.Info,
+                                    actionLabel = undoLabel,
+                                )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                viewModel.insertStep(index, step)
+                            }
+                        }
+                    },
+                    onAddImage = { index ->
+                        pickingStepIndex = index
+                        stepImagePicker.launch("image/*")
+                    },
+                    onTakePhoto =
+                        if (stepCapture.available) {
+                            { index ->
+                                pickingStepIndex = index
+                                stepCapture.launch()
+                            }
+                        } else null,
+                    onMoveStepImage = viewModel::moveStepImage,
+                    onEditImage = editImage,
+                    onRemoveExistingImage = { index, id ->
+                        viewModel.removeExistingStepImage(index, id)?.let(announceRemoval)
+                    },
+                    onRemoveNewImage = { index, imageIndex ->
+                        viewModel.removeStepImage(index, imageIndex)?.let(announceRemoval)
+                    },
+                    onRestoreImage = viewModel::restoreStepImage,
+                )
                 item {
-                    FilledTonalButton(
-                        onClick = {
-                            viewModel.addStep()
-                            newStepIndex = form.steps.size
-                        },
-                        contentPadding = PaddingValues(vertical = 14.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = null,
-                            modifier = Modifier.padding(end = 8.dp),
-                        )
-                        Text(stringResource(R.string.project_editor_add_step))
+                    ProjectAddStepButton {
+                        viewModel.addStep()
+                        newStepIndex = form.steps.size
                     }
                 }
             }
@@ -926,46 +476,22 @@ fun ProjectEditorScreen(
             onKeepEditing = { showDiscardDialog = false },
             onDiscard = {
                 showDiscardDialog = false
+                viewModel.discardDraftOnLeave()
                 onBack()
             },
         )
     }
 
     importOfferUrl?.let { url ->
-        AlertDialog(
-            onDismissRequest = {
+        ProjectImportOfferDialog(
+            aiImports = viewModel.aiImports(),
+            onAccept = {
+                importOfferUrl = null
+                viewModel.startImport(url)
+            },
+            onDecline = {
                 declinedImportUrl = url
                 importOfferUrl = null
-            },
-            title = { Text(stringResource(R.string.project_editor_import_offer_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (viewModel.aiImports()) R.string.project_editor_import_offer_text_ai
-                        else R.string.project_editor_import_offer_text
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        importOfferUrl = null
-                        viewModel.startImport(url)
-                    },
-                    modifier = Modifier.testTag("project-editor-import-offer-accept"),
-                ) {
-                    Text(stringResource(R.string.project_editor_import_offer_accept))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        declinedImportUrl = url
-                        importOfferUrl = null
-                    }
-                ) {
-                    Text(stringResource(R.string.project_editor_import_offer_decline))
-                }
             },
         )
     }
@@ -986,7 +512,7 @@ fun ProjectEditorScreen(
 
 /** One instruction step: number badge, title, text, photos; reorder and remove in a menu. */
 @Composable
-private fun StepEditorCard(
+internal fun StepEditorCard(
     number: Int,
     step: ProjectEditorStep,
     canMoveUp: Boolean,

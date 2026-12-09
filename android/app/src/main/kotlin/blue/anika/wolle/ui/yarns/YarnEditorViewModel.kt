@@ -14,6 +14,9 @@ import blue.anika.wolle.data.api.dto.YarnPhotoDto
 import blue.anika.wolle.data.api.dto.YarnWriteRequest
 import blue.anika.wolle.data.api.importAvailability
 import blue.anika.wolle.data.api.v2.ImportJobDto
+import blue.anika.wolle.data.drafts.EditorDraftController
+import blue.anika.wolle.data.drafts.EditorDraftStore
+import blue.anika.wolle.data.drafts.editorDraftKey
 import blue.anika.wolle.data.imports.ImportDrafts
 import blue.anika.wolle.data.imports.ImportTarget
 import blue.anika.wolle.data.media.MediaUrlResolver
@@ -30,6 +33,7 @@ import blue.anika.wolle.data.settings.SettingsRepository
 import blue.anika.wolle.data.uploads.PendingUpload
 import blue.anika.wolle.data.uploads.PendingUploadStore
 import blue.anika.wolle.sync.SyncScheduler
+import blue.anika.wolle.sync.isQuotaExceededFailure
 import blue.anika.wolle.ui.common.MutationFeedback
 import blue.anika.wolle.ui.common.OwnedKind
 import blue.anika.wolle.ui.common.OwnerBannerData
@@ -124,6 +128,7 @@ constructor(
     private val pendingUploadStore: PendingUploadStore,
     private val capabilities: ApiCapabilities,
     private val settingsRepository: SettingsRepository,
+    private val draftStore: EditorDraftStore,
     importDrafts: ImportDrafts,
 ) : ViewModel() {
 
@@ -217,6 +222,41 @@ constructor(
     /** The form as loaded: the server photos removed in [form] are still listed here. */
     val initialForm: StateFlow<YarnEditorFormState> = _initialForm.asStateFlow()
 
+    /** Unsaved text kept for this account and record; offered again when the editor reopens. */
+    private val drafts =
+        EditorDraftController(
+            viewModelScope,
+            draftStore,
+            // An import review has its own server-side draft.
+            if (route.draftId != null || route.importUrl != null) null
+            else
+                settingsRepository.accountUserId.value?.let {
+                    editorDraftKey(it, "yarn", route.yarnId)
+                },
+            YarnEditorDraft.serializer(),
+        )
+
+    /** The stored draft waiting for Restore or Discard; null when there is none. */
+    val restorableDraft: StateFlow<YarnEditorDraft?> = drafts.pending
+
+    init {
+        drafts.track(
+            _form.map { it.toDraft() },
+            _initialForm.map { it.toDraft() },
+            _isLoaded,
+        )
+        if (!isEditing) drafts.offerStored(_initialForm.value.toDraft())
+    }
+
+    fun restoreDraft() {
+        drafts.takePending()?.let { draft -> updateForm { it.withDraft(draft) } }
+    }
+
+    fun discardDraft() = drafts.discard()
+
+    /** The editor is left for good (the discard was confirmed): the draft goes. */
+    fun discardDraftOnLeave() = drafts.finish()
+
     /** True once anything differs from what was loaded - leaving then asks before discarding. */
     val isDirty: StateFlow<Boolean> =
         combine(_form, _initialForm) { current, initial -> current != initial }
@@ -294,6 +334,7 @@ constructor(
                 }
                 _initialForm.value = _form.value
                 _isLoaded.value = true
+                drafts.offerStored(_form.value.toDraft())
             }
         }
     }
@@ -450,9 +491,13 @@ constructor(
                         trashed,
                     )
                 }
+                drafts.finish()
                 _saved.value = true
             } catch (e: Exception) {
-                mutationFeedback.show(R.string.error_save_failed)
+                mutationFeedback.show(
+                    if (e.isQuotaExceededFailure()) R.string.error_quota_exceeded
+                    else R.string.error_save_failed
+                )
             } finally {
                 _isSaving.value = false
             }
@@ -470,6 +515,7 @@ constructor(
                     R.string.mutation_moved_to_trash,
                     TrashRef(TrashKind.Yarn, id),
                 )
+                drafts.finish()
                 _deleted.value = true
             } catch (e: Exception) {
                 mutationFeedback.show(R.string.error_delete_failed)

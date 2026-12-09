@@ -16,6 +16,7 @@ import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import blue.anika.wolle.IntentGuard.withIntentNonce
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.R
 import blue.anika.wolle.notify.applyBrand
@@ -193,23 +194,33 @@ class DataExportNotifier @Inject constructor(@ApplicationContext private val con
         PendingIntent.getActivity(
             context,
             REQUEST_BACKUPS,
-            Intent(context, MainActivity::class.java)
-                .setAction(ACTION_OPEN_BACKUPS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            backupsIntent(),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /** What tapping a backups notification sends to [MainActivity]. */
+    internal fun backupsIntent(): Intent =
+        Intent(context, MainActivity::class.java)
+            .setAction(ACTION_OPEN_BACKUPS)
+            .withIntentNonce(context)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     private fun openFile(target: Uri, format: ExportFormat, encrypted: Boolean): PendingIntent =
         PendingIntent.getActivity(
             context,
             REQUEST_FILE,
-            Intent(context, MainActivity::class.java)
-                .setAction(ACTION_OPEN_EXPORT)
-                .putExtra(EXTRA_EXPORT_URI, target.toString())
-                .putExtra(EXTRA_EXPORT_MIME, format.mimeTypeFor(encrypted))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            fileIntent(target, format, encrypted),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /** What tapping "your data is saved" sends to [MainActivity]: open the archive. */
+    internal fun fileIntent(target: Uri, format: ExportFormat, encrypted: Boolean): Intent =
+        Intent(context, MainActivity::class.java)
+            .setAction(ACTION_OPEN_EXPORT)
+            .withIntentNonce(context)
+            .putExtra(EXTRA_EXPORT_URI, target.toString())
+            .putExtra(EXTRA_EXPORT_MIME, format.mimeTypeFor(encrypted))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     /** A chooser that sends the saved archive to another app (read permission granted to it). */
     private fun shareFile(target: Uri, format: ExportFormat, encrypted: Boolean): PendingIntent {
