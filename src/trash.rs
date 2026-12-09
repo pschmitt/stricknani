@@ -966,25 +966,46 @@ pub async fn purge_expired_before(
              AND kind = 'photo' ORDER BY deleted_at LIMIT ?2",
         ),
     ] {
-        let ids = match sqlx::query_scalar::<_, i64>(select)
-            .bind(&cutoff)
-            .bind(PURGE_BATCH)
-            .fetch_all(pool)
-            .await
-        {
-            Ok(ids) => ids,
-            Err(_) => {
-                report_purge_failure("list");
-                continue;
+        // Items that failed (or were not purgeable) in this sweep. They sort first again, so
+        // the query asks for that many extra rows and the sweep pages past them; later items
+        // are still purged however many keep failing.
+        let mut skipped = std::collections::HashSet::<i64>::new();
+        loop {
+            let limit = PURGE_BATCH + i64::try_from(skipped.len()).unwrap_or(0);
+            let ids = match sqlx::query_scalar::<_, i64>(select)
+                .bind(&cutoff)
+                .bind(limit)
+                .fetch_all(pool)
+                .await
+            {
+                Ok(ids) => ids,
+                Err(_) => {
+                    report_purge_failure("list");
+                    break;
+                }
+            };
+            let exhausted = i64::try_from(ids.len()).unwrap_or(i64::MAX) < limit;
+            let fresh = ids
+                .into_iter()
+                .filter(|id| !skipped.contains(id))
+                .collect::<Vec<_>>();
+            if fresh.is_empty() {
+                break;
             }
-        };
-        for id in ids {
-            // One item that cannot be purged must not block the rest of the sweep (it
-            // sorts first again on every run): report it, skip it, go on.
-            match purge_one(pool, kind, id).await {
-                Ok(true) => purged += 1,
-                Ok(false) => {}
-                Err(_) => report_purge_failure("item"),
+            for id in fresh {
+                match purge_one(pool, kind, id).await {
+                    Ok(true) => purged += 1,
+                    Ok(false) => {
+                        skipped.insert(id);
+                    }
+                    Err(_) => {
+                        report_purge_failure("item");
+                        skipped.insert(id);
+                    }
+                }
+            }
+            if exhausted {
+                break;
             }
         }
     }
