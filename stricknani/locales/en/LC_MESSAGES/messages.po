@@ -7976,3 +7976,11 @@ msgstr "This area is not connected yet."
 #: web/src/lib/features/categories/CategoryManager.svelte:227
 msgid "categories"
 msgstr "categories"
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:173
+msgid "No contacts yet. Search by name."
+msgstr "No contacts yet. Search by name."
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:167
+msgid "Type at least 2 letters of a name"
+msgstr "Type at least 2 letters of a name"

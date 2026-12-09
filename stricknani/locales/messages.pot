@@ -7655,3 +7655,11 @@ msgstr ""
 #: web/src/lib/features/categories/CategoryManager.svelte:227
 msgid "categories"
 msgstr ""
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:173
+msgid "No contacts yet. Search by name."
+msgstr ""
+
+#: web/src/lib/features/sharing/PeoplePicker.svelte:167
+msgid "Type at least 2 letters of a name"
+msgstr ""
