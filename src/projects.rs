@@ -208,6 +208,10 @@ pub(crate) enum ProjectError {
     Invalid(&'static str),
     Conflict(Box<ProjectResponse>),
     ImageImportUnavailable,
+    /// The owner's item quota (`USER_ITEM_QUOTA`) is used up.
+    QuotaExceeded,
+    /// An `Idempotency-Key` repeat: the project this key already created.
+    IdempotentReplay(i64),
 }
 
 /// Tag parsing mode at the API boundary: v1 keeps its tokenized labels while
@@ -273,6 +277,9 @@ impl ProjectError {
             Self::Invalid(detail) => invalid_project(detail),
             Self::Conflict(project) => conflict(*project),
             Self::ImageImportUnavailable => image_import_not_implemented(),
+            Self::QuotaExceeded => invalid_project("quota_exceeded"),
+            // Only API v2 sends an idempotency key.
+            Self::IdempotentReplay(_) => database_error(),
         }
     }
 }
@@ -479,7 +486,13 @@ pub(crate) async fn list_for_owner_with_tag_policy(
         && crate::resource_access::is_active_admin(&state.pool, user_id)
             .await
             .map_err(|_| ProjectError::Database)?;
-    for row in rows.into_iter().take(PAGE_SIZE as usize) {
+    let rows: Vec<_> = rows.into_iter().take(PAGE_SIZE as usize).collect();
+    // One media query for the whole page instead of one per project.
+    let pairs: Vec<(i64, i64)> = rows.iter().map(|row| (row.id, row.owner_id)).collect();
+    let mut media = crate::media::project_media_batch(&state.pool, &pairs)
+        .await
+        .map_err(|_| ProjectError::Database)?;
+    for row in rows {
         let access = v2.then(|| {
             crate::resource_access::list_access(
                 user_id,
@@ -489,11 +502,7 @@ pub(crate) async fn list_for_owner_with_tag_policy(
                 false,
             )
         });
-        let (images, _) = match crate::media::project_media(&state.pool, row.owner_id, row.id).await
-        {
-            Ok(media) => media,
-            Err(_) => return Err(ProjectError::Database),
-        };
+        let (images, _) = media.remove(&row.id).unwrap_or_default();
         if let std::collections::hash_map::Entry::Vacant(entry) = owners.entry(row.owner_id) {
             entry.insert(
                 crate::resource_access::owner_info(
@@ -593,8 +602,20 @@ pub(crate) const MAX_NEW_YARNS: usize = 8;
 pub(crate) async fn create_for_owner_with_tag_policy(
     state: &AppState,
     user_id: i64,
+    payload: ProjectWriteRequest,
+    tag_policy: TagPolicy,
+) -> Result<ProjectResponse, ProjectError> {
+    create_for_owner_idempotent(state, user_id, payload, tag_policy, None).await
+}
+
+/// Like [`create_for_owner_with_tag_policy`]; with a key, a repeat of the same key returns
+/// `ProjectError::IdempotentReplay(id)` instead of creating a second project.
+pub(crate) async fn create_for_owner_idempotent(
+    state: &AppState,
+    user_id: i64,
     mut payload: ProjectWriteRequest,
     tag_policy: TagPolicy,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<ProjectResponse, ProjectError> {
     // Yarns first, so the project insert links them like any other owned yarn. When the project
     // cannot be saved afterwards they are removed again, so a failed import leaves no strays.
@@ -612,13 +633,16 @@ pub(crate) async fn create_for_owner_with_tag_policy(
                 created_yarn_ids.push(created.id);
                 payload.yarn_ids.push(created.id);
             }
-            Err(_) => {
+            Err(error) => {
                 remove_created_yarns(state, user_id, &created_yarn_ids).await;
-                return Err(ProjectError::Database);
+                return Err(match error {
+                    crate::yarns::YarnError::QuotaExceeded => ProjectError::QuotaExceeded,
+                    _ => ProjectError::Database,
+                });
             }
         }
     }
-    let result = create_project_with_yarn_ids(state, user_id, payload, tag_policy).await;
+    let result = create_project_with_yarn_ids(state, user_id, payload, tag_policy, key).await;
     if result.is_err() {
         remove_created_yarns(state, user_id, &created_yarn_ids).await;
     }
@@ -636,6 +660,7 @@ async fn create_project_with_yarn_ids(
     user_id: i64,
     payload: ProjectWriteRequest,
     tag_policy: TagPolicy,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<ProjectResponse, ProjectError> {
     if payload_has_image_urls(&payload) && (!state.external_imports || state.media_root.is_none()) {
         return Err(if state.external_imports {
@@ -668,6 +693,26 @@ async fn create_project_with_yarn_ids(
     let mut transaction = crate::db::begin_write(&state.pool)
         .await
         .map_err(|_| ProjectError::Database)?;
+    if let Some(key) = key
+        && let Some(existing) = crate::idempotency::lookup(
+            &mut transaction,
+            user_id,
+            crate::idempotency::Kind::Project,
+            key,
+        )
+        .await
+        .map_err(|_| ProjectError::Database)?
+    {
+        let _ = transaction.rollback().await;
+        return Err(ProjectError::IdempotentReplay(existing));
+    }
+    if !crate::quota::items_allowed(&mut transaction, &state.quotas, user_id)
+        .await
+        .map_err(|_| ProjectError::Database)?
+    {
+        let _ = transaction.rollback().await;
+        return Err(ProjectError::QuotaExceeded);
+    }
     let yarn_ids = owned_yarn_ids(&mut transaction, user_id, 0, &payload.yarn_ids)
         .await
         .map_err(|_| ProjectError::Database)?;
@@ -719,6 +764,19 @@ async fn create_project_with_yarn_ids(
     let project_id = inserted
         .map_err(|_| ProjectError::Database)?
         .last_insert_rowid();
+    if let Some(key) = key
+        && crate::idempotency::record(
+            &mut transaction,
+            user_id,
+            crate::idempotency::Kind::Project,
+            key,
+            project_id,
+        )
+        .await
+        .is_err()
+    {
+        return Err(ProjectError::Database);
+    }
     if insert_project_yarns(&mut transaction, project_id, &yarn_ids)
         .await
         .is_err()

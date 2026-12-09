@@ -307,7 +307,7 @@ async fn load_project_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut project_responses = Vec::with_capacity(ids.len());
+    let mut loaded = Vec::with_capacity(ids.len());
     for id in ids {
         match projects::load_project_with_tag_policy(
             &state.app,
@@ -317,19 +317,28 @@ async fn load_project_dtos(
         )
         .await
         {
-            Ok(Some(project)) => {
-                let (images, attachments, preview_url) = crate::media::project_media_v2(
-                    &state.app.pool,
-                    project.owner.as_ref().map_or(owner_id, |owner| owner.id),
-                    project.id,
-                )
-                .await
-                .map_err(|_| ProjectionError::Internal)?;
-                project_responses.push((project, images, attachments, preview_url));
-            }
+            Ok(Some(project)) => loaded.push(project),
             Ok(None) => {}
             Err(_) => return Err(ProjectionError::Internal),
         }
+    }
+    // One media query for the whole page instead of one per project.
+    let pairs: Vec<(i64, i64)> = loaded
+        .iter()
+        .map(|project| {
+            (
+                project.id,
+                project.owner.as_ref().map_or(owner_id, |owner| owner.id),
+            )
+        })
+        .collect();
+    let mut media = crate::media::project_media_v2_batch(&state.app.pool, &pairs)
+        .await
+        .map_err(|_| ProjectionError::Internal)?;
+    let mut project_responses = Vec::with_capacity(loaded.len());
+    for project in loaded {
+        let (images, attachments, preview_url) = media.remove(&project.id).unwrap_or_default();
+        project_responses.push((project, images, attachments, preview_url));
     }
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
@@ -363,7 +372,7 @@ async fn load_yarn_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut yarn_responses = Vec::with_capacity(ids.len());
+    let mut loaded = Vec::with_capacity(ids.len());
     for id in ids {
         match yarns::load_for_owner(
             &state.app,
@@ -373,19 +382,27 @@ async fn load_yarn_dtos(
         )
         .await
         {
-            Ok(Some(yarn)) => {
-                let (photos, preview_url) = crate::media::yarn_photos_v2(
-                    &state.app.pool,
-                    yarn.owner.as_ref().map_or(owner_id, |owner| owner.id),
-                    yarn.id,
-                )
-                .await
-                .map_err(|_| ProjectionError::Internal)?;
-                yarn_responses.push((yarn, photos, preview_url));
-            }
+            Ok(Some(yarn)) => loaded.push(yarn),
             Ok(None) => {}
             Err(_) => return Err(ProjectionError::Internal),
         }
+    }
+    let pairs: Vec<(i64, i64)> = loaded
+        .iter()
+        .map(|yarn| {
+            (
+                yarn.id,
+                yarn.owner.as_ref().map_or(owner_id, |owner| owner.id),
+            )
+        })
+        .collect();
+    let mut media = crate::media::yarn_photos_v2_batch(&state.app.pool, &pairs)
+        .await
+        .map_err(|_| ProjectionError::Internal)?;
+    let mut yarn_responses = Vec::with_capacity(loaded.len());
+    for yarn in loaded {
+        let (photos, preview_url) = media.remove(&yarn.id).unwrap_or_default();
+        yarn_responses.push((yarn, photos, preview_url));
     }
     tokio::task::spawn_blocking(move || {
         let _permit = permit;

@@ -46,6 +46,8 @@ pub struct AppState {
     pub passkeys: Option<Arc<crate::passkeys::PasskeyRuntime>>,
     /// Administrator backups and restore; absent for in-memory databases.
     pub backups: Option<Arc<crate::backups::BackupService>>,
+    /// Optional per-user media and item quotas; unlimited by default.
+    pub quotas: crate::quota::Quotas,
 }
 
 impl AppState {
@@ -125,6 +127,12 @@ impl AppState {
         self
     }
 
+    /// Configure the optional per-user quotas.
+    pub fn with_quotas(mut self, quotas: crate::quota::Quotas) -> Self {
+        self.quotas = quotas;
+        self
+    }
+
     pub fn new(pool: SqlitePool) -> Self {
         Self {
             pool,
@@ -142,6 +150,7 @@ impl AppState {
             oidc: None,
             passkeys: None,
             backups: None,
+            quotas: crate::quota::Quotas::default(),
         }
     }
 }

@@ -50,6 +50,8 @@ pub struct Config {
     /// Passkey (WebAuthn) relying-party settings; `None` when passkeys are off or the instance
     /// has no DNS name.
     pub passkeys: Option<crate::passkeys::PasskeyConfig>,
+    /// Optional per-user quotas (`USER_MEDIA_QUOTA_MB`, `USER_ITEM_QUOTA`); unset is unlimited.
+    pub quotas: crate::quota::Quotas,
 }
 
 impl fmt::Debug for Config {
@@ -172,6 +174,16 @@ impl Config {
             Some("true" | "1") => true,
             _ => return Err(ConfigError("WAYBACK_ENABLED must be true or false")),
         };
+        let quotas = crate::quota::Quotas::new(
+            positive_limit(
+                get("USER_MEDIA_QUOTA_MB"),
+                "USER_MEDIA_QUOTA_MB must be a positive integer",
+            )?,
+            positive_limit(
+                get("USER_ITEM_QUOTA"),
+                "USER_ITEM_QUOTA must be a positive integer",
+            )?,
+        );
         let android_app_links = crate::app_links::AppLinks::parse(
             get("ANDROID_APP_PACKAGE").as_deref(),
             get("ANDROID_APP_LINK_FINGERPRINTS").as_deref(),
@@ -282,7 +294,24 @@ impl Config {
             trusted_proxies,
             android_app_links,
             passkeys,
+            quotas,
         })
+    }
+}
+
+/// An optional positive integer setting; an empty value counts as unset.
+fn positive_limit(
+    value: Option<String>,
+    message: &'static str,
+) -> Result<Option<u64>, ConfigError> {
+    match value.as_deref().map(str::trim) {
+        None | Some("") => Ok(None),
+        Some(text) => text
+            .parse::<u64>()
+            .ok()
+            .filter(|number| *number > 0)
+            .map(Some)
+            .ok_or(ConfigError(message)),
     }
 }
 

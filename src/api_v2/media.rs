@@ -205,6 +205,11 @@ fn media_error(error: MediaOperationError) -> Response {
             "media_unavailable",
             "Media storage is unavailable",
         ),
+        MediaOperationError::QuotaExceeded => super::api_error(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "quota_exceeded",
+            "Storage quota exceeded",
+        ),
         MediaOperationError::Upload(UploadError::TooLarge) => super::api_error(
             StatusCode::PAYLOAD_TOO_LARGE,
             "payload_too_large",

@@ -201,6 +201,17 @@ restore the server's data epoch (`data_epoch` in `GET /api/v2/meta`) changes,
 and the web and Android apps discard their caches and queued offline changes:
 changes made on a device but not yet synced are lost.
 
+## Per-user quotas
+
+Both limits are optional and off by default (unlimited). A create or upload
+over the limit is refused with `quota_exceeded` (`422` for items, `413` for
+media); the check runs in the same transaction as the insert.
+
+| NixOS option | Environment variable | Meaning |
+| --- | --- | --- |
+| `quotas.mediaMegabytes` | `USER_MEDIA_QUOTA_MB` | Most media (photos and attachments) one account may store, in MB. |
+| `quotas.items` | `USER_ITEM_QUOTA` | Most projects plus yarns one account may own; trashed items do not count. |
+
 ## Web Push
 
 Timer reminders reach browsers through Web Push when a user turns on

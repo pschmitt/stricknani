@@ -320,10 +320,60 @@ fn db_error(message: impl ToString) -> sqlx::Error {
     sqlx::Error::Protocol(message.to_string())
 }
 
+/// How many times a snapshot is rebuilt when the data changed while it was being read.
+const SNAPSHOT_ATTEMPTS: usize = 3;
+
+/// What identifies the data an export reads: the visible projects and yarns with their last
+/// update time (media and step changes bump their parent) and the account's categories. The
+/// detail loaders run on the pool and cannot join one read transaction (in-memory pools have a
+/// single connection), so a change between the listing and the end of the build is detected by
+/// comparing this before and after.
+async fn fingerprint(state: &AppState, user_id: i64) -> Result<String, sqlx::Error> {
+    let project_sql = format!(
+        "SELECT r.id, r.updated_at FROM projects r WHERE {} ORDER BY r.id",
+        visible_sql(ResourceKind::Project, "r", 1)
+    );
+    let yarn_sql = format!(
+        "SELECT r.id, r.updated_at FROM yarns r WHERE {} ORDER BY r.id",
+        visible_sql(ResourceKind::Yarn, "r", 1)
+    );
+    let projects = sqlx::query_as::<_, (i64, String)>(sqlx::AssertSqlSafe(project_sql.as_str()))
+        .bind(user_id)
+        .fetch_all(&state.pool)
+        .await?;
+    let yarns = sqlx::query_as::<_, (i64, String)>(sqlx::AssertSqlSafe(yarn_sql.as_str()))
+        .bind(user_id)
+        .fetch_all(&state.pool)
+        .await?;
+    let categories = sqlx::query_as::<_, (i64, String)>(
+        "SELECT id, name FROM categories WHERE user_id = ? ORDER BY id",
+    )
+    .bind(user_id)
+    .fetch_all(&state.pool)
+    .await?;
+    Ok(format!("{projects:?}|{yarns:?}|{categories:?}"))
+}
+
+/// Read what `user_id` can read, rebuilding the snapshot (up to three times) when the data
+/// changed while it was read, so the archive never mixes states.
+pub(crate) async fn snapshot(state: &AppState, user_id: i64) -> Result<Snapshot, sqlx::Error> {
+    let mut last = None;
+    for _ in 0..SNAPSHOT_ATTEMPTS {
+        let before = fingerprint(state, user_id).await?;
+        let snapshot = snapshot_once(state, user_id).await?;
+        if fingerprint(state, user_id).await? == before {
+            return Ok(snapshot);
+        }
+        last = Some(snapshot);
+    }
+    // Still changing after several attempts: the newest read is the best available.
+    last.ok_or_else(|| db_error("snapshot did not run"))
+}
+
 /// Read what `user_id` can read. Items are listed with the sync visibility
 /// rules (own, shared, derived yarns) and loaded with the v2 detail builders;
 /// the caller's role is the share role, never the administrator role.
-pub(crate) async fn snapshot(state: &AppState, user_id: i64) -> Result<Snapshot, sqlx::Error> {
+async fn snapshot_once(state: &AppState, user_id: i64) -> Result<Snapshot, sqlx::Error> {
     let mut read = state.pool.begin().await?;
     let email = sqlx::query_scalar::<_, String>("SELECT email FROM users WHERE id = ?")
         .bind(user_id)

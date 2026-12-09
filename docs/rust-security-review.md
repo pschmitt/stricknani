@@ -70,7 +70,7 @@ proxy address allowlist before forwarded headers can affect security decisions.
 
 Responses set a same-origin CSP, `X-Content-Type-Options: nosniff`, frame and
 referrer restrictions, and a restrictive Permissions Policy. Dynamic, API,
-authentication, health, and media responses use `private, no-store`; successful
+authentication and health responses use `private, no-store`; registered project and yarn media uses `private, max-age=300, must-revalidate` with a strong `ETag` (a `304` still passes the authorization check, and share revocation takes effect within five minutes); successful
 `/app/_app/` assets use a one-hour public cache with stale revalidation.
 
 ## Remaining release work

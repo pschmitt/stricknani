@@ -1115,16 +1115,42 @@ async fn people_search_returns_no_email_and_needs_authentication() {
         .collect();
     keys.sort_unstable();
     assert_eq!(keys, ["avatar_url", "id", "name"]);
-    // The caller and disabled accounts are excluded; the domain is not searched.
+    // The directory is not enumerable: without a query only people already shared with are
+    // listed (none for ben), and a one-character query finds no one.
+    let ids = |body: &Value| -> Vec<i64> {
+        body["data"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|person| person["id"].as_i64().unwrap())
+            .collect()
+    };
     let (_, body) = call(&f.app, "GET", "/api/v2/people", Some("ben"), None).await;
-    let all: Vec<i64> = body["data"]["items"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|person| person["id"].as_i64().unwrap())
-        .collect();
-    assert!(!all.contains(&f.ben) && !all.contains(&f.dis));
-    assert_eq!(all.len(), NAMES.len() - 2);
+    assert!(ids(&body).is_empty());
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=n", Some("ben"), None).await;
+    assert!(ids(&body).is_empty());
+    // Anika shares with vera, eddie, yvonne and yves; the caller and disabled accounts never show.
+    let (_, body) = call(&f.app, "GET", "/api/v2/people", Some("anika"), None).await;
+    let mut known = ids(&body);
+    known.sort_unstable();
+    let mut expected = vec![f.vera, f.eddie, f.yvonne, f.yves];
+    expected.sort_unstable();
+    assert_eq!(known, expected);
+    // The recipient side lists the sharer.
+    let (_, body) = call(&f.app, "GET", "/api/v2/people", Some("vera"), None).await;
+    assert_eq!(ids(&body), vec![f.anika]);
+    // A search matches the start of the name, not any substring, and is capped.
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=ni", Some("ben"), None).await;
+    assert_eq!(ids(&body), vec![f.nick]);
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=ick", Some("ben"), None).await;
+    assert!(ids(&body).is_empty());
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=ye", Some("ben"), None).await;
+    assert!(ids(&body).is_empty());
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=y", Some("ben"), None).await;
+    assert!(ids(&body).is_empty());
+    let (_, body) = call(&f.app, "GET", "/api/v2/people?q=yv", Some("ben"), None).await;
+    assert_eq!(ids(&body).len(), 2);
+    assert_eq!(body["data"]["per_page"], 10);
     let (_, body) = call(&f.app, "GET", "/api/v2/people?q=example", Some("ben"), None).await;
     assert!(body["data"]["items"].as_array().unwrap().is_empty());
     let (status, _) = call(&f.app, "GET", "/api/v2/people?page=0", Some("ben"), None).await;
