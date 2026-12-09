@@ -34,7 +34,12 @@ describe("static entries", () => {
   });
 
   it("points settings at anchors that exist on the Account page", () => {
-    const source = ["AccountSettings.svelte", "BackupsSection.svelte"]
+    const source = [
+      "AccountSettings.svelte",
+      "AccountSecuritySection.svelte",
+      "AccountTokensSection.svelte",
+      "BackupsSection.svelte",
+    ]
       .map((file) =>
         readFileSync(
           new URL(`../features/account/${file}`, import.meta.url),

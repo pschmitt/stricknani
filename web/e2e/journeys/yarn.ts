@@ -3,6 +3,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { errors, expect } from "@playwright/test";
 import type {
+  Dialog,
   ConsoleMessage,
   Locator,
   Page,
@@ -813,6 +814,33 @@ export async function runYarnJourney(
       (await brand.inputValue()) === "Draft brand",
       "dirty navigation discarded the yarn draft",
     );
+    markStage("checking that the yarn draft survives a reload");
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    const acceptUnload = (dialog: Dialog): void => {
+      void dialog.accept().catch(() => undefined);
+    };
+    page.on("dialog", acceptUnload);
+    try {
+      await page.reload({ waitUntil: "domcontentloaded" });
+    } finally {
+      page.off("dialog", acceptUnload);
+    }
+    const restoreBanner = page.getByTestId("draft-restore");
+    await restoreBanner.waitFor({ state: "visible" });
+    check(
+      (await restoreBanner.innerText()).includes(
+        "Restore your unsaved changes?",
+      ),
+      "the reloaded yarn editor did not offer to restore the draft",
+    );
+    await restoreBanner
+      .getByRole("button", { name: "Restore", exact: true })
+      .click();
+    await restoreBanner.waitFor({ state: "detached" });
+    check(
+      (await page.getByLabel("Brand").inputValue()) === "Draft brand",
+      "restoring the stored draft did not refill the yarn form",
+    );
     markStage("accepting dirty yarn navigation");
     await clickAndHandleDialog(page, yarnParent, { accept: true });
     markStage("waiting for yarn details after accepted navigation");
@@ -823,6 +851,10 @@ export async function runYarnJourney(
     await page.getByRole("link", { name: "Edit yarn" }).click();
     markStage("waiting for CAS editor brand field");
     await page.getByLabel("Brand").waitFor({ state: "visible" });
+    check(
+      (await page.getByTestId("draft-restore").count()) === 0,
+      "leaving the yarn editor on purpose kept its stored draft",
+    );
     brand = page.getByLabel("Brand");
     markStage("checking one keyboard shortcut save on the yarn editor");
     await brand.fill("Shortcut saved draft");

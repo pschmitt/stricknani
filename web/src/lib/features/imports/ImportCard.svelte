@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
   import { ApiError } from "#lib/api.ts";
   import Button from "#lib/components/Button.svelte";
   import SegmentedControl from "#lib/components/SegmentedControl.svelte";
@@ -195,6 +196,17 @@
     });
   }
 
+  let replacePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+
+  function confirmReplace(): Promise<boolean> {
+    return (
+      replacePrompt?.ask(
+        t("Replace this import review? Your edits will be lost.", locale),
+        { confirmLabel: t("Replace", locale) },
+      ) ?? Promise.resolve(true)
+    );
+  }
+
   async function start(): Promise<void> {
     const current = session.data;
     if (!current?.user || !canStart) return;
@@ -216,13 +228,7 @@
       message = t("Choose a document to preview.", locale);
       return;
     }
-    if (
-      replaceNeedsConfirm &&
-      !window.confirm(
-        t("Replace this import review? Your edits will be lost.", locale),
-      )
-    )
-      return;
+    if (replaceNeedsConfirm && !(await confirmReplace())) return;
     const ai = useAi && allowAi;
     const active = ++generation;
     controller?.abort();
@@ -335,14 +341,8 @@
     }
   }
 
-  function again(): void {
-    if (
-      replaceNeedsConfirm &&
-      !window.confirm(
-        t("Replace this import review? Your edits will be lost.", locale),
-      )
-    )
-      return;
+  async function again(): Promise<void> {
+    if (replaceNeedsConfirm && !(await confirmReplace())) return;
     reset();
   }
 
@@ -575,6 +575,7 @@
     {/if}
   </section>
 {/if}
+<ConfirmPrompt bind:this={replacePrompt} titleId="import-replace-title" />
 
 <style>
   .import-card {
@@ -738,5 +739,16 @@
     .import-card__actions :global(.ui-button) {
       width: 100%;
     }
+  }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input:not([type="checkbox"]):not([type="file"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
+
+  textarea {
+    font-size: var(--input-font-size, 1rem);
   }
 </style>

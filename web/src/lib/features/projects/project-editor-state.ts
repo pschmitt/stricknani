@@ -1,5 +1,11 @@
 import type { WashingSymbols } from "#lib/components/washing-symbols.ts";
-import type { ProjectDetail, ProjectStatus, ProjectWrite } from "./project-api";
+import { optionalText } from "../editor/field-helpers.ts";
+import {
+  isProjectStatus,
+  type ProjectDetail,
+  type ProjectStatus,
+  type ProjectWrite,
+} from "./project-api";
 
 export interface ProjectStepDraft {
   key: number;
@@ -137,7 +143,68 @@ export function validateProjectDraft(draft: ProjectDraft): ProjectDraftErrors {
   return errors;
 }
 
-function optionalText(value: string): string | null {
-  const cleaned = value.trim();
-  return cleaned.length > 0 ? cleaned : null;
+/** The storable form of a draft: the step list keys are per-session only. */
+export function serializeProjectDraft(draft: ProjectDraft): unknown {
+  return {
+    ...draft,
+    steps: draft.steps.map(({ key: _key, ...step }) => step),
+  };
+}
+
+const TEXT_FIELDS = [
+  "name",
+  "category",
+  "needles",
+  "stitchSample",
+  "description",
+  "notes",
+  "washingInstructions",
+  "otherMaterials",
+  "link",
+] as const;
+
+/** Accepts a stored draft only when every field has the right type. */
+export function parseStoredProjectDraft(value: unknown): ProjectDraft | null {
+  if (typeof value !== "object" || value === null) return null;
+  const candidate = value as Record<string, unknown>;
+  if (TEXT_FIELDS.some((field) => typeof candidate[field] !== "string"))
+    return null;
+  const { washingSymbols, tags, yarnIds, steps, status } = candidate;
+  if (
+    typeof washingSymbols !== "object" ||
+    washingSymbols === null ||
+    Array.isArray(washingSymbols) ||
+    !Array.isArray(tags) ||
+    !tags.every((tag) => typeof tag === "string") ||
+    !Array.isArray(yarnIds) ||
+    !yarnIds.every((id) => Number.isSafeInteger(id)) ||
+    !isProjectStatus(status) ||
+    !Array.isArray(steps)
+  )
+    return null;
+  const parsedSteps: ProjectStepDraft[] = [];
+  for (const step of steps) {
+    if (typeof step !== "object" || step === null) return null;
+    const entry = step as Record<string, unknown>;
+    if (
+      typeof entry.title !== "string" ||
+      typeof entry.description !== "string" ||
+      (entry.id !== undefined && !Number.isSafeInteger(entry.id))
+    )
+      return null;
+    parsedSteps.push({
+      key: 0,
+      ...(entry.id === undefined ? {} : { id: entry.id as number }),
+      title: entry.title,
+      description: entry.description,
+    });
+  }
+  return {
+    ...(candidate as unknown as ProjectDraft),
+    washingSymbols: washingSymbols as ProjectDraft["washingSymbols"],
+    tags: [...(tags as string[])],
+    yarnIds: [...(yarnIds as number[])],
+    status,
+    steps: parsedSteps,
+  };
 }

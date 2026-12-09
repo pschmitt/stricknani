@@ -21,8 +21,9 @@ import { launchBrowser } from "../lib/harness";
 import { PROJECT_NAME, YARN_NAME } from "../lib/seed";
 
 const GEOMETRY_TOLERANCE_PX = 2.0;
-const INSET_PX = 6.0;
-const MIN_TARGET_PX = 32.0;
+// The 44px button sits flush in the corner; its 32px round background is inset 6px.
+const INSET_PX = 0.0;
+const MIN_TARGET_PX = 44.0;
 
 type Profile = {
   name: string;
@@ -321,11 +322,9 @@ async function checkTile(
     );
     report.check(badge === null, `${tag}: no cover star or tag on the tile`);
     report.check(
-      (await first
-        .locator(".grip, [data-handle], .make-cover-button")
-        .count()) === 0 &&
+      (await first.locator(".make-cover-button").count()) === 0 &&
         (await first.getByRole("button", { name: "Make cover" }).count()) === 0,
-      `${tag}: no star and no drag grip on the tile`,
+      `${tag}: no star on the tile`,
     );
     const buttonCount = await first
       .locator(".tile-actions .tile-button")
@@ -525,7 +524,6 @@ async function checkReorderMode(
           columns: tops.filter(top => Math.abs(top - tops[0]) <= 1).length,
           width: rects[0].width,
           gap: parseFloat(style.columnGap),
-          grips: element.querySelectorAll('.grip, [data-handle]').length,
           stars: element.querySelectorAll('.make-cover-button').length,
           buttons: [...element.querySelectorAll('.tile-button')].map(b => b.className),
           trashShown: [...element.querySelectorAll('.delete-button')]
@@ -537,7 +535,6 @@ async function checkReorderMode(
       columns: number;
       width: number;
       gap: number;
-      grips: number;
       stars: number;
       buttons: string[];
       trashShown: boolean;
@@ -548,9 +545,7 @@ async function checkReorderMode(
       `(${g.columns} columns, ${g.width.toFixed(0)}px tiles, gap ${g.gap}px)`,
     );
     report.check(
-      g.grips === 0 &&
-        g.stars === 0 &&
-        g.buttons.every((c) => c.includes("delete-button")),
+      g.stars === 0 && g.buttons.every((c) => c.includes("delete-button")),
       `${tag}: only trash icons on the tiles in reorder mode`,
       g.buttons.length,
     );

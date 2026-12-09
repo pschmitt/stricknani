@@ -1,7 +1,9 @@
 <script lang="ts">
   import { fileDrop } from "#lib/components/file-drop.ts";
   import SharedButton from "#lib/components/Button.svelte";
-  import { beforeNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
+  import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
+  import { useLeaveGuard } from "#lib/leave-guard.svelte.ts";
   import { resolve } from "$app/paths";
   import { onDestroy, onMount, tick } from "svelte";
   import { ApiError, type SessionData } from "#lib/api.ts";
@@ -15,9 +17,8 @@
   import ConnectAppDialog from "./ConnectAppDialog.svelte";
   import DeleteAccountDialog from "./DeleteAccountDialog.svelte";
   import AvatarEditorDialog from "./AvatarEditorDialog.svelte";
-  import { formatLastUsed } from "./connect-app.ts";
-  import LinkedLogins from "#lib/features/auth/LinkedLogins.svelte";
-  import PasskeysSection from "#lib/features/auth/PasskeysSection.svelte";
+  import AccountSecuritySection from "./AccountSecuritySection.svelte";
+  import AccountTokensSection from "./AccountTokensSection.svelte";
   import { t, type Locale } from "#lib/i18n.svelte.ts";
   import { registerPwaUpdateGuard } from "#lib/pwa-update-coordinator.ts";
   import {
@@ -174,16 +175,12 @@
     event.returnValue = "";
   }
 
-  beforeNavigate(({ cancel }) => {
-    if (
-      !allowSignOutNavigation &&
-      hasSensitiveDraft() &&
-      typeof window !== "undefined" &&
-      !window.confirm(
-        t("Leave this account page without saving your changes?", locale),
-      )
-    )
-      cancel();
+  let leavePrompt = $state<ReturnType<typeof ConfirmPrompt>>();
+  useLeaveGuard({
+    isDirty: () => !allowSignOutNavigation && hasSensitiveDraft(),
+    message: () =>
+      t("Leave this account page without saving your changes?", locale),
+    ask: (message) => leavePrompt?.ask(message) ?? Promise.resolve(true),
   });
   $effect(() => {
     const capturedUserId = userId;
@@ -288,9 +285,10 @@
       return;
     if (
       hasSensitiveDraft() &&
-      !window.confirm(
+      !(await leavePrompt?.ask(
         t("Leave this account page without saving your changes?", locale),
-      )
+        { confirmLabel: t("Sign out", locale) },
+      ))
     )
       return;
 
@@ -837,14 +835,6 @@
     tokenDialog?.close();
   }
 
-  function formatDate(value: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return value;
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-      date,
-    );
-  }
-
   function errorMessage(error: unknown, fallback: string): string {
     if (!(error instanceof ApiError)) {
       return error instanceof Error ? error.message : fallback;
@@ -892,6 +882,8 @@
     content={t("Manage your profile and sign-in security.", locale)}
   />
 </svelte:head>
+
+<ConfirmPrompt bind:this={leavePrompt} titleId="leave-account-title" />
 
 <section class="account-page" aria-labelledby="account-title">
   <PageHeader title={t("Account", locale)} titleId="account-title"></PageHeader>
@@ -1310,299 +1302,47 @@
     disabled={!accountActionsEnabled || session.status !== "ready"}
   />
 
-  <section class="card" aria-labelledby="security-title">
-    <header class="card__header">
-      <span class="card__icon card__icon--security" aria-hidden="true">
-        <NavIcon name="lock" />
-      </span>
-      <h2 id="security-title">{t("Sign-in and security", locale)}</h2>
-    </header>
-    <div class="rows">
-      <div class="row row--top">
-        <div class="row__text">
-          <span class="row__label">{t("Password", locale)}</span>
-          <p class="row__hint">
-            {t(
-              "Changing your password signs out this browser and other sessions.",
-              locale,
-            )}
-          </p>
-        </div>
-        <div class="row__control">
-          <SharedButton
-            bind:element={passwordButton}
-            variant="secondary"
-            type="button"
-            aria-expanded={passwordOpen}
-            aria-controls="password-panel"
-            disabled={!accountActionsEnabled}
-            onclick={() => void togglePasswordForm()}
-            icon="key"
-          >
-            {t("Change password", locale)}
-          </SharedButton>
-        </div>
-      </div>
-      <div class="disclosure" class:disclosure--open={passwordOpen}>
-        <div class="disclosure__clip" id="password-panel" inert={!passwordOpen}>
-          {#if passwordError}<p class="notice-error" role="alert">
-              {passwordError}
-            </p>{/if}
-          <form
-            class="stack-form"
-            onsubmit={(event) => void submitPassword(event)}
-          >
-            <label class="form-field" for="current-password">
-              <span>{t("Current password", locale)}</span>
-              <input
-                id="current-password"
-                bind:this={currentPasswordInput}
-                bind:value={currentPassword}
-                type="password"
-                autocomplete="current-password"
-                aria-invalid={currentPasswordError ? "true" : undefined}
-                aria-describedby={currentPasswordError
-                  ? "current-password-error"
-                  : undefined}
-                disabled={operation !== null || !accountActionsEnabled}
-              />
-              {#if currentPasswordError}<small
-                  id="current-password-error"
-                  class="field-error"
-                  role="alert"
-                >
-                  {currentPasswordError}
-                </small>{/if}
-            </label>
-            <label class="form-field" for="new-password">
-              <span>{t("New password", locale)}</span>
-              <input
-                id="new-password"
-                bind:value={newPassword}
-                type="password"
-                autocomplete="new-password"
-                aria-invalid={newPasswordError ? "true" : undefined}
-                aria-describedby={newPasswordError
-                  ? "new-password-error"
-                  : "password-rule"}
-                disabled={operation !== null || !accountActionsEnabled}
-              />
-              <small id="password-rule" class="muted">
-                {t("At least 12 characters. Avoid common passwords.", locale)}
-              </small>
-              {#if newPasswordError}<small
-                  id="new-password-error"
-                  class="field-error"
-                  role="alert"
-                >
-                  {newPasswordError}
-                </small>{/if}
-            </label>
-            <label class="form-field" for="confirm-password">
-              <span>{t("Confirm new password", locale)}</span>
-              <input
-                id="confirm-password"
-                bind:value={confirmPassword}
-                type="password"
-                autocomplete="new-password"
-                aria-invalid={confirmPasswordError ? "true" : undefined}
-                aria-describedby={confirmPasswordError
-                  ? "confirm-password-error"
-                  : undefined}
-                disabled={operation !== null || !accountActionsEnabled}
-              />
-              {#if confirmPasswordError}<small
-                  id="confirm-password-error"
-                  class="field-error"
-                  role="alert"
-                >
-                  {confirmPasswordError}
-                </small>{/if}
-            </label>
-            <div class="button-row">
-              <SharedButton
-                variant="primary"
-                class="password-submit"
-                type="submit"
-                disabled={operation !== null || !accountActionsEnabled}
-                icon="save"
-              >
-                {operation === "password"
-                  ? t("Changing password…", locale)
-                  : t("Save new password", locale)}
-              </SharedButton>
-              <SharedButton
-                variant="ghost"
-                type="button"
-                disabled={operation !== null}
-                onclick={cancelPasswordForm}
-              >
-                {t("Cancel", locale)}
-              </SharedButton>
-            </div>
-          </form>
-        </div>
-      </div>
-      <PasskeysSection />
-      <LinkedLogins />
-    </div>
-  </section>
+  <AccountSecuritySection
+    {locale}
+    email={profile?.email ?? session.data?.user?.email ?? ""}
+    {operation}
+    {accountActionsEnabled}
+    {passwordOpen}
+    {passwordError}
+    {currentPasswordError}
+    {newPasswordError}
+    {confirmPasswordError}
+    bind:passwordButton
+    bind:currentPasswordInput
+    bind:currentPassword
+    bind:newPassword
+    bind:confirmPassword
+    onTogglePassword={() => void togglePasswordForm()}
+    onSubmitPassword={(event) => void submitPassword(event)}
+    onCancelPassword={cancelPasswordForm}
+  />
 
-  <section class="card" aria-labelledby="tokens-title">
-    <header class="card__header card__header--split">
-      <div class="card__title">
-        <span class="card__icon card__icon--apps" aria-hidden="true">
-          <NavIcon name="device" />
-        </span>
-        <h2 id="tokens-title">{t("Apps and devices", locale)}</h2>
-      </div>
-      <div class="button-row">
-        <SharedButton
-          variant="primary"
-          size="sm"
-          type="button"
-          disabled={operation !== null || !accountActionsEnabled}
-          onclick={() => void connectDialog?.start()}
-          icon="key"
-        >
-          {t("Connect the app", locale)}
-        </SharedButton>
-        <SharedButton
-          bind:element={newTokenButton}
-          variant="secondary"
-          size="sm"
-          type="button"
-          aria-expanded={tokenFormOpen}
-          aria-controls="token-panel"
-          disabled={operation !== null || !accountActionsEnabled}
-          onclick={() => void toggleTokenForm()}
-          icon="action-create"
-        >
-          {t("New token", locale)}
-        </SharedButton>
-      </div>
-    </header>
-    <p class="card__intro">
-      {t(
-        "Use a token for a trusted app or device. You can only see a new token once.",
-        locale,
-      )}
-    </p>
-
-    {#if tokenError}<p class="notice-error" role="alert">{tokenError}</p>{/if}
-
-    <div class="disclosure" class:disclosure--open={tokenFormOpen}>
-      <div class="disclosure__clip" id="token-panel" inert={!tokenFormOpen}>
-        <form class="token-create" onsubmit={(event) => void addToken(event)}>
-          <label for="token-name">{t("Token name", locale)}</label>
-          <div class="token-create-row">
-            <input
-              id="token-name"
-              bind:this={tokenNameInput}
-              bind:value={tokenName}
-              maxlength="255"
-              autocomplete="off"
-              placeholder={t("For example, my tablet", locale)}
-              aria-describedby={tokenNameError ? "token-name-error" : undefined}
-              aria-invalid={tokenNameError ? "true" : undefined}
-              disabled={operation !== null || !accountActionsEnabled}
-            />
-            <div class="button-row">
-              <SharedButton
-                variant="primary"
-                type="submit"
-                disabled={operation !== null ||
-                  !accountActionsEnabled ||
-                  tokenLoad === "loading"}
-                icon="key"
-              >
-                {operation === "token"
-                  ? t("Working…", locale)
-                  : t("Create token", locale)}
-              </SharedButton>
-              <SharedButton
-                variant="ghost"
-                type="button"
-                disabled={operation !== null}
-                onclick={cancelTokenForm}
-              >
-                {t("Cancel", locale)}
-              </SharedButton>
-            </div>
-          </div>
-          {#if tokenNameError}<p
-              id="token-name-error"
-              class="field-error"
-              role="alert"
-            >
-              {tokenNameError}
-            </p>{/if}
-        </form>
-      </div>
-    </div>
-
-    {#if tokenLoad === "loading"}
-      <p class="muted" aria-live="polite">
-        {t("Loading API tokens…", locale)}
-      </p>
-    {:else if tokenLoad === "error"}
-      <div class="inline-error" role="alert">
-        <p>{tokenLoadError}</p>
-        <SharedButton
-          variant="ghost"
-          type="button"
-          onclick={() => void retryTokens()}
-          icon="refresh"
-        >
-          {t("Try again", locale)}
-        </SharedButton>
-      </div>
-    {:else if tokens.length === 0}
-      <p class="empty-state">
-        {t("No API tokens yet. Create one when an app needs access.", locale)}
-      </p>
-    {:else}
-      <ul class="token-list" aria-label={t("Active API tokens", locale)}>
-        {#each tokens as token (token.id)}
-          <li class="token-row">
-            <span class="token-row__icon" aria-hidden="true">
-              <NavIcon name="device" />
-            </span>
-            <div class="token-detail">
-              <strong>{token.name}</strong>
-              <span>{t("Created", locale)} {formatDate(token.created_at)}</span>
-              {#if token.last_used_at}
-                <span>
-                  {t("Last used", locale)}
-                  {formatLastUsed(token.last_used_at, locale)}
-                </span>
-              {:else}
-                <span>{t("Never used", locale)}</span>
-              {/if}
-              {#if token.expires_at}
-                <span>
-                  {t("Expires", locale)}
-                  {formatDate(token.expires_at)}
-                </span>
-              {/if}
-            </div>
-            <SharedButton
-              variant="danger-ghost"
-              size="sm"
-              class="quiet-danger"
-              type="button"
-              icon="action-delete"
-              aria-label={t("Revoke token", locale) + ` ${token.name}`}
-              title={t("Revoke", locale)}
-              aria-busy={revokingId === token.id ? "true" : undefined}
-              disabled={operation !== null || !accountActionsEnabled}
-              onclick={(event) => askToRevoke(token, event.currentTarget)}
-            />
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
+  <AccountTokensSection
+    {locale}
+    {tokens}
+    {tokenLoad}
+    {tokenLoadError}
+    {tokenError}
+    {tokenNameError}
+    {tokenFormOpen}
+    {revokingId}
+    {operation}
+    {accountActionsEnabled}
+    bind:newTokenButton
+    bind:tokenNameInput
+    bind:tokenName
+    onConnect={() => void connectDialog?.start()}
+    onToggleForm={() => void toggleTokenForm()}
+    onAddToken={(event) => void addToken(event)}
+    onCancelForm={cancelTokenForm}
+    onRetry={() => void retryTokens()}
+    onRevoke={askToRevoke}
+  />
 
   <BackupsSection />
 
@@ -1787,12 +1527,12 @@
   .account-page {
     display: grid;
     width: 100%;
-    max-width: 44rem;
-    margin-inline: auto;
+    max-width: var(--content-narrow);
     gap: 1rem;
   }
 
   /* Admins only: the way to Admin, styled like Home's stash card. */
+
   .admin-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1893,11 +1633,6 @@
     gap: 0.75rem;
   }
 
-  .card__header--split {
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
   .card__title {
     display: flex;
     min-width: 0;
@@ -1905,8 +1640,7 @@
     gap: 0.75rem;
   }
 
-  .card__icon,
-  .token-row__icon {
+  .card__icon {
     display: inline-flex;
     width: 2.5rem;
     height: 2.5rem;
@@ -1927,11 +1661,6 @@
     background: var(--tone-categories-wash);
   }
 
-  .card__icon--security {
-    color: var(--tone-audit);
-    background: var(--tone-audit-wash);
-  }
-
   .card__icon--danger {
     color: var(--danger, #b3261e);
     background: color-mix(in srgb, var(--danger, #b3261e) 14%, transparent);
@@ -1939,18 +1668,6 @@
 
   .card--danger {
     border-color: color-mix(in srgb, var(--danger, #b3261e) 45%, var(--line));
-  }
-
-  .card__icon--apps,
-  .token-row__icon {
-    color: var(--tone-gauge);
-    background: var(--tone-gauge-wash);
-  }
-
-  .token-row__icon {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1.2rem;
   }
 
   h2,
@@ -1986,6 +1703,7 @@
   }
 
   /* Profile */
+
   .profile {
     display: flex;
     min-width: 0;
@@ -2037,11 +1755,11 @@
 
   .avatar__badge {
     position: absolute;
-    right: -0.35rem;
-    bottom: -0.35rem;
+    right: -0.6rem;
+    bottom: -0.6rem;
     display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
     border: 2px solid var(--surface);
@@ -2060,13 +1778,6 @@
     height: 20px;
   }
 
-  /* The visible hit area stays 36px, the tap target grows to 44px. */
-  .avatar__badge::after {
-    position: absolute;
-    inset: -0.35rem;
-    content: "";
-  }
-
   .avatar__badge:hover {
     transform: scale(1.08);
   }
@@ -2080,6 +1791,7 @@
 
   /* A long address breaks before its "@" (the <wbr>), not mid-word; the domain
      reads quieter, like the Android profile. */
+
   .profile__email {
     margin: 0;
     overflow-wrap: anywhere;
@@ -2190,13 +1902,8 @@
     justify-self: start;
   }
 
-  /* Icon-only revoke: a 20px glyph inside the 44px target. */
-  .token-row :global(.quiet-danger.ui-button.ui-button > svg) {
-    width: 20px;
-    height: 20px;
-  }
-
   /* Rows */
+
   .rows {
     display: grid;
   }
@@ -2211,8 +1918,7 @@
     padding-top: 0;
   }
 
-  .rows > :global(:last-child),
-  .rows > .row:has(+ .disclosure:last-child) {
+  .rows > :global(:last-child) {
     padding-bottom: 0;
   }
 
@@ -2223,10 +1929,6 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.6rem 1rem;
-  }
-
-  .row--top {
-    align-items: flex-start;
   }
 
   .row__text {
@@ -2271,134 +1973,9 @@
     margin-inline-start: auto;
   }
 
-  /* Smooth disclosure: the grid row animates between 0fr and 1fr. */
-  .disclosure {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 240ms ease;
-  }
-
-  .disclosure--open {
-    grid-template-rows: 1fr;
-  }
-
-  /* A closed disclosure must not add two grid gaps inside a card. */
-  .card > .disclosure {
-    margin-block: -0.5rem;
-    transition:
-      grid-template-rows 240ms ease,
-      margin 240ms ease;
-  }
-
-  .card > .disclosure--open {
-    margin-block: 0;
-  }
-
-  .rows > .disclosure:last-child .stack-form {
-    padding-bottom: 0;
-  }
-
-  .disclosure__clip {
-    min-height: 0;
-    margin: -4px;
-    padding: 4px;
-    overflow: hidden;
-    visibility: hidden;
-    transition: visibility 0s 240ms;
-  }
-
-  .disclosure--open .disclosure__clip {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-
-  .rows > .disclosure {
-    padding-block: 0;
-    border-top: 0;
-  }
-
-  .stack-form {
-    display: grid;
-    gap: 1rem;
-    padding: 0.9rem 0 0.9rem;
-  }
-
-  .form-field {
-    display: grid;
-    gap: 0.4rem;
-  }
-
-  .form-field small {
-    line-height: 1.4;
-  }
-
-  .form-field > span,
-  .token-create label {
-    font-size: 0.9rem;
-    font-weight: 650;
-  }
-
   input:not([type="checkbox"]):not([type="file"]) {
     width: 100%;
     min-width: 0;
-  }
-
-  /* Tokens */
-  .token-create {
-    display: grid;
-    gap: 0.45rem;
-    padding: 0.5rem 0 0.75rem;
-  }
-
-  .token-create-row {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .token-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .token-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.75rem;
-    border-top: 1px solid var(--line);
-    padding-block: 0.65rem;
-  }
-
-  .token-row:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .token-row:last-child {
-    padding-bottom: 0;
-  }
-
-  .token-detail {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-  }
-
-  .token-detail strong {
-    flex-basis: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  .token-detail span {
-    color: var(--ink-muted);
-    font-size: 0.85rem;
-  }
-
-  .empty-state {
-    margin: 0;
-    color: var(--ink-muted);
   }
 
   .field-error {
@@ -2407,17 +1984,12 @@
     font-size: 0.87rem;
   }
 
-  .notice-error,
-  .inline-error {
+  .notice-error {
     border-left: 3px solid var(--danger);
     margin: 0;
     padding: 0.55rem 0.75rem;
     color: var(--danger);
     background: color-mix(in srgb, var(--danger) 7%, var(--surface));
-  }
-
-  .inline-error p {
-    margin-bottom: 0.25rem;
   }
 
   .page-status {
@@ -2427,6 +1999,7 @@
   }
 
   /* Dialogs */
+
   .section-mark {
     margin: 0 0 0.35rem;
     color: var(--accent-strong);
@@ -2527,11 +2100,6 @@
       width: 6rem;
       font-size: 2.2rem;
     }
-
-    .token-create-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: start;
-    }
   }
 
   @media (max-width: 39.99rem) {
@@ -2559,19 +2127,19 @@
     .row__control :global(.ui-button) {
       justify-content: center;
     }
-
-    .stack-form .button-row :global(.ui-button),
-    .token-create .button-row :global(.ui-button) {
-      flex: 1 1 auto;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .disclosure,
-    .card > .disclosure,
-    .disclosure__clip,
     .avatar__badge {
       transition: none;
     }
+  }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+
+  input:not([type="checkbox"]):not([type="file"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
   }
 </style>

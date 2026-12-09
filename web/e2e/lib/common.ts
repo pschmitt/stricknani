@@ -13,14 +13,7 @@ import { isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import type {
-  Browser,
-  Dialog,
-  Locator,
-  Page,
-  Response,
-  Route,
-} from "@playwright/test";
+import type { Browser, Locator, Page, Response, Route } from "@playwright/test";
 import { outsideRepository } from "./fixture";
 import { splitUrl } from "./url";
 
@@ -204,38 +197,54 @@ export async function assertNoHorizontalOverflow(
   }
 }
 
+/** The in-app confirmation that replaced `window.confirm` (see ConfirmPrompt). */
+export function confirmPrompt(page: Page): Locator {
+  return page.locator("dialog[open]").filter({
+    has: page.getByTestId("confirm-prompt-message"),
+  });
+}
+
 /**
- * Click a control that opens a native confirm dialog, answer it and return it.
- * `accept` may be passed as `{ accept }` or as a plain boolean.
+ * Answer the open in-app confirmation: confirm (the danger button) or cancel
+ * (the secondary button). Returns the question that was asked.
+ */
+export async function answerConfirmPrompt(
+  page: Page,
+  accept: boolean,
+): Promise<string> {
+  const prompt = confirmPrompt(page);
+  await prompt.waitFor({ state: "visible", timeout: 8_000 });
+  const question =
+    (await prompt.getByTestId("confirm-prompt-message").textContent()) ?? "";
+  await prompt
+    .locator(
+      accept
+        ? ".confirm-dialog__actions .ui-button--danger"
+        : ".confirm-dialog__actions .ui-button--secondary",
+    )
+    .click();
+  await prompt.waitFor({ state: "hidden", timeout: 8_000 });
+  return question;
+}
+
+/**
+ * Click a control that opens the in-app "leave without saving" confirmation
+ * and answer it. `accept` may be passed as `{ accept }` or as a plain boolean.
  */
 export async function clickAndHandleDialog(
   page: Page,
   locator: Locator,
   options: { accept: boolean } | boolean,
-): Promise<Dialog> {
+): Promise<string> {
   const accept = typeof options === "boolean" ? options : options.accept;
-  const handleDialog = (dialog: Dialog): void => {
-    const answer =
-      accept && dialog.type() === "confirm"
-        ? dialog.accept()
-        : dialog.dismiss();
-    answer.catch(() => undefined);
-  };
-  page.on("dialog", handleDialog);
-  let dialog: Dialog;
+  await locator.click();
   try {
-    [dialog] = await Promise.all([
-      page.waitForEvent("dialog", { timeout: 8_000 }),
-      locator.click(),
-    ]);
-  } finally {
-    page.off("dialog", handleDialog);
+    return await answerConfirmPrompt(page, accept);
+  } catch {
+    throw new AcceptanceFailure(
+      "dirty navigation did not show the expected in-app confirmation dialog",
+    );
   }
-  check(
-    dialog.type() === "confirm",
-    "dirty project Cancel did not show the expected confirmation dialog",
-  );
-  return dialog;
 }
 
 type Box = { x: number; y: number; width: number; height: number };

@@ -180,7 +180,8 @@
     padding: 1rem;
     border: 1px solid color-mix(in srgb, var(--tone-yarns) 22%, transparent);
     border-radius: 1rem;
-    background: color-mix(in srgb, var(--tone-yarns-wash) 55%, transparent);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--tone-yarns-wash) 55%, var(--surface));
   }
 
   .symbol-group {
