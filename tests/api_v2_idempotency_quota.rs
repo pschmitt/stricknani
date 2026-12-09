@@ -56,7 +56,12 @@ async fn call(
         .uri(path)
         .header("authorization", format!("Bearer {}", pat(who)));
     if let Some(key) = key {
-        request = request.header("idempotency-key", key);
+        // Raw bytes: the http crate refuses non-ASCII text from a `&str`, but a client can still
+        // send it, and the server must answer 400 rather than accept it.
+        request = request.header(
+            "idempotency-key",
+            axum::http::HeaderValue::from_bytes(key.as_bytes()).unwrap(),
+        );
     }
     if body.is_some() {
         request = request.header("content-type", "application/json");
