@@ -219,12 +219,19 @@
 </svelte:head>
 
 <section
-  class="manager page-container page-container--standard"
+  class="manager page-container page-container--narrow"
   aria-labelledby="category-title"
 >
   <PageHeader title={t("Categories", locale)} titleId="category-title">
     {#snippet actions()}
-      <span class="count">{categories.length} {t("categories", locale)}</span>
+      <span class="count">
+        {categories.length === 1
+          ? t("1 category", locale)
+          : t("{count} categories", locale).replace(
+              "{count}",
+              String(categories.length),
+            )}
+      </span>
     {/snippet}
   </PageHeader>
 

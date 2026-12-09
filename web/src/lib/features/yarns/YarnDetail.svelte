@@ -24,6 +24,17 @@
   import ShareControl from "#lib/features/sharing/ShareControl.svelte";
   import { sanitizeDetailOrder } from "#lib/detail-order.ts";
   import SectionHeading from "#lib/components/SectionHeading.svelte";
+  import DetailsGrid, {
+    type DetailItem,
+  } from "#lib/components/DetailsGrid.svelte";
+  import ReaderTextSize from "#lib/components/ReaderTextSize.svelte";
+  import ResourceReaderShell from "#lib/components/ResourceReaderShell.svelte";
+  import {
+    leaveForLostAccess as leaveResourceForLostAccess,
+    leftResource,
+    runFavoriteToggle,
+    transferredResource,
+  } from "#lib/resource-actions.ts";
   import ResourceCard from "#lib/components/ResourceCard.svelte";
   import PageHeader from "#lib/components/PageHeader.svelte";
   import ShareMenuItem from "#lib/components/ShareMenuItem.svelte";
@@ -37,6 +48,7 @@
   import ProjectLightbox from "#lib/features/media/ProjectLightbox.svelte";
   import { publishFeedback } from "#lib/feedback.ts";
   import { publishMovedToTrash } from "../trash/trash-undo";
+  import { formatDate } from "#lib/format.ts";
   import { msg, t } from "#lib/i18n.svelte.ts";
   import { session } from "#lib/session.svelte.ts";
   import { textSize } from "#lib/text-size.svelte.ts";
@@ -94,6 +106,55 @@
       is_stitch_sample: false,
       step_id: null,
     })),
+  );
+  // The facts of the details card, in the grid the project reader uses too.
+  const detailItems = $derived<DetailItem[]>(
+    yarn
+      ? [
+          {
+            label: t("Brand", locale),
+            icon: "storefront",
+            text: yarn.brand,
+          },
+          {
+            label: t("Colorway", locale),
+            icon: "palette",
+            text: yarn.colorway,
+          },
+          { label: t("Dye lot", locale), icon: "palette", text: yarn.dye_lot },
+          {
+            label: t("Fiber content", locale),
+            icon: "leaf",
+            text: yarn.fiber_content,
+          },
+          {
+            label: t("Yarn weight", locale),
+            icon: "scales",
+            text: yarn.weight_category,
+          },
+          {
+            label: t("Recommended needles", locale),
+            icon: "needle",
+            text: yarn.recommended_needles,
+          },
+          {
+            label: t("Skein weight", locale),
+            icon: "scales",
+            text: displayNumber(yarn.weight_grams, t("g", locale)),
+          },
+          {
+            label: t("Skein length", locale),
+            icon: "gauge",
+            text: displayNumber(yarn.length_meters, t("m", locale)),
+          },
+          {
+            label: t("Updated", locale),
+            icon: "history",
+            text: formatDate(yarn.updated_at, locale),
+            datetime: yarn.updated_at,
+          },
+        ]
+      : [],
   );
   const canUseOcr = $derived(session.data?.capabilities.ocr === true);
   const canArchive = $derived(session.data?.capabilities.archive === true);
@@ -228,35 +289,15 @@
   }
 
   async function leaveForLostAccess() {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "error",
-        message: t("You no longer have access to this yarn.", locale),
-      });
-    await goto(resolve("/yarns"));
+    await leaveResourceForLostAccess("yarn", userId, locale);
   }
 
   async function leftYarn() {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "success",
-        message: t("You left the yarn.", locale),
-      });
-    await goto(resolve("/yarns"));
+    await leftResource("yarn", userId, locale);
   }
 
   function transferredYarn(result: { new_owner: { name: string } }) {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "success",
-        message: t(
-          "{name} now owns this yarn. You are an editor.",
-          locale,
-        ).replace("{name}", result.new_owner.name),
-      });
+    transferredResource("yarn", userId, locale, result.new_owner.name);
     reload += 1;
   }
 
@@ -305,29 +346,18 @@
     const id = yarn.id;
     const ownerId = currentSession.user.id;
     const generation = routeGeneration;
+    const favorite = !yarn.is_favorite;
     busyFavorite = true;
     actionError = "";
-    try {
-      const updated = await setYarnFavorite(
-        id,
-        !yarn.is_favorite,
-        currentSession,
-      );
-      if (!isCurrentResource(id, ownerId, generation)) return;
-      yarn = updated;
-    } catch (error) {
-      if (!isCurrentResource(id, ownerId, generation)) return;
-      if (isAccessLost(error)) {
-        void leaveForLostAccess();
-        return;
-      }
-      actionError =
-        error instanceof Error
-          ? error.message
-          : t("The favorite could not be updated.", locale);
-    } finally {
-      if (isCurrentResource(id, ownerId, generation)) busyFavorite = false;
-    }
+    await runFavoriteToggle({
+      locale,
+      isCurrent: () => isCurrentResource(id, ownerId, generation),
+      request: () => setYarnFavorite(id, favorite, currentSession),
+      apply: (updated) => (yarn = updated),
+      onAccessLost: () => void leaveForLostAccess(),
+      setError: (message) => (actionError = message),
+    });
+    if (isCurrentResource(id, ownerId, generation)) busyFavorite = false;
   }
 
   function safeExternalHref(value: string | null): string | null {
@@ -340,13 +370,6 @@
     } catch {
       return null;
     }
-  }
-
-  function formatDate(value: string): string {
-    const date = new Date(value);
-    return Number.isNaN(date.valueOf())
-      ? ""
-      : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
   }
 
   function displayNumber(value: number | null, unit: string): string | null {
@@ -362,10 +385,10 @@
 </svelte:head>
 
 {#if loadState === "loading"}
-  <main class="detail-loading" aria-busy="true" aria-live="polite">
+  <div class="detail-loading" aria-busy="true" aria-live="polite">
     <div class="loading-mark" aria-hidden="true"></div>
     <p>{t("Loading yarn details…", locale)}</p>
-  </main>
+  </div>
 {:else if loadState === "not-found"}
   <div class="page-container page-container--standard">
     <ErrorPanel
@@ -406,50 +429,7 @@
       <SectionHeading icon="info" tone="yarns">
         {t("Yarn details", locale)}
       </SectionHeading>
-      <dl class={textSizeClass}>
-        {#if currentYarn.brand}<div>
-            <dt><LabelIcon name="storefront" />{t("Brand", locale)}</dt>
-            <dd>{currentYarn.brand}</dd>
-          </div>{/if}
-        {#if currentYarn.colorway}<div>
-            <dt><LabelIcon name="palette" />{t("Colorway", locale)}</dt>
-            <dd>{currentYarn.colorway}</dd>
-          </div>{/if}
-        {#if currentYarn.dye_lot}<div>
-            <dt><LabelIcon name="palette" />{t("Dye lot", locale)}</dt>
-            <dd>{currentYarn.dye_lot}</dd>
-          </div>{/if}
-        {#if currentYarn.fiber_content}<div>
-            <dt><LabelIcon name="leaf" />{t("Fiber content", locale)}</dt>
-            <dd>{currentYarn.fiber_content}</dd>
-          </div>{/if}
-        {#if currentYarn.weight_category}<div>
-            <dt><LabelIcon name="scales" />{t("Yarn weight", locale)}</dt>
-            <dd>{currentYarn.weight_category}</dd>
-          </div>{/if}
-        {#if currentYarn.recommended_needles}<div>
-            <dt>
-              <LabelIcon name="needle" />{t("Recommended needles", locale)}
-            </dt>
-            <dd>{currentYarn.recommended_needles}</dd>
-          </div>{/if}
-        {#if currentYarn.weight_grams !== null}<div>
-            <dt><LabelIcon name="scales" />{t("Skein weight", locale)}</dt>
-            <dd>{displayNumber(currentYarn.weight_grams, t("g", locale))}</dd>
-          </div>{/if}
-        {#if currentYarn.length_meters !== null}<div>
-            <dt><LabelIcon name="gauge" />{t("Skein length", locale)}</dt>
-            <dd>{displayNumber(currentYarn.length_meters, t("m", locale))}</dd>
-          </div>{/if}
-        <div>
-          <dt><LabelIcon name="history" />{t("Updated", locale)}</dt>
-          <dd>
-            <time datetime={currentYarn.updated_at}>
-              {formatDate(currentYarn.updated_at)}
-            </time>
-          </dd>
-        </div>
-      </dl>
+      <DetailsGrid items={detailItems} {textSizeClass} />
       <SourceRows
         tone="yarns"
         label={t("Yarn source", locale)}
@@ -568,10 +548,7 @@
     {/if}
   {/snippet}
 
-  <main
-    class="yarn-detail page-container page-container--wide"
-    aria-labelledby="yarn-title"
-  >
+  <ResourceReaderShell labelledby="yarn-title">
     <PageHeader
       title={currentYarn.name}
       titleId="yarn-title"
@@ -600,47 +577,7 @@
           {/if}
           <ActionOverflow label={t("More actions", locale)}>
             {#snippet children(close)}
-              <div class="action-overflow__section">
-                <p class="action-overflow__heading" id="yarn-text-size-label">
-                  {t("Text size", locale)}
-                </p>
-                <div
-                  class="action-overflow__segmented text-size-controls"
-                  role="group"
-                  aria-labelledby="yarn-text-size-label"
-                >
-                  <button
-                    class="action-overflow__segment"
-                    type="button"
-                    aria-label={t("Decrease text size", locale)}
-                    disabled={textSize.isMin}
-                    onclick={() => textSize.down()}
-                  >
-                    A−
-                  </button>
-                  <span class="action-overflow__segment action-overflow__value">
-                    {textSize.label}
-                  </span>
-                  <button
-                    class="action-overflow__segment"
-                    type="button"
-                    aria-label={t("Increase text size", locale)}
-                    disabled={textSize.isMax}
-                    onclick={() => textSize.up()}
-                  >
-                    A+
-                  </button>
-                </div>
-                {#if !textSize.isDefault}
-                  <button
-                    class="text-size-reset"
-                    type="button"
-                    onclick={() => textSize.reset()}
-                  >
-                    {t("Reset text size", locale)}
-                  </button>
-                {/if}
-              </div>
+              <ReaderTextSize {locale} />
               <hr class="action-overflow__divider" />
               <div
                 class="action-overflow__menu"
@@ -752,7 +689,7 @@
       </div>{/if}
 
     {#if stripItems.length}
-      <div class="photo-strip-wrap">
+      <div class="reader-overview">
         <PhotoStrip
           items={stripItems}
           label={t("Photos", locale)}
@@ -794,7 +731,7 @@
     {#if !trashed}
       <HistorySection kind="yarns" id={currentYarn.id} {locale} />
     {/if}
-  </main>
+  </ResourceReaderShell>
   <ProjectLightbox
     images={lightboxImages}
     selectedId={selectedPhotoId}
@@ -851,7 +788,6 @@
 {/if}
 
 <style>
-  .yarn-detail,
   .detail-error {
     --stack-gap: 1.25rem;
     display: grid;
@@ -884,6 +820,11 @@
     min-width: 0;
   }
 
+  .reader-overview {
+    display: grid;
+    min-width: 0;
+  }
+
   /* The placed sticky note is only a wrapper for its fixed-position button. Taken out of
      the grid flow it no longer adds a second gap between the cards around it. */
   .detail-main > :global(.notes--placed) {
@@ -904,33 +845,10 @@
     margin-bottom: 0.9rem;
   }
 
-  .photo-strip-wrap {
-    margin-bottom: 1rem;
-  }
-
   .reading-small,
   .reading-medium,
   .reading-large {
     font-size: var(--reading-font-size);
-  }
-
-  .text-size-reset {
-    justify-self: start;
-    min-height: 44px;
-    padding: 0 0.4rem;
-    border: 0;
-    border-radius: var(--radius-xs);
-    color: var(--accent-strong);
-    background: transparent;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .text-size-reset:focus-visible {
-    outline: 2px solid var(--focus);
   }
 
   .rich-text {
@@ -947,41 +865,9 @@
     margin-bottom: 0;
   }
 
-  dl {
-    display: grid;
-    gap: 0;
-    margin: 0;
-  }
-
   /* The facts above already end in a line; a second one under them looked like a stray rule. */
   .spec-panel :global(.source-row) {
     border-top: 0;
-  }
-
-  /* The details card spans the page: two columns of facts on wide screens. */
-  .spec-panel > dl {
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-    column-gap: 2rem;
-  }
-
-  dl div {
-    display: grid;
-    grid-template-columns: minmax(6.5rem, 0.85fr) minmax(0, 1.15fr);
-    gap: 0.6rem;
-    border-bottom: 1px solid var(--line);
-    padding: 0.65rem 0;
-  }
-
-  dt {
-    color: var(--ink-muted);
-    font-size: 0.87em;
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-weight: 570;
-    text-align: right;
   }
 
   .project-list {
@@ -1042,23 +928,8 @@
   }
 
   @media print {
-    :global(.desktop-rail),
-    :global(.app-header),
-    :global(.mobile-navigation),
-    :global(.skip-link),
     .heading-actions {
       display: none !important;
-    }
-
-    :global(.app-shell) {
-      display: block;
-      min-height: 0;
-    }
-
-    :global(.content-main) {
-      width: 100%;
-      max-width: none;
-      padding: 0;
     }
 
     .detail-section,

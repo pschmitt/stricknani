@@ -892,7 +892,9 @@
     --fold: 1.4rem;
     --notes-right: max(1.25rem, env(safe-area-inset-right));
     --notes-left: max(1.25rem, env(safe-area-inset-left));
-    --notes-bottom: clamp(4.5rem, 24dvh, 14rem);
+    /* Rests in the bottom corner (above the phone bar on phones), not mid-viewport over the
+       content; it can still be dragged anywhere. */
+    --notes-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
     --notes-bottom-limit: calc(env(safe-area-inset-bottom, 0px) + 1rem);
     --fab-tilt: 4deg;
     --notes-ease: cubic-bezier(0.3, 1.3, 0.5, 1);

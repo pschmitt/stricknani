@@ -993,6 +993,8 @@ export async function uiPartA(ctx: UiCtx): Promise<void> {
   // The filter suggestions of the search field overlay the pills while the field is focused.
   await searchBox.press("Escape");
   markStage("filtering project library by category");
+  // Category and tag live in the Filters dialog.
+  await page.getByTestId("project-filters-open").click();
   const categoryPill = page
     .getByTestId("project-filter-category")
     .filter({ hasText: "Schal" });
@@ -1009,6 +1011,7 @@ export async function uiPartA(ctx: UiCtx): Promise<void> {
     "category filtering did not succeed against the Rust API",
   );
   await expect(categoryPill).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("project-filters-open")).toContainText("· 1");
   await page.locator(".project-card").waitFor({ state: "visible" });
   check(
     st.categoryResponses.some(
@@ -1033,6 +1036,8 @@ export async function uiPartA(ctx: UiCtx): Promise<void> {
     "tag filtering did not succeed against the Rust API",
   );
   await expect(tagPill).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("project-filters")).toBeHidden();
   await page.locator(".project-card").waitFor({ state: "visible" });
   searchBox = page.getByRole("combobox", { name: "Search your projects" });
   markStage("checking the project no-match state");

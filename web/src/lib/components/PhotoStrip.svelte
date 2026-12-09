@@ -87,7 +87,12 @@
 </script>
 
 {#if items.length > 0}
-  <section class="photo-strip" aria-label={label} data-count={items.length}>
+  <section
+    class="photo-strip"
+    class:photo-strip--printable={printable}
+    aria-label={label}
+    data-count={items.length}
+  >
     <div class="photo-strip__frame">
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <ul
@@ -113,7 +118,7 @@
                 alt={item.alt}
                 width="400"
                 height="300"
-                loading="lazy"
+                loading={printable ? "lazy" : "eager"}
                 decoding="async"
               />
               {#if printable}
@@ -331,11 +336,13 @@
       display: none !important;
     }
 
-    .photo-strip__open .screen-reference-image {
+    /* A strip with a full-size print copy swaps to it; one without (the yarn) prints the
+       thumbnail it already loaded. */
+    .photo-strip--printable .photo-strip__open .screen-reference-image {
       display: none !important;
     }
 
-    .photo-strip__open .photo-strip__print {
+    .photo-strip--printable .photo-strip__open .photo-strip__print {
       display: block !important;
     }
   }

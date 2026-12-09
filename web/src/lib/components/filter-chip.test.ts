@@ -51,7 +51,7 @@ describe("OwnerFilterChips", () => {
     { id: 7, email: "a@x.test", name: "Anika Bergmann", avatar_url: null },
   ];
 
-  it("lists Mine, Shared with me, the owners by name, then Trash", () => {
+  it("lists Mine, Shared with me, the owners by name", () => {
     const { body } = render(OwnerFilterChips, {
       props: {
         choice: "7",
@@ -59,11 +59,10 @@ describe("OwnerFilterChips", () => {
         locale: "en",
         kind: "project",
         onselect: noop,
-        trash: { selected: false, ontoggle: noop },
       },
     });
-    const order = ["Mine", "Shared with me", "Anika Bergmann", "Trash"].map(
-      (label) => body.indexOf(`data-label="${label}"`),
+    const order = ["Mine", "Shared with me", "Anika Bergmann"].map((label) =>
+      body.indexOf(`data-label="${label}"`),
     );
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

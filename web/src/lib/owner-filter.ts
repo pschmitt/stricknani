@@ -1,4 +1,5 @@
-import { apiRequest } from "#lib/api.ts";
+import { ApiError, apiRequest } from "#lib/api.ts";
+import { t } from "#lib/i18n.svelte.ts";
 import { parseOwner, type ResourceOwner } from "#lib/owner.ts";
 import type { LibraryScope } from "#lib/library-scope.svelte.ts";
 
@@ -39,7 +40,11 @@ export async function listOwners(
     payload === null ||
     !Array.isArray((payload as { data?: unknown }).data)
   )
-    throw new Error("Invalid response");
+    throw new ApiError(
+      t("The server returned an unexpected response."),
+      500,
+      "invalid_response",
+    );
   return (payload as { data: unknown[] }).data.flatMap((value) => {
     const owner = parseOwner(value);
     return owner ? [owner] : [];

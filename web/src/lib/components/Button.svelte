@@ -33,8 +33,16 @@
     ...restProps
   }: ButtonProps = $props();
 
+  // An icon-only button is the shared round 44px icon button.
+  const iconOnly = $derived(!children && Boolean(icon));
   const classes = $derived(
-    ["ui-button", `ui-button--${variant}`, `ui-button--${size}`, className]
+    [
+      "ui-button",
+      `ui-button--${variant}`,
+      `ui-button--${size}`,
+      iconOnly ? "ui-button--icon" : "",
+      className,
+    ]
       .filter(Boolean)
       .join(" "),
   );

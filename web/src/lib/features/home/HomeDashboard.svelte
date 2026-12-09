@@ -11,6 +11,7 @@
   import GetAppCard from "#lib/components/GetAppCard.svelte";
   import Button from "#lib/components/Button.svelte";
   import Mascot from "#lib/components/Mascot.svelte";
+  import PageHeader from "#lib/components/PageHeader.svelte";
   import NavIcon from "#lib/components/NavIcon.svelte";
   import OwnerBadge from "#lib/components/OwnerBadge.svelte";
   import ScopeFilter from "#lib/components/ScopeFilter.svelte";
@@ -27,7 +28,6 @@
     loadOngoingProjects,
     loadRecentProjects,
   } from "./home-api";
-  import { setHero } from "#lib/components/brand-handoff.svelte.ts";
   import { greetingFor, visitGreetingIndex } from "./greeting";
   import { homeSection } from "./home-section.svelte";
   import ActivityFeed from "./ActivityFeed.svelte";
@@ -68,15 +68,6 @@
       standalone: isStandaloneDisplay(),
       dismissed: readAppCardDismissed(),
     });
-  });
-
-  // The header brand morphs this mascot into its logo slot as the page
-  // scrolls (see BrandHeader).
-  let heroEl = $state<HTMLElement>();
-  onMount(() => {
-    if (!heroEl) return;
-    setHero(heroEl);
-    return () => setHero(null);
   });
 
   // The dismissal is remembered as the exit starts; the card leaves the page once
@@ -140,20 +131,17 @@
   class="home-dashboard page-container page-container--wide"
   aria-labelledby="home-title"
 >
-  <header class="home-greeting">
-    <span class="home-greeting__mascot" bind:this={heroEl}>
-      <Mascot size={88} bob={true} />
-    </span>
-    <div class="home-greeting__copy">
-      <h1 id="home-title" class="home-greeting__title">{greeting}</h1>
+  <!-- The shared page header, like every other page: the logo stays in the app bar. -->
+  <PageHeader title={greeting} titleId="home-title">
+    {#snippet context()}
       <p>{t("What are we knitting today?", locale)}</p>
-    </div>
-    {#if userId !== null}
-      <div class="home-greeting__menu">
+    {/snippet}
+    {#snippet actions()}
+      {#if userId !== null}
         <ScopeFilter {locale} variant="menu" />
-      </div>
-    {/if}
-  </header>
+      {/if}
+    {/snippet}
+  </PageHeader>
 
   {#if session.status === "loading"}
     <p class="home-status" role="status" aria-live="polite">
@@ -197,6 +185,8 @@
             {t("Try again", locale)}
           </Button>
         </div>
+      {:else if group.section.status === "loading"}
+        {@render sectionSkeleton()}
       {:else if group.section.items.length > 0}
         <section class="home-section" aria-labelledby={`${group.id}-title`}>
           <div class="home-section__heading">
@@ -223,7 +213,9 @@
     {/each}
 
     <!-- 3. Recently updated projects, as photo tiles like the favourites. -->
-    {#if recentProjects.items.length > 0}
+    {#if recentProjects.status === "loading"}
+      {@render sectionSkeleton()}
+    {:else if recentProjects.items.length > 0}
       <section class="home-section" aria-labelledby="recent-projects-title">
         <div class="home-section__heading">
           <h2 id="recent-projects-title" class="home-heading">
@@ -263,6 +255,24 @@
     {/if}
   {/if}
 </section>
+
+<!-- Holds the place of a section (heading and one row of tiles) while it loads, so the sections
+     below do not jump when the data arrives. -->
+{#snippet sectionSkeleton()}
+  <section class="home-section" aria-hidden="true">
+    <div class="home-section__heading">
+      <span class="skeleton-heading"></span>
+    </div>
+    <ul class="tile-grid">
+      {#each [0, 1, 2] as tile (tile)}
+        <li class="tile tile--skeleton">
+          <span class="tile__image"></span>
+          <span class="skeleton-name"></span>
+        </li>
+      {/each}
+    </ul>
+  </section>
+{/snippet}
 
 <!-- Photo tiles of the favourites and the recent projects; the tint cycles per section. -->
 {#snippet tiles(
@@ -316,49 +326,32 @@
 
   .home-dashboard {
     display: grid;
+    /* minmax(0, 1fr), not the implicit auto column: the swipeable rows would otherwise size the
+       page to their full width and give it a horizontal scrollbar. */
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     gap: 1.75rem;
     padding-top: 0.5rem;
   }
 
-  .home-greeting {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-  }
-  .home-greeting__menu {
-    align-self: flex-start;
-    margin-inline-start: auto;
+  .skeleton-heading,
+  .skeleton-name,
+  .tile--skeleton .tile__image {
+    display: block;
+    background: var(--surface-raised);
   }
 
-  .home-greeting__mascot {
-    display: inline-flex;
-    flex: none;
+  .skeleton-heading {
+    width: 12rem;
+    max-width: 60%;
+    height: 1.9rem;
+    border-radius: 999px;
   }
-  .home-greeting__copy h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-  }
-  .home-greeting__title {
-    animation: greeting-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    transform-origin: left center;
-  }
-  @keyframes greeting-pop {
-    from {
-      opacity: 0;
-      transform: scale(0.92) rotate(-1.5deg);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  .home-greeting__copy p {
-    margin: 0.15rem 0 0;
-    color: var(--ink-muted);
-    font-size: 1.1rem;
+
+  .skeleton-name {
+    width: 70%;
+    height: 1.15rem;
+    border-radius: 999px;
   }
 
   .home-heading {
@@ -524,16 +517,7 @@
     margin: 0;
   }
 
-  @media (max-width: 560px) {
-    .home-greeting :global(.mascot) {
-      --mascot-size: 4.5rem;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .home-greeting__title {
-      animation: none;
-    }
     .tile__image {
       transition: none;
     }
