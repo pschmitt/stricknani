@@ -91,7 +91,7 @@ async fn stored_vapid_key(pool: &SqlitePool) -> Result<Option<SigningKey>, sqlx:
 /// The application server key browsers subscribe with (uncompressed P-256
 /// point, base64url without padding).
 pub fn public_key(key: &SigningKey) -> String {
-    URL_SAFE_NO_PAD.encode(key.verifying_key().to_encoded_point(false).as_bytes())
+    URL_SAFE_NO_PAD.encode(key.verifying_key().to_sec1_point(false).as_bytes())
 }
 
 /// `Authorization: vapid t=<JWT>, k=<public key>` for one push service.
@@ -202,10 +202,9 @@ impl Sender {
         ) else {
             return Delivery::Gone;
         };
-        if subscription.auth.len() != 16 {
+        let Ok(auth) = Auth::try_from(subscription.auth.as_slice()) else {
             return Delivery::Gone;
-        }
-        let auth = Auth::clone_from_slice(&subscription.auth);
+        };
         let Ok(request) = WebPushBuilder::new(uri, ua_public, auth)
             .with_valid_duration(PUSH_TTL)
             .build(payload.to_vec())
