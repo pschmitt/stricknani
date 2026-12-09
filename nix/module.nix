@@ -357,6 +357,13 @@ in
       description = "SHA-256 fingerprints of the signing certificates of the Android app builds that may open this instance's project and yarn links directly (Android App Links, served as /.well-known/assetlinks.json). Sets ANDROID_APP_LINK_FINGERPRINTS. Empty: links open in the browser.";
     };
 
+    trustedProxies = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "loopback" ];
+      description = "Reverse proxies whose X-Forwarded-For / X-Real-IP headers the server believes, as IP addresses, CIDR ranges or the shorthand `loopback`. Sets TRUSTED_PROXIES. Login rate limits and audit entries key on the client address: behind the module's nginx on the same host, every client otherwise arrives from 127.0.0.1 and a few failed sign-ins lock everyone out, so set `[ \"loopback\" ]` there. Empty: the headers are ignored and the TCP peer is used. List only proxies you operate; the server takes the rightmost forwarded address that is not itself listed.";
+    };
+
     passkeys.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -660,6 +667,9 @@ in
         }
         // lib.optionalAttrs (cfg.passkeys.rpId != null) {
           PASSKEY_RP_ID = cfg.passkeys.rpId;
+        }
+        // lib.optionalAttrs (cfg.trustedProxies != [ ]) {
+          TRUSTED_PROXIES = lib.concatStringsSep "," cfg.trustedProxies;
         }
         // lib.optionalAttrs (cfg.android.appLinkFingerprints != [ ]) {
           ANDROID_APP_LINK_FINGERPRINTS = lib.concatStringsSep "," cfg.android.appLinkFingerprints;

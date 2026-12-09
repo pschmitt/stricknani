@@ -47,6 +47,16 @@ the Android app. Leave it off for a private instance.
 builds that may open this instance's links (Android App Links, served as
 `/.well-known/assetlinks.json`).
 
+`trustedProxies` (default `[ ]`) sets `TRUSTED_PROXIES`: the reverse proxies
+whose `X-Forwarded-For` / `X-Real-IP` headers the server believes (IP addresses,
+CIDR ranges or `loopback`). Login rate limits, passkey and signup limits and the
+audit log key on the client address. Behind the module's nginx on the same host
+every connection comes from `127.0.0.1`, so without this option five failed
+sign-ins by anyone lock out everybody; set `trustedProxies = [ "loopback" ];`
+there. The server takes the rightmost forwarded address that is not itself a
+trusted proxy, so a client cannot choose its own address by sending the header.
+Headers from any other peer are ignored. Empty (the default) keeps the TCP peer.
+
 `passkeys.enable` (default `true`) sets `PASSKEYS_ENABLED`, and `passkeys.rpId`
 (default `null`) sets `PASSKEY_RP_ID`; see [Passkeys](install.md#passkeys). The
 same `android.appLinkFingerprints` also let the Android app use the web

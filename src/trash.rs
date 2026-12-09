@@ -966,22 +966,45 @@ pub async fn purge_expired_before(
              AND kind = 'photo' ORDER BY deleted_at LIMIT ?2",
         ),
     ] {
-        let ids = sqlx::query_scalar::<_, i64>(select)
+        let ids = match sqlx::query_scalar::<_, i64>(select)
             .bind(&cutoff)
             .bind(PURGE_BATCH)
             .fetch_all(pool)
-            .await?;
+            .await
+        {
+            Ok(ids) => ids,
+            Err(_) => {
+                report_purge_failure("list");
+                continue;
+            }
+        };
         for id in ids {
-            let mut tx = crate::db::begin_write(pool).await?;
-            if purge_in(&mut tx, kind, id, None).await? {
-                tx.commit().await?;
-                purged += 1;
-            } else {
-                tx.rollback().await?;
+            // One item that cannot be purged must not block the rest of the sweep (it
+            // sorts first again on every run): report it, skip it, go on.
+            match purge_one(pool, kind, id).await {
+                Ok(true) => purged += 1,
+                Ok(false) => {}
+                Err(_) => report_purge_failure("item"),
             }
         }
     }
     Ok(purged)
+}
+
+async fn purge_one(pool: &SqlitePool, kind: TrashKind, id: i64) -> Result<bool, sqlx::Error> {
+    let mut tx = crate::db::begin_write(pool).await?;
+    if purge_in(&mut tx, kind, id, None).await? {
+        tx.commit().await?;
+        Ok(true)
+    } else {
+        tx.rollback().await?;
+        Ok(false)
+    }
+}
+
+fn report_purge_failure(stage: &'static str) {
+    sentry::capture_message("trash.purge.item_failed", sentry::Level::Error);
+    tracing::warn!(component = "trash", stage, "trash.purge.item_failed");
 }
 
 #[cfg(test)]

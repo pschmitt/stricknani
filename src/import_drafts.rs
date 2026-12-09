@@ -13,6 +13,13 @@ const MAX_AGE_SECONDS: i64 = 30 * 24 * 60 * 60;
 /// At most this many results are announced per round of the push loop.
 const NOTIFY_BATCH: i64 = 50;
 
+/// How long an import may run. Past it the import is stopped and stored as failed; a `running`
+/// draft older than this (plus a short grace) belongs to a task that is gone, and the periodic
+/// worker fails it ([`fail_stale`]).
+pub const IMPORT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+/// Extra time the owning task gets to store its own result before [`fail_stale`] steps in.
+const STALE_GRACE_SECONDS: i64 = 60;
+
 /// The error stored for a draft whose import stopped with the server.
 pub const INTERRUPTED_ERROR: &str =
     r#"{"error":{"code":"import_interrupted","message":"The import was interrupted. Try again."}}"#;
@@ -25,6 +32,22 @@ pub async fn fail_interrupted(pool: &SqlitePool, now: i64) -> Result<u64, sqlx::
     )
     .bind(INTERRUPTED_ERROR)
     .bind(now)
+    .execute(pool)
+    .await
+    .map(|result| result.rows_affected())
+}
+
+/// Fails `running` drafts that outlived [`IMPORT_TIMEOUT`]: their task is gone without storing a
+/// result (a lost database write, a task that died). The owning task normally finishes first.
+pub async fn fail_stale(pool: &SqlitePool, now: i64) -> Result<u64, sqlx::Error> {
+    let limit = i64::try_from(IMPORT_TIMEOUT.as_secs()).unwrap_or(i64::MAX) + STALE_GRACE_SECONDS;
+    sqlx::query(
+        "UPDATE import_drafts SET status = 'failed', error_status = 504, error_json = ?, \
+         finished_at = ? WHERE status = 'running' AND created_at < ?",
+    )
+    .bind(INTERRUPTED_ERROR)
+    .bind(now)
+    .bind(now - limit)
     .execute(pool)
     .await
     .map(|result| result.rows_affected())
@@ -222,5 +245,51 @@ mod tests {
         let failed = message(false, "project");
         assert_eq!(failed["title"], "The import did not work");
         assert!(failed.get("image").is_none());
+    }
+
+    async fn draft(pool: &SqlitePool, user_id: i64, status: &str, created_at: i64) -> i64 {
+        sqlx::query_scalar(
+            "INSERT INTO import_drafts (user_id, target, source_kind, use_ai, status, locale, \
+             created_at) VALUES (?, 'project', 'text', 0, ?, 'en', ?) RETURNING id",
+        )
+        .bind(user_id)
+        .bind(status)
+        .bind(created_at)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn stale_running_drafts_are_failed_and_fresh_ones_are_left_alone() {
+        let pool = crate::db::connect("sqlite::memory:").await.unwrap();
+        let user = crate::db::create_user(
+            &pool,
+            "knitter@example.test",
+            "a-long-test-password".to_owned(),
+        )
+        .await
+        .unwrap();
+        let now = 1_000_000;
+        let limit = IMPORT_TIMEOUT.as_secs() as i64 + STALE_GRACE_SECONDS;
+        let stale = draft(&pool, user, "running", now - limit - 1).await;
+        let fresh = draft(&pool, user, "running", now - limit + 5).await;
+        let ready = draft(&pool, user, "ready", now - limit - 1).await;
+
+        assert_eq!(fail_stale(&pool, now).await.unwrap(), 1);
+        let status = |id| {
+            sqlx::query_scalar::<_, String>("SELECT status FROM import_drafts WHERE id = ?")
+                .bind(id)
+                .fetch_one(&pool)
+        };
+        assert_eq!(status(stale).await.unwrap(), "failed");
+        assert_eq!(status(fresh).await.unwrap(), "running");
+        assert_eq!(status(ready).await.unwrap(), "ready");
+        let error: String = sqlx::query_scalar("SELECT error_json FROM import_drafts WHERE id = ?")
+            .bind(stale)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert!(error.contains("import_interrupted"));
     }
 }
