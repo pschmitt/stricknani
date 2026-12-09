@@ -178,4 +178,11 @@
     font-size: 0.9rem;
     opacity: 0.8;
   }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
 </style>

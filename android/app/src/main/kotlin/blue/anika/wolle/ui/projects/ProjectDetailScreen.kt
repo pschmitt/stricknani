@@ -1,6 +1,5 @@
 package blue.anika.wolle.ui.projects
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,17 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,7 +51,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,11 +85,9 @@ import blue.anika.wolle.data.settings.DetailCardOrder
 import blue.anika.wolle.data.settings.ProjectDetailCard
 import blue.anika.wolle.data.timer.ProjectTimerReminderInterval
 import blue.anika.wolle.data.util.DateTimeUtils
-import blue.anika.wolle.ui.common.ArchiveEntity
 import blue.anika.wolle.ui.common.DestructiveDeleteDialog
 import blue.anika.wolle.ui.common.DestructiveDeleteIcon
 import blue.anika.wolle.ui.common.DetailCardReorderHint
-import blue.anika.wolle.ui.common.DetailTitle
 import blue.anika.wolle.ui.common.ErrorKind
 import blue.anika.wolle.ui.common.ErrorState
 import blue.anika.wolle.ui.common.HtmlPrinter
@@ -109,25 +96,17 @@ import blue.anika.wolle.ui.common.ImageViewerImage
 import blue.anika.wolle.ui.common.ItemBannerView
 import blue.anika.wolle.ui.common.LocalOwnerContext
 import blue.anika.wolle.ui.common.MarkdownImageTransformer
-import blue.anika.wolle.ui.common.MdiIcons
 import blue.anika.wolle.ui.common.NotesDisclosure
 import blue.anika.wolle.ui.common.OwnedKind
 import blue.anika.wolle.ui.common.PhosphorIcons
 import blue.anika.wolle.ui.common.PhotoEditTarget
-import blue.anika.wolle.ui.common.ProjectStatusBadge
 import blue.anika.wolle.ui.common.ReadingTextScale
 import blue.anika.wolle.ui.common.RefreshFeedbackEffect
-import blue.anika.wolle.ui.common.ReorderableDetailCard
 import blue.anika.wolle.ui.common.ScrolledBarTitle
 import blue.anika.wolle.ui.common.SectionActions
-import blue.anika.wolle.ui.common.SourceRows
 import blue.anika.wolle.ui.common.StickyNoteEmpty
 import blue.anika.wolle.ui.common.StricknaniSnackbarHost
-import blue.anika.wolle.ui.common.TextSizeMenuSection
-import blue.anika.wolle.ui.common.WashingInstructionsCard
 import blue.anika.wolle.ui.common.YarnLoader
-import blue.anika.wolle.ui.common.copyLines
-import blue.anika.wolle.ui.common.dryingLabel
 import blue.anika.wolle.ui.common.extractMarkdownImageReferences
 import blue.anika.wolle.ui.common.formatUpdatedDate
 import blue.anika.wolle.ui.common.itemBannerOf
@@ -142,7 +121,6 @@ import blue.anika.wolle.ui.history.HistoryPhase
 import blue.anika.wolle.ui.history.HistorySection
 import blue.anika.wolle.ui.history.NoHistory
 import blue.anika.wolle.ui.print.PrintDialog
-import blue.anika.wolle.ui.projects.print.PrintLabels
 import blue.anika.wolle.ui.sharing.SharingDialogHost
 import blue.anika.wolle.ui.sharing.rememberSharingDialogs
 import blue.anika.wolle.ui.theme.stricknaniMarkdownTypography
@@ -198,26 +176,7 @@ fun ProjectDetailScreen(
     var isPreparingPrint by remember { mutableStateOf(false) }
     val printScope = rememberCoroutineScope()
     val activityContext = LocalContext.current
-    val printLabels =
-        PrintLabels(
-            details = stringResource(R.string.project_detail_details_title),
-            category = stringResource(R.string.common_field_category),
-            needles = stringResource(R.string.common_field_needles),
-            yarn = stringResource(R.string.project_detail_field_yarn),
-            otherMaterials = stringResource(R.string.common_field_other_materials),
-            tags = stringResource(R.string.project_editor_tags_label),
-            stitchSample = stringResource(R.string.common_field_stitch_sample),
-            linkedYarns = stringResource(R.string.project_detail_linked_yarns_title),
-            description = stringResource(R.string.project_detail_description_title),
-            steps = stringResource(R.string.project_detail_steps_title),
-            notes = stringResource(R.string.project_detail_notes_title),
-            washingInstructions = stringResource(R.string.washing_instructions),
-            handWashOnly = stringResource(R.string.washing_hand_wash_only),
-            washingDryingLabels =
-                blue.anika.wolle.data.api.dto.Drying.entries.associateWith {
-                    stringResource(dryingLabel(it))
-                },
-        )
+    val printLabels = rememberProjectPrintLabels()
 
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     LaunchedEffect(deleted) { if (deleted) onDeleted() }
@@ -289,175 +248,31 @@ fun ProjectDetailScreen(
                     actions = {
                         if (state is ProjectDetailUiState.Loaded) {
                             val context = LocalContext.current
-                            var menuExpanded by remember { mutableStateOf(false) }
-                            // The bar keeps only a running timer and More; Edit, Favorite, an idle
-                            // timer, Share and Delete sit in the menu.
-                            val timerAvailable = projectTimersEnabled && !timer.unavailable
-                            if (timerAvailable && timer.running) {
-                                ProjectTimerChip(
-                                    totalSeconds = timerSeconds,
-                                    running = timer.running,
-                                    attention = timerReminderDue,
-                                    onClick = { showTimerDialog = true },
-                                )
-                            }
-                            IconButton(onClick = { menuExpanded = true }) {
-                                Icon(
-                                    Icons.Filled.MoreVert,
-                                    contentDescription =
-                                        stringResource(
-                                            R.string.project_detail_more_actions_description
-                                        ),
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false },
-                            ) {
-                                if (access.canEdit) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.common_edit)) },
-                                        leadingIcon = {
-                                            Icon(Icons.Filled.Edit, contentDescription = null)
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onEditClick(state.entity.id)
-                                        },
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            stringResource(
-                                                if (state.entity.isFavorite)
-                                                    R.string.common_unfavorite
-                                                else R.string.common_favorite
-                                            )
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            if (state.entity.isFavorite) Icons.Filled.Favorite
-                                            else Icons.Filled.FavoriteBorder,
-                                            contentDescription = null,
-                                            tint =
-                                                if (state.entity.isFavorite)
-                                                    MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        viewModel.toggleFavorite()
-                                    },
-                                )
-                                if (access.canEdit) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(
-                                                    if (state.entity.status == ProjectStatus.DONE)
-                                                        R.string.project_mark_in_progress
-                                                    else R.string.project_mark_done
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Icon(Icons.Filled.Check, contentDescription = null)
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            viewModel.toggleStatus()
-                                        },
-                                    )
-                                }
-                                if (timerAvailable && !timer.running) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(stringResource(R.string.project_timer_title))
-                                        },
-                                        leadingIcon = {
-                                            Icon(Icons.Filled.Timer, contentDescription = null)
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            showTimerDialog = true
-                                        },
-                                    )
-                                }
-                                HorizontalDivider()
-                                TextSizeMenuSection(
-                                    step = textStep,
-                                    onStepChange = viewModel::setTextStep,
-                                )
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.print_action)) },
-                                    leadingIcon = {
-                                        Icon(PhosphorIcons.Printer, contentDescription = null)
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        showPrintDialog = true
-                                    },
-                                )
-                                if (viewModel.sharingOffered) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.sharing_share)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                PhosphorIcons.ShareNetwork,
-                                                contentDescription = null,
-                                            )
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            // Managers choose between the link and people in the
-                                            // sheet;
-                                            // everyone else just shares the link.
-                                            if (access.canManage) sharingDialogs.sheet = true
-                                            else
-                                                viewModel.shareUrl()?.let { url ->
-                                                    context.shareUrl(url)
-                                                }
-                                        },
-                                    )
-                                }
-                                if (access.canLeave || access.canManage) HorizontalDivider()
-                                if (access.canLeave) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.sharing_leave)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                PhosphorIcons.UsersThree,
-                                                contentDescription = null,
-                                            )
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            sharingDialogs.leave = true
-                                        },
-                                    )
-                                }
-                                if (access.canManage) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                stringResource(R.string.common_delete),
-                                                color = MaterialTheme.colorScheme.error,
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            DestructiveDeleteIcon(contentDescription = null)
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            deleteRequestId = state.entity.id
-                                        },
-                                    )
-                                }
-                            }
+                            ProjectDetailActions(
+                                isFavorite = state.entity.isFavorite,
+                                isDone = state.entity.status == ProjectStatus.DONE,
+                                access = access,
+                                timerAvailable = projectTimersEnabled && !timer.unavailable,
+                                timerRunning = timer.running,
+                                timerSeconds = timerSeconds,
+                                timerReminderDue = timerReminderDue,
+                                textStep = textStep,
+                                sharingOffered = viewModel.sharingOffered,
+                                onOpenTimer = { showTimerDialog = true },
+                                onEdit = { onEditClick(state.entity.id) },
+                                onToggleFavorite = viewModel::toggleFavorite,
+                                onToggleStatus = viewModel::toggleStatus,
+                                onTextStepChange = viewModel::setTextStep,
+                                onPrint = { showPrintDialog = true },
+                                // Managers choose between the link and people in the sheet;
+                                // everyone else just shares the link.
+                                onShare = {
+                                    if (access.canManage) sharingDialogs.sheet = true
+                                    else viewModel.shareUrl()?.let { url -> context.shareUrl(url) }
+                                },
+                                onLeave = { sharingDialogs.leave = true },
+                                onDelete = { deleteRequestId = state.entity.id },
+                            )
                         }
                     },
                 )
@@ -666,49 +481,9 @@ internal fun ProjectDetailContent(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "detail-title") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DetailTitle(detail.name)
-                    detail.category?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    ProjectStatusBadge(detail.status, Modifier.padding(vertical = 2.dp))
-                    if (detail.tags.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            detail.tags.forEach { tag ->
-                                AssistChip(onClick = {}, label = { Text(tag) })
-                            }
-                        }
-                    }
-                }
-            }
+            item(key = "detail-title") { ProjectDetailHeader(detail) }
             if (detail.images.isNotEmpty()) {
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        itemsIndexed(detail.galleryImages(), key = { _, image -> image.id }) {
-                            _,
-                            image ->
-                            val url = resolveMediaUrl(image.url)
-                            AsyncImage(
-                                // SNA-36: reuse the already-remembered imageUrls instead of
-                                // recomputing resolveMediaUrl per item.
-                                model = url,
-                                contentDescription = image.altText,
-                                contentScale = ContentScale.Crop,
-                                modifier =
-                                    Modifier.size(160.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable {
-                                            url?.let(openViewerImage)
-                                        },
-                            )
-                        }
-                    }
-                }
+                item { ProjectGalleryRow(detail, resolveMediaUrl, openViewerImage) }
             }
             if (detail.attachments.isNotEmpty()) {
                 // Frequently used, so fixed directly under the gallery.
@@ -725,267 +500,44 @@ internal fun ProjectDetailContent(
 
             items(orderedCardKeys, key = { it }) { cardKey ->
                 val cardIndex = orderedCardKeys.indexOf(cardKey)
+                val slot =
+                    ProjectCardSlot(
+                        cardKey = cardKey,
+                        cardIndex = cardIndex,
+                        listState = listState,
+                        orderedKeys = orderedCardKeys,
+                        itemIndexOffset = itemIndexOffset,
+                        reorderState = reorderState,
+                        onMove = moveCard,
+                    )
                 when (cardKey) {
                     ProjectDetailCard.DETAILS ->
-                        ReorderableDetailCard(
-                            title = stringResource(R.string.project_detail_details_title),
-                            icon = PhosphorIcons.Info,
-                            onEdit = edit?.let { e -> { e(ProjectEditorFocus.DETAILS) } },
-                            copyText =
-                                (copyLines(
-                                        stringResource(R.string.common_field_needles) to
-                                            detail.needles,
-                                        stringResource(R.string.common_field_stitch_sample) to
-                                            detail.stitchSample,
-                                    ) +
-                                        listOfNotNull(detail.link?.takeIf { it.isNotBlank() })
-                                            .joinToString("") { "\n$it" })
-                                    .trimStart('\n'),
-                            cardKey = cardKey,
-                            cardIndex = cardIndex,
-                            listState = listState,
-                            orderedKeys = orderedCardKeys,
-                            itemIndexOffset = itemIndexOffset,
-                            reorderState = reorderState,
-                            onMove = moveCard,
-                        ) {
-                            // The yarn is listed under Materials only.
-                            detail.needles?.let {
-                                DetailRow(
-                                    stringResource(R.string.common_field_needles),
-                                    it,
-                                    icon = PhosphorIcons.Needle,
-                                )
-                            }
-                            if (detail.stitchSample != null) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                ) {
-                                    Icon(
-                                        PhosphorIcons.Ruler,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        stringResource(R.string.common_field_stitch_sample),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                ProjectMarkdown(
-                                    value = detail.stitchSample.orEmpty(),
-                                    resolveMediaUrl = resolveMediaUrl,
-                                    onImageClick = openViewerImage,
-                                    keepLineBreaks = true,
-                                )
-                                StitchSampleImages(
-                                    stitchSampleImages,
-                                    resolveMediaUrl,
-                                    openViewerImage,
-                                )
-                            }
-                            SourceRows(
-                                entity = ArchiveEntity.PROJECT,
-                                id = detail.id,
-                                link = detail.link,
-                                linkArchive = detail.linkArchive,
-                                openLabel = stringResource(R.string.project_detail_source_open),
-                                archiveLabel =
-                                    stringResource(R.string.project_detail_source_archive),
-                                canArchive = canArchive,
-                                onArchived = onArchived,
-                            )
-                            updatedDate(detail.updatedAt)?.let {
-                                DetailRow(stringResource(R.string.common_field_updated), it)
-                            }
-                        }
-                    ProjectDetailCard.MATERIALS -> {
-                        var expanded by rememberSaveable { mutableStateOf(true) }
-                        ReorderableDetailCard(
-                            title = stringResource(R.string.project_detail_materials_title),
-                            icon = MdiIcons.YarnBall,
-                            onEdit = edit?.let { e -> { e(ProjectEditorFocus.LINKED_YARNS) } },
-                            copyText =
-                                (linkedYarns
-                                        .map { it.name }
-                                        .ifEmpty { listOfNotNull(detail.yarn) } +
-                                        listOfNotNull(detail.otherMaterials))
-                                    .joinToString("\n"),
-                            cardKey = cardKey,
-                            cardIndex = cardIndex,
-                            listState = listState,
-                            orderedKeys = orderedCardKeys,
-                            itemIndexOffset = itemIndexOffset,
-                            reorderState = reorderState,
-                            onMove = moveCard,
-                            // The heading's chevron opens and closes it, like the web's section.
-                            headerAction = {
-                                IconButton(
-                                    onClick = { expanded = !expanded },
-                                    modifier = Modifier.testTag("e2e-materials-toggle"),
-                                ) {
-                                    Icon(
-                                        if (expanded) Icons.Filled.KeyboardArrowUp
-                                        else Icons.Filled.KeyboardArrowDown,
-                                        contentDescription =
-                                            stringResource(
-                                                if (expanded) R.string.project_detail_materials_hide
-                                                else R.string.project_detail_materials_show
-                                            ),
-                                    )
-                                }
-                            },
-                        ) {
-                            if (expanded) {
-                                // One tile per yarn: its row, and its notes (the amount)
-                                // aligned under the name, like the web.
-                                linkedYarns.forEachIndexed { index, yarn ->
-                                    Surface(
-                                        shape = MaterialTheme.shapes.medium,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        border =
-                                            BorderStroke(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant,
-                                            ),
-                                        modifier =
-                                            Modifier.fillMaxWidth()
-                                                .padding(top = if (index > 0) 8.dp else 0.dp),
-                                    ) {
-                                        Column(
-                                            Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                        ) {
-                                            LinkedEntityRow(
-                                                name = yarn.name,
-                                                previewUrl = yarn.previewUrl?.let(resolveMediaUrl),
-                                                fallbackIcon = MdiIcons.YarnBall,
-                                                onClick = { onYarnClick(yarn.id) },
-                                                subtitle = yarn.subtitle,
-                                            )
-                                            // The yarn's notes; no yarn source link here, the
-                                            // yarn page has it.
-                                            yarn.notes?.let {
-                                                ProjectMarkdown(
-                                                    value = it,
-                                                    resolveMediaUrl = resolveMediaUrl,
-                                                    onImageClick = openViewerImage,
-                                                    // The picture (48dp) and its gap (12dp).
-                                                    modifier = Modifier.padding(start = 60.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                // An older project's yarn text, when no yarn is linked (as on
-                                // the web).
-                                if (linkedYarns.isEmpty()) {
-                                    DetailRow(
-                                        stringResource(R.string.project_detail_field_yarn),
-                                        detail.yarn
-                                            ?: stringResource(R.string.project_detail_not_recorded),
-                                        icon = PhosphorIcons.Yarn,
-                                    )
-                                }
-                                detail.otherMaterials?.let {
-                                    if (linkedYarns.isNotEmpty() || detail.yarn != null) {
-                                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                                    }
-                                    DetailRow(
-                                        stringResource(R.string.common_field_other_materials),
-                                        it,
-                                        icon = PhosphorIcons.Scissors,
-                                    )
-                                }
-                                if (!careText.isNullOrBlank() || careSymbols?.isEmpty() == false) {
-                                    WashingInstructionsCard(
-                                        value = careText.orEmpty(),
-                                        symbols = careSymbols,
-                                    )
-                                }
-                            }
-                        }
-                    }
+                        ProjectDetailsCard(
+                            detail = detail,
+                            slot = slot,
+                            edit = edit,
+                            stitchSampleImages = stitchSampleImages,
+                            canArchive = canArchive,
+                            onArchived = onArchived,
+                            resolveMediaUrl = resolveMediaUrl,
+                            onOpenImage = openViewerImage,
+                        )
+                    ProjectDetailCard.MATERIALS ->
+                        ProjectMaterialsCard(
+                            detail = detail,
+                            linkedYarns = linkedYarns,
+                            careText = careText,
+                            careSymbols = careSymbols,
+                            slot = slot,
+                            edit = edit,
+                            onYarnClick = onYarnClick,
+                            resolveMediaUrl = resolveMediaUrl,
+                            onOpenImage = openViewerImage,
+                        )
                     ProjectDetailCard.DESCRIPTION ->
-                        ReorderableDetailCard(
-                            title = stringResource(R.string.project_detail_pattern_notes_title),
-                            icon = PhosphorIcons.NotePencil,
-                            onEdit = edit?.let { e -> { e(ProjectEditorFocus.DESCRIPTION) } },
-                            copyText = detail.description,
-                            cardKey = cardKey,
-                            cardIndex = cardIndex,
-                            listState = listState,
-                            orderedKeys = orderedCardKeys,
-                            itemIndexOffset = itemIndexOffset,
-                            reorderState = reorderState,
-                            onMove = moveCard,
-                        ) {
-                            Text(
-                                stringResource(R.string.project_detail_pattern_reference),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("project-pattern-reference"),
-                            )
-                            val description = detail.description
-                            if (description != null) {
-                                ProjectMarkdown(
-                                    value = description,
-                                    resolveMediaUrl = resolveMediaUrl,
-                                    onImageClick = openViewerImage,
-                                )
-                            } else {
-                                Text(
-                                    stringResource(R.string.project_detail_no_description),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                )
-                            }
-                        }
+                        ProjectPatternCard(detail, slot, edit, resolveMediaUrl, openViewerImage)
                     ProjectDetailCard.STEPS ->
-                        ReorderableDetailCard(
-                            title = stringResource(R.string.project_detail_steps_title),
-                            icon = PhosphorIcons.ListNumbers,
-                            cardKey = cardKey,
-                            cardIndex = cardIndex,
-                            listState = listState,
-                            orderedKeys = orderedCardKeys,
-                            itemIndexOffset = itemIndexOffset,
-                            reorderState = reorderState,
-                            onMove = moveCard,
-                        ) {
-                            val sortedSteps =
-                                remember(detail.steps) { detail.steps.sortedBy { it.stepNumber } }
-                            sortedSteps.forEachIndexed { index, step ->
-                                if (index > 0) HorizontalDivider(Modifier.padding(vertical = 12.dp))
-                                // Each step has its own Edit / Copy text menu; Edit opens that
-                                // step.
-                                val stepHeading = "${step.stepNumber}. ${step.title}"
-                                SectionActions(
-                                    what = stepHeading,
-                                    copyText =
-                                        listOfNotNull(stepHeading, step.description)
-                                            .joinToString("\n\n"),
-                                    onEdit =
-                                        edit?.let { e -> { e(ProjectEditorFocus.step(step.id)) } },
-                                ) {
-                                    Text(
-                                        "${step.stepNumber}. ${step.title}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                    )
-                                    step.description?.let {
-                                        ProjectMarkdown(
-                                            value = it,
-                                            resolveMediaUrl = resolveMediaUrl,
-                                            onImageClick = openViewerImage,
-                                            modifier = Modifier.padding(top = 4.dp),
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        ProjectStepsCard(detail, slot, edit, resolveMediaUrl, openViewerImage)
                 }
             }
             if (detail.notes == null && canEdit) {
@@ -1354,7 +906,7 @@ private fun formatTimer(totalSeconds: Long): String {
 }
 
 @Composable
-private fun ProjectMarkdown(
+internal fun ProjectMarkdown(
     value: String,
     resolveMediaUrl: (String?) -> String?,
     onImageClick: (String) -> Unit,
@@ -1492,7 +1044,7 @@ internal fun LinkedEntityRow(
 }
 
 @Composable
-private fun DetailRow(label: String, value: String, icon: ImageVector? = null) {
+internal fun DetailRow(label: String, value: String, icon: ImageVector? = null) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1591,7 +1143,7 @@ private fun ProjectAttachmentsCard(
 
 /** The stitch sample's own pictures, a row under its text. */
 @Composable
-private fun StitchSampleImages(
+internal fun StitchSampleImages(
     images: List<ImageDto>,
     resolveMediaUrl: (String?) -> String?,
     onImageClick: (String) -> Unit,

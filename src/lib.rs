@@ -13,6 +13,7 @@ pub(crate) mod auth_stepup_service;
 pub mod backups;
 pub mod categories;
 pub(crate) mod client_info;
+pub mod client_ip;
 pub mod config;
 pub mod db;
 pub(crate) mod detail_order;
@@ -22,6 +23,7 @@ mod export;
 pub mod frontend;
 pub mod gravatar;
 mod i18n;
+pub mod idempotency;
 pub mod image_import;
 pub mod image_metadata;
 pub(crate) mod impersonation;
@@ -33,6 +35,7 @@ pub mod importer;
 pub mod imports;
 pub(crate) mod instruction_format;
 pub mod legacy_redirects;
+mod limits;
 pub mod local;
 #[cfg(target_os = "android")]
 mod local_jni;
@@ -50,11 +53,13 @@ pub mod passkeys;
 pub mod pre_migrate_backup;
 pub mod projects;
 pub mod pwa;
+pub mod quota;
 pub(crate) mod resource_access;
 mod restore;
 pub(crate) mod search_suggestions;
 pub mod security;
 pub(crate) mod sharing;
+pub mod supervise;
 pub mod sync;
 pub mod trash;
 pub mod url_import;
@@ -212,6 +217,8 @@ fn app_with_services_and_web_root(
             write_guard_state,
             backups::guard_writes,
         ))
+        // Requests that should never run long get a deadline (uploads and imports excepted).
+        .layer(axum::middleware::from_fn(limits::request_timeout))
         // Audit events record which client caused them (administrators only).
         .layer(axum::middleware::from_fn(client_info::record_client))
         .layer(axum::middleware::from_fn(security::security_headers))

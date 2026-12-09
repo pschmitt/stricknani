@@ -78,7 +78,7 @@ constructor(
     private val yarnRepository: YarnRepository,
     private val categoryRepository: CategoryRepository,
     private val mediaUrlResolver: MediaUrlResolver,
-    pendingMutationDao: PendingMutationDao,
+    private val pendingMutationDao: PendingMutationDao,
     private val syncScheduler: SyncScheduler,
     private val updateChecker: UpdateChecker,
     private val appPreferences: AppPreferencesRepository,
@@ -252,7 +252,13 @@ constructor(
 
     fun dismissRefreshFeedback() = refreshController.clearFeedback()
 
-    fun retryFailedMutations() = syncScheduler.replayThenSyncNow()
+    /** Puts writes the server refused back in the queue, then sends everything once more. */
+    fun retryFailedMutations() {
+        viewModelScope.launch {
+            pendingMutationDao.retryFailed()
+            syncScheduler.replayThenSyncNow()
+        }
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

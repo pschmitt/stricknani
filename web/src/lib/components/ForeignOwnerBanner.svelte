@@ -37,42 +37,48 @@
   );
 </script>
 
-<p class="foreign-banner" role="note" data-testid="foreign-owner-banner">
-  <span class="foreign-banner__copy">
-    <strong>
-      <UserSentence template={title} {users} {locale} size="regular" />
-    </strong>
-    <span>{detail}</span>
-  </span>
+<!-- One compact line: whose it is. The explanation stays reachable as a tooltip and for
+     screen readers, but no longer pushes the first photo down. -->
+<p
+  class="foreign-banner"
+  role="note"
+  title={detail}
+  data-testid="foreign-owner-banner"
+>
+  <strong class="foreign-banner__who">
+    <UserSentence template={title} {users} {locale} size="inline" />
+  </strong>
+  <span class="foreign-banner__detail">{detail}</span>
 </p>
 
 <style>
   .foreign-banner {
-    display: flex;
+    display: inline-flex;
+    max-width: 100%;
     align-items: center;
-    gap: 0.75rem;
+    justify-self: start;
+    gap: 0.5rem;
     margin: 0;
     border: 1px solid color-mix(in srgb, var(--accent-strong) 35%, var(--line));
-    border-radius: var(--radius-sm, 12px);
-    padding: 0.65rem 0.9rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
     color: var(--ink);
     background: var(--accent-wash);
+    line-height: 1.3;
   }
 
-  .foreign-banner__copy {
-    display: grid;
+  .foreign-banner__who {
     min-width: 0;
-    gap: 0.1rem;
-    line-height: 1.35;
-  }
-
-  .foreign-banner__copy strong {
-    font-size: 0.98rem;
+    font-size: 0.88rem;
     font-weight: 750;
   }
 
-  .foreign-banner__copy span {
-    color: var(--ink-muted);
-    font-size: 0.86rem;
+  .foreign-banner__detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

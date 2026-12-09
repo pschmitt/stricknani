@@ -473,6 +473,44 @@ well-formed requests with invalid field values; `429` for rate limits (with
 signed-out `GET /session` is the intentional exception: it returns an anonymous
 bootstrap rather than `401`.
 
+## Idempotent creates, quotas and request limits
+
+`POST /projects` and `POST /yarns` accept an optional `Idempotency-Key` request
+header so a client (the Android offline queue) can resend a create after a lost
+response without making a duplicate. Categories are not covered: their names
+are unique, so a resend answers `409`.
+`GET /api/v2/meta` reports `idempotent_create: true` on servers that honour the
+header; older servers ignore it.
+
+- The key is 1 to 128 characters of `A-Z a-z 0-9 _ -`; anything else (or a
+  repeated header) is `400 invalid_idempotency_key`. Without the header every
+  request creates.
+- The key is stored with the new resource in the same transaction. A repeat from
+  the same user, for the same kind (project or yarn), returns the existing
+  resource with the original status (`201`) and body shape; the request body of
+  the repeat is not compared and nothing is changed. Keys of different users
+  never collide, and project and yarn keys are separate.
+- If the resource was deleted or trashed in the meantime, the repeat is
+  `409 idempotency_key_reused`.
+- Keys are forgotten after seven days
+  (`idempotency::purge_expired_idempotency_keys`).
+
+Optional per-user quotas (`USER_ITEM_QUOTA`, `USER_MEDIA_QUOTA_MB`, see
+`docs/rust-nixos.md`) refuse a create with `422 quota_exceeded` (projects and
+yarns) and a media upload with `413 quota_exceeded`. A resend of an already
+created resource is never refused. Clients show their own translated message
+for the code.
+
+Requests that should not run long get a `408 request_timeout` after 60 seconds
+(10 minutes for multipart uploads); imports, OCR, archiving, backups, restores,
+exports and downloads have no deadline. Uploads wait for one of four upload
+slots before their body is read.
+
+`GET /people?q=` finds accounts by the start of the display name and needs at
+least two characters (a shorter non-empty `q` finds no one). Without `q` it
+lists only the people the caller already shares resources with, in either
+direction. Ten per page.
+
 ## Projects API slice
 
 Project routes accept a session or PAT. Cookie-authenticated writes require

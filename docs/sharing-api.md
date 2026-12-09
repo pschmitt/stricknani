@@ -134,10 +134,12 @@ the owner and administrators keep the old behaviour (unknown ids are ignored).
 
 ### People search: `GET /people?q=&page=`
 Any signed-in user. Active accounts other than the caller, ordered by name,
-20 a page: `{"data": {"items": [Person], "page", "per_page": 20, "has_more"}}`.
-`q` (at most 64 characters) is a case-insensitive substring of the display
-name (the part of the email before the `@`, which is what `name` shows).
-Without `q` the whole directory is paged.
+10 a page: `{"data": {"items": [Person], "page", "per_page": 10, "has_more"}}`.
+`q` (at most 64 characters) is a case-insensitive prefix of the display
+name (the part of the email before the `@`, which is what `name` shows) and
+needs at least two characters; a one-character `q` finds no one. Without `q`
+only the people the caller already shares resources with (as owner or as
+recipient) are listed, so the directory cannot be enumerated.
 
 `GET /people/{id}/avatar/{filename}` serves the thumbnail from a `Person`'s
 `avatar_url` to any signed-in user (404 for disabled or unknown accounts).

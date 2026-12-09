@@ -52,6 +52,9 @@
   let yarns = $state<YarnSummary[]>([]);
   let categories = $state<Category[]>([]);
   let searching = $state(false);
+  // Both list calls failed: say so instead of "Nothing matches".
+  let searchFailed = $state(false);
+  let searchAttempt = $state(0);
   let restoreFocusTo: HTMLElement | null = null;
 
   const url = $derived(detectUrl(query));
@@ -161,7 +164,9 @@
   // way; typing is debounced and an older request never overwrites a newer one.
   $effect(() => {
     if (!palette.open || !user) return;
+    void searchAttempt;
     const text = query.trim();
+    searchFailed = false;
     if (detectUrl(text)) {
       projects = [];
       yarns = [];
@@ -185,6 +190,9 @@
               : [];
           yarns =
             yarnResult.status === "fulfilled" ? yarnResult.value.data : [];
+          searchFailed =
+            projectResult.status === "rejected" &&
+            yarnResult.status === "rejected";
           searching = false;
         });
       },
@@ -193,6 +201,8 @@
     return () => {
       clearTimeout(handle);
       controller.abort();
+      // A newer search (or closing) replaces this one: it must not leave the list busy.
+      searching = false;
     };
   });
 
@@ -332,6 +342,18 @@
         aria-label={t("Results", locale)}
         aria-busy={searching}
       >
+        {#if searchFailed}
+          <div class="palette__empty" role="alert">
+            <strong>{t("Something went wrong", locale)}</strong>
+            <button
+              type="button"
+              class="palette__more"
+              onclick={() => (searchAttempt += 1)}
+            >
+              {t("Try again", locale)}
+            </button>
+          </div>
+        {/if}
         {#each groups as group (group.id)}
           <div class="palette__group" role="presentation">
             <span>{groupTitle(group.id, query.trim() === "")}</span>
@@ -379,10 +401,12 @@
             </div>
           {/each}
         {:else}
-          <div class="palette__empty">
-            <strong>{t("Nothing matches", locale)}</strong>
-            <span>{t("Try fewer words, or a part of a name.", locale)}</span>
-          </div>
+          {#if !searchFailed}
+            <div class="palette__empty">
+              <strong>{t("Nothing matches", locale)}</strong>
+              <span>{t("Try fewer words, or a part of a name.", locale)}</span>
+            </div>
+          {/if}
         {/each}
       </div>
       <div class="palette__foot" aria-hidden="true">

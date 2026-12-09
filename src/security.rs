@@ -301,7 +301,8 @@ pub async fn security_headers(request: axum::extract::Request, next: Next) -> Re
                 .parse()
                 .expect("static cache header is valid"),
         );
-    } else if !preserve_pwa_cache {
+    } else if !preserve_pwa_cache && !headers.contains_key(header::CACHE_CONTROL) {
+        // A handler that chose its own policy (media: private, revalidated) keeps it.
         headers.insert(
             header::CACHE_CONTROL,
             "private, no-store"

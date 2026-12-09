@@ -1,5 +1,9 @@
 import type { WashingSymbols } from "#lib/components/washing-symbols.ts";
 import type { YarnWrite } from "../yarns/yarn-api.ts";
+import {
+  optionalText,
+  parseNonnegativeInteger,
+} from "../editor/field-helpers.ts";
 import { msg, t } from "#lib/i18n.svelte.ts";
 import type {
   ImportPreview,
@@ -260,18 +264,6 @@ function formatExtra(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-function parseNonnegativeInteger(value: string): number | null {
-  const trimmed = value.trim();
-  if (!/^\d+$/.test(trimmed)) return null;
-  const parsed = Number(trimmed);
-  return Number.isSafeInteger(parsed) ? parsed : null;
-}
-
-function optionalText(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed || null;
 }
 
 /** Review state for a yarn import (the "From a link" yarn flow). */

@@ -52,4 +52,31 @@ describe("routeParent", () => {
   ])("has no parent for unmapped route %s", (pathname, basePath) => {
     expect(routeParent(pathname, basePath)).toBeNull();
   });
+
+  it.each([
+    ["/app/create", "/app/more"],
+    ["/app/categories", "/app/more"],
+    ["/app/gauge", "/app/more"],
+    ["/app/account", "/app/more"],
+    ["/app/delete-account", "/app/more"],
+    ["/app/admin/users", "/app/more"],
+    ["/app/admin/audit", "/app/more"],
+    ["/app/admin/backups", "/app/more"],
+    ["/app/admin/audit/123", "/app/admin/audit"],
+    ["/app/projects/42", "/app/projects"],
+  ])("on a phone maps %s to %s", (pathname, expected) => {
+    expect(routeParent(pathname, "/app", null, true)).toBe(expected);
+  });
+
+  it.each([["/app/more"], ["/app/projects"], ["/app/yarns"], ["/app"]])(
+    "keeps the top-level section %s chevron-free on a phone",
+    (pathname) => {
+      expect(routeParent(pathname, "/app", null, true)).toBeNull();
+    },
+  );
+
+  it("leaves the pages reached from the rail without a parent on a wide screen", () => {
+    for (const pathname of ["/app/categories", "/app/gauge", "/app/account"])
+      expect(routeParent(pathname, "/app")).toBeNull();
+  });
 });

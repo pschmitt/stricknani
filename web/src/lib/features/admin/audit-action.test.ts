@@ -20,6 +20,8 @@ describe("auditActionPresentation", () => {
     ["photo_deleted", "action-delete", "Photo deleted"],
     ["photo_promoted", "action-update", "Cover photo changed"],
     ["title_image_promoted", "action-update", "Title image changed"],
+    ["account_enabled", "action-create", "Account enabled"],
+    ["account_disabled", "action-remove", "Account disabled"],
     ["impersonation_started", "action-default", "Impersonation started"],
     ["impersonation_stopped", "action-default", "Impersonation stopped"],
     ["trashed", "trash", "Moved to trash"],

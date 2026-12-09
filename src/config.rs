@@ -42,11 +42,16 @@ pub struct Config {
     /// Maximum lifetime for PATs minted from OIDC login.
     pub oidc_pat_ttl_seconds: u64,
     pub trusted_hosts: TrustedHosts,
+    /// Reverse proxies whose `X-Forwarded-For` / `X-Real-IP` headers are believed
+    /// (`TRUSTED_PROXIES`); empty trusts no header and keys limits on the TCP peer.
+    pub trusted_proxies: crate::client_ip::TrustedProxies,
     /// The Android app allowed to open this server's links (App Links), when configured.
     pub android_app_links: Option<crate::app_links::AppLinks>,
     /// Passkey (WebAuthn) relying-party settings; `None` when passkeys are off or the instance
     /// has no DNS name.
     pub passkeys: Option<crate::passkeys::PasskeyConfig>,
+    /// Optional per-user quotas (`USER_MEDIA_QUOTA_MB`, `USER_ITEM_QUOTA`); unset is unlimited.
+    pub quotas: crate::quota::Quotas,
 }
 
 impl fmt::Debug for Config {
@@ -131,6 +136,15 @@ impl Config {
             }
         };
 
+        let trusted_proxies = match get("TRUSTED_PROXIES") {
+            Some(value) => crate::client_ip::TrustedProxies::parse(&value).map_err(|_| {
+                ConfigError(
+                    "TRUSTED_PROXIES must be a comma-separated list of IP addresses, CIDR ranges or loopback",
+                )
+            })?,
+            None => crate::client_ip::TrustedProxies::default(),
+        };
+
         let port = get("BIND_PORT")
             .or_else(|| get("PORT"))
             .map(|value| {
@@ -160,6 +174,16 @@ impl Config {
             Some("true" | "1") => true,
             _ => return Err(ConfigError("WAYBACK_ENABLED must be true or false")),
         };
+        let quotas = crate::quota::Quotas::new(
+            positive_limit(
+                get("USER_MEDIA_QUOTA_MB"),
+                "USER_MEDIA_QUOTA_MB must be a positive integer",
+            )?,
+            positive_limit(
+                get("USER_ITEM_QUOTA"),
+                "USER_ITEM_QUOTA must be a positive integer",
+            )?,
+        );
         let android_app_links = crate::app_links::AppLinks::parse(
             get("ANDROID_APP_PACKAGE").as_deref(),
             get("ANDROID_APP_LINK_FINGERPRINTS").as_deref(),
@@ -267,9 +291,27 @@ impl Config {
             oidc,
             oidc_pat_ttl_seconds,
             trusted_hosts,
+            trusted_proxies,
             android_app_links,
             passkeys,
+            quotas,
         })
+    }
+}
+
+/// An optional positive integer setting; an empty value counts as unset.
+fn positive_limit(
+    value: Option<String>,
+    message: &'static str,
+) -> Result<Option<u64>, ConfigError> {
+    match value.as_deref().map(str::trim) {
+        None | Some("") => Ok(None),
+        Some(text) => text
+            .parse::<u64>()
+            .ok()
+            .filter(|number| *number > 0)
+            .map(Some)
+            .ok_or(ConfigError(message)),
     }
 }
 
@@ -624,6 +666,31 @@ mod tests {
         .expect("loopback defaults are safe");
         assert!(config.trusted_hosts.allows_host("localhost:7674"));
         assert!(!config.trusted_hosts.allows_host("localhost.attacker.test"));
+    }
+
+    #[test]
+    fn trusted_proxies_default_to_none_and_reject_garbage() {
+        let base = [
+            ("STRICKNANI_DATABASE_URL", "sqlite:/tmp/rust.db"),
+            ("STRICKNANI_MEDIA_ROOT", "/tmp/rust-media"),
+        ];
+        assert!(parse(&base).unwrap().trusted_proxies.is_empty());
+        let mut values = base.to_vec();
+        values.push(("TRUSTED_PROXIES", "loopback,10.0.0.0/8"));
+        let config = parse(&values).unwrap();
+        assert!(
+            config
+                .trusted_proxies
+                .contains("127.0.0.1".parse().unwrap())
+        );
+        assert!(
+            !config
+                .trusted_proxies
+                .contains("192.0.2.1".parse().unwrap())
+        );
+        let mut values = base.to_vec();
+        values.push(("TRUSTED_PROXIES", "not-an-address"));
+        assert!(parse(&values).is_err());
     }
 
     #[test]

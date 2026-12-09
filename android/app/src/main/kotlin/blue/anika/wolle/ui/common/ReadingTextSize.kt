@@ -93,7 +93,10 @@ fun TextSizeMenuSection(step: Int, onStepChange: (Int) -> Unit) {
                             contentDescription = smaller
                         },
                 ) {
-                    Text("A−", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.text_size_smaller_label),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                 }
                 Box(Modifier.widthIn(min = 56.dp), contentAlignment = Alignment.Center) {
                     Text(
@@ -110,7 +113,10 @@ fun TextSizeMenuSection(step: Int, onStepChange: (Int) -> Unit) {
                             contentDescription = larger
                         },
                 ) {
-                    Text("A+", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.text_size_larger_label),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                 }
             }
         }

@@ -18,6 +18,8 @@ import blue.anika.wolle.data.onboarding.QrConfigCodec
 import blue.anika.wolle.data.onboarding.RegistrationClient
 import blue.anika.wolle.data.onboarding.RegistrationError
 import blue.anika.wolle.data.onboarding.RegistrationException
+import blue.anika.wolle.data.onboarding.ServerUrlPolicy
+import blue.anika.wolle.data.onboarding.ServerUrlSecurity
 import blue.anika.wolle.data.passkey.PasskeyFailure
 import blue.anika.wolle.data.passkey.PasskeyHost
 import blue.anika.wolle.data.passkey.PasskeyService
@@ -202,6 +204,13 @@ constructor(
                 )
             return
         }
+        if (ServerUrlPolicy.classify(serverUrl) == ServerUrlSecurity.PublicCleartext) {
+            _uiState.value =
+                OnboardingUiState.Error(
+                    context.getString(R.string.onboarding_error_cleartext_public)
+                )
+            return
+        }
         _uiState.value = OnboardingUiState.Validating
         viewModelScope.launch {
             validator
@@ -312,6 +321,8 @@ constructor(
                 trimmed.isEmpty() -> R.string.onboarding_error_missing_url
                 trimmed.trimEnd('/').toHttpUrlOrNull() == null ->
                     R.string.onboarding_error_malformed_url
+                ServerUrlPolicy.classify(trimmed) == ServerUrlSecurity.PublicCleartext ->
+                    R.string.onboarding_error_cleartext_public
                 else -> null
             }
         if (problem != null) {

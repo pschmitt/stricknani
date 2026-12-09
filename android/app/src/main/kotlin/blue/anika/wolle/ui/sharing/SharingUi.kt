@@ -358,14 +358,28 @@ fun SharingSheet(
                     !search.loading &&
                     search.resultsFor == search.query &&
                     candidates.isEmpty() &&
-                    !search.failed
+                    !search.failed &&
+                    !search.needsMoreLetters
             ) {
                 item(key = "none") {
                     Text(
-                        stringResource(R.string.sharing_people_none),
+                        stringResource(
+                            if (search.query.isBlank()) R.string.sharing_people_no_contacts
+                            else R.string.sharing_people_none
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+            }
+            if (picked == null && search.needsMoreLetters) {
+                item(key = "hint") {
+                    Text(
+                        stringResource(R.string.sharing_people_min_letters),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp).testTag("people-min-letters"),
                     )
                 }
             }

@@ -1,4 +1,5 @@
 import { t } from "#lib/i18n.svelte.ts";
+import { optionalText } from "../editor/field-helpers.ts";
 import type {
   ProjectStepWrite,
   ProjectWrite,
@@ -184,9 +185,4 @@ function unattachedNotes(
     lines.push(`${prefix}: ${label}${asset.url}`);
   }
   return lines.join("\n");
-}
-
-function optionalText(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed || null;
 }

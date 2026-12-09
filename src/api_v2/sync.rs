@@ -307,29 +307,33 @@ async fn load_project_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut project_responses = Vec::with_capacity(ids.len());
-    for id in ids {
-        match projects::load_project_with_tag_policy(
-            &state.app,
-            owner_id,
-            *id,
-            projects::TagPolicy::PreserveLabels,
-        )
+    let mut by_id = projects::load_projects_with_tag_policy(
+        &state.app,
+        owner_id,
+        ids,
+        projects::TagPolicy::PreserveLabels,
+    )
+    .await
+    .map_err(|_| ProjectionError::Internal)?;
+    // Keep the page order; ids the caller can no longer open are skipped.
+    let loaded: Vec<_> = ids.iter().filter_map(|id| by_id.remove(id)).collect();
+    // One media query for the whole page instead of one per project.
+    let pairs: Vec<(i64, i64)> = loaded
+        .iter()
+        .map(|project| {
+            (
+                project.id,
+                project.owner.as_ref().map_or(owner_id, |owner| owner.id),
+            )
+        })
+        .collect();
+    let mut media = crate::media::project_media_v2_batch(&state.app.pool, &pairs)
         .await
-        {
-            Ok(Some(project)) => {
-                let (images, attachments, preview_url) = crate::media::project_media_v2(
-                    &state.app.pool,
-                    project.owner.as_ref().map_or(owner_id, |owner| owner.id),
-                    project.id,
-                )
-                .await
-                .map_err(|_| ProjectionError::Internal)?;
-                project_responses.push((project, images, attachments, preview_url));
-            }
-            Ok(None) => {}
-            Err(_) => return Err(ProjectionError::Internal),
-        }
+        .map_err(|_| ProjectionError::Internal)?;
+    let mut project_responses = Vec::with_capacity(loaded.len());
+    for project in loaded {
+        let (images, attachments, preview_url) = media.remove(&project.id).unwrap_or_default();
+        project_responses.push((project, images, attachments, preview_url));
     }
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
@@ -363,29 +367,31 @@ async fn load_yarn_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut yarn_responses = Vec::with_capacity(ids.len());
-    for id in ids {
-        match yarns::load_for_owner(
-            &state.app,
-            owner_id,
-            *id,
-            crate::resource_access::Surface::V2,
-        )
+    let mut by_id = yarns::load_yarns_for_owner(
+        &state.app,
+        owner_id,
+        ids,
+        crate::resource_access::Surface::V2,
+    )
+    .await
+    .map_err(|_| ProjectionError::Internal)?;
+    let loaded: Vec<_> = ids.iter().filter_map(|id| by_id.remove(id)).collect();
+    let pairs: Vec<(i64, i64)> = loaded
+        .iter()
+        .map(|yarn| {
+            (
+                yarn.id,
+                yarn.owner.as_ref().map_or(owner_id, |owner| owner.id),
+            )
+        })
+        .collect();
+    let mut media = crate::media::yarn_photos_v2_batch(&state.app.pool, &pairs)
         .await
-        {
-            Ok(Some(yarn)) => {
-                let (photos, preview_url) = crate::media::yarn_photos_v2(
-                    &state.app.pool,
-                    yarn.owner.as_ref().map_or(owner_id, |owner| owner.id),
-                    yarn.id,
-                )
-                .await
-                .map_err(|_| ProjectionError::Internal)?;
-                yarn_responses.push((yarn, photos, preview_url));
-            }
-            Ok(None) => {}
-            Err(_) => return Err(ProjectionError::Internal),
-        }
+        .map_err(|_| ProjectionError::Internal)?;
+    let mut yarn_responses = Vec::with_capacity(loaded.len());
+    for yarn in loaded {
+        let (photos, preview_url) = media.remove(&yarn.id).unwrap_or_default();
+        yarn_responses.push((yarn, photos, preview_url));
     }
     tokio::task::spawn_blocking(move || {
         let _permit = permit;

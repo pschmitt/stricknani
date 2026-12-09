@@ -13,8 +13,9 @@ use stricknani_server::error_reporting::ErrorReportingSettings;
 use stricknani_server::importer::{ImportOptions, import_snapshot};
 use stricknani_server::operator_avatar;
 use stricknani_server::security;
+use stricknani_server::supervise::{Next, spawn_supervised};
 
-const HELP: &str = "stricknani-server\n\nUSAGE:\n    stricknani-server [serve]\n    stricknani-server health-check\n    stricknani-server create-user EMAIL\n    stricknani-server create-admin EMAIL\n    stricknani-server disable-user EMAIL\n    stricknani-server delete-user EMAIL\n    stricknani-server set-avatar EMAIL PATH\n    stricknani-server clear-avatar EMAIL\n    stricknani-server revoke-token ID\n    stricknani-server import-snapshot --source-db PATH --source-media PATH --destination DIR\n    stricknani-server regenerate-thumbnails\n\nhealth-check probes only the local /healthz endpoint with a three-second timeout.\ncreate-user and create-admin read the password from standard input. set-avatar stores the image file at PATH (validated and resized like an app upload) as the avatar of an active user; clear-avatar removes it. delete-user permanently deletes an account (active or disabled) with its projects, yarns, photos and history, like Delete account in the app. import-snapshot imports only a copied, self-contained legacy snapshot. regenerate-thumbnails rewrites every photo's thumbnail and stored size from its original, upright per its EXIF orientation.\n\nREQUIRED ENVIRONMENT FOR SERVING AND ACCOUNT COMMANDS:\n    STRICKNANI_DATABASE_URL  SQLite database URL\n    STRICKNANI_MEDIA_ROOT    Absolute path for uploaded media\n\nOPTIONAL ENVIRONMENT:\n    BIND_HOST          IP address to listen on (default: 127.0.0.1)\n    BIND_PORT          Port to listen on (default: PORT, then 7674)\n    PORT               Fallback port\n    PASSKEYS_ENABLED   Set false to turn passkey sign-in off (default: on when TRUSTED_HOSTS has a DNS name)\n    PASSKEY_RP_ID      Passkey relying-party ID: a trusted host or a parent domain of one (default: the first trusted DNS name)\n    WEB_ROOT           Directory of the built web app served under /app/\n    TRUSTED_HOSTS      Comma-separated exact public host names or authorities\n    SESSION_COOKIE_SECURE  Set true for non-loopback listeners behind HTTPS\n    STRICKNANI_SENTRY_DSN_FILE   File holding a Sentry DSN (or STRICKNANI_SENTRY_DSN); error reporting is off without one\n    STRICKNANI_SENTRY_ENVIRONMENT  Sentry environment name (default: production)\n    STRICKNANI_SENTRY_TRACES_SAMPLE_RATE  Performance trace sample rate, 0 to 1 (default: 0)\n    STRICKNANI_PUSH_SUBJECT  Web Push (VAPID) contact, a mailto: or https: URI (default: the project page)\n    STRICKNANI_BACKUP_DIR  Directory the admin Backups view lists and restores from (default: backups next to the database file)\n    STRICKNANI_RESTORE_AUTO_RESTART  Set false to keep serving after a restore is staged instead of exiting for a restart (default: true)\n";
+const HELP: &str = "stricknani-server\n\nUSAGE:\n    stricknani-server [serve]\n    stricknani-server health-check\n    stricknani-server create-user EMAIL\n    stricknani-server create-admin EMAIL\n    stricknani-server disable-user EMAIL\n    stricknani-server delete-user EMAIL\n    stricknani-server set-avatar EMAIL PATH\n    stricknani-server clear-avatar EMAIL\n    stricknani-server revoke-token ID\n    stricknani-server import-snapshot --source-db PATH --source-media PATH --destination DIR\n    stricknani-server regenerate-thumbnails\n\nhealth-check probes only the local /healthz endpoint with a three-second timeout.\ncreate-user and create-admin read the password from standard input. set-avatar stores the image file at PATH (validated and resized like an app upload) as the avatar of an active user; clear-avatar removes it. delete-user permanently deletes an account (active or disabled) with its projects, yarns, photos and history, like Delete account in the app. import-snapshot imports only a copied, self-contained legacy snapshot. regenerate-thumbnails rewrites every photo's thumbnail and stored size from its original, upright per its EXIF orientation.\n\nREQUIRED ENVIRONMENT FOR SERVING AND ACCOUNT COMMANDS:\n    STRICKNANI_DATABASE_URL  SQLite database URL\n    STRICKNANI_MEDIA_ROOT    Absolute path for uploaded media\n\nOPTIONAL ENVIRONMENT:\n    BIND_HOST          IP address to listen on (default: 127.0.0.1)\n    BIND_PORT          Port to listen on (default: PORT, then 7674)\n    PORT               Fallback port\n    PASSKEYS_ENABLED   Set false to turn passkey sign-in off (default: on when TRUSTED_HOSTS has a DNS name)\n    PASSKEY_RP_ID      Passkey relying-party ID: a trusted host or a parent domain of one (default: the first trusted DNS name)\n    WEB_ROOT           Directory of the built web app served under /app/\n    TRUSTED_HOSTS      Comma-separated exact public host names or authorities\n    TRUSTED_PROXIES    Comma-separated IPs, CIDR ranges or loopback of reverse proxies whose X-Forwarded-For / X-Real-IP are trusted for rate limits and audit (default: none)\n    SESSION_COOKIE_SECURE  Set true for non-loopback listeners behind HTTPS\n    STRICKNANI_SENTRY_DSN_FILE   File holding a Sentry DSN (or STRICKNANI_SENTRY_DSN); error reporting is off without one\n    STRICKNANI_SENTRY_ENVIRONMENT  Sentry environment name (default: production)\n    STRICKNANI_SENTRY_TRACES_SAMPLE_RATE  Performance trace sample rate, 0 to 1 (default: 0)\n    STRICKNANI_PUSH_SUBJECT  Web Push (VAPID) contact, a mailto: or https: URI (default: the project page)\n    STRICKNANI_BACKUP_DIR  Directory the admin Backups view lists and restores from (default: backups next to the database file)\n    STRICKNANI_RESTORE_AUTO_RESTART  Set false to keep serving after a restore is staged instead of exiting for a restart (default: true)\n";
 
 fn main() -> ExitCode {
     if std::env::args_os()
@@ -300,6 +301,7 @@ async fn serve() -> Result<(), &'static str> {
         .with_secure_cookies(config.secure_cookies)
         .with_signup_enabled(config.signup_enabled)
         .with_archive_enabled(config.archive_enabled)
+        .with_quotas(config.quotas)
         .with_ocr_enabled(config.ocr_enabled)
         .with_gravatar(stricknani_server::gravatar::GravatarSettings::enabled(
             config.gravatar_enabled,
@@ -333,10 +335,13 @@ async fn serve() -> Result<(), &'static str> {
     let listener = tokio::net::TcpListener::bind(config.bind_address)
         .await
         .map_err(|_| "cannot bind server address")?;
+    // Every background loop runs under the supervisor: an iteration that panics is logged and
+    // reported, and the loop carries on instead of dying silently.
     let cleanup_state = state.clone();
-    let cleanup = tokio::spawn(async move {
-        loop {
-            if stricknani_server::media::cleanup_pending(&cleanup_state)
+    let cleanup = spawn_supervised("media.cleanup", Duration::from_secs(30), move || {
+        let state = cleanup_state.clone();
+        async move {
+            if stricknani_server::media::cleanup_pending(&state)
                 .await
                 .is_err()
             {
@@ -347,27 +352,43 @@ async fn serve() -> Result<(), &'static str> {
                     "media.cleanup.failed"
                 );
             }
-            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+            Next::Wait
         }
     });
     // Trashed projects and yarns are destroyed after the retention period
-    // (see stricknani_server::trash).
+    // (see stricknani_server::trash); dead token rows and expired idempotency keys go along
+    // with them.
     let trash_pool = state.pool.clone();
-    let trash_purge = tokio::spawn(async move {
-        loop {
-            match stricknani_server::trash::purge_expired(&trash_pool, chrono::Utc::now()).await {
+    let trash_purge = spawn_supervised("trash.purge", Duration::from_secs(60 * 60), move || {
+        let pool = trash_pool.clone();
+        async move {
+            match stricknani_server::trash::purge_expired(&pool, chrono::Utc::now()).await {
                 Ok(0) => {}
                 Ok(purged) => {
                     tracing::info!(component = "trash", purged, "trash.purged");
                     // More may be due: sweep again without waiting.
-                    continue;
+                    return Next::Again;
                 }
                 Err(_) => {
                     sentry::capture_message("trash.purge.failed", sentry::Level::Error);
                     tracing::warn!(component = "trash", "trash.purge.failed");
                 }
             }
-            tokio::time::sleep(std::time::Duration::from_secs(60 * 60)).await;
+            if stricknani_server::auth::purge_dead_tokens(&pool, chrono::Utc::now().timestamp())
+                .await
+                .is_err()
+            {
+                sentry::capture_message("tokens.purge.failed", sentry::Level::Error);
+                tracing::warn!(component = "auth", "tokens.purge.failed");
+            }
+            if stricknani_server::idempotency::purge_expired_idempotency_keys(&pool)
+                .await
+                .is_err()
+            {
+                sentry::capture_message("idempotency.purge.failed", sentry::Level::Error);
+                tracing::warn!(component = "idempotency", "idempotency.purge.failed");
+            }
+            Next::Wait
         }
     });
     // Imports that were running when the server stopped never finish: mark them failed.
@@ -382,35 +403,47 @@ async fn serve() -> Result<(), &'static str> {
     }
     // Web Push timer reminders (see stricknani_server::web_push).
     let push_pool = state.pool.clone();
-    let push_sender =
+    let push_sender = Arc::new(
         stricknani_server::web_push::Sender::new(std::env::var("STRICKNANI_PUSH_SUBJECT").ok())
-            .map_err(|_| "cannot initialize web push")?;
-    let push_worker = tokio::spawn(async move {
-        loop {
+            .map_err(|_| "cannot initialize web push")?,
+    );
+    let push_worker = spawn_supervised("push", Duration::from_secs(30), move || {
+        let pool = push_pool.clone();
+        let sender = push_sender.clone();
+        async move {
             let now = chrono::Utc::now().timestamp();
-            if stricknani_server::web_push::deliver_due(&push_pool, &push_sender, now)
+            if stricknani_server::web_push::deliver_due(&pool, &sender, now)
                 .await
                 .is_err()
             {
                 sentry::capture_message("push.reminders.failed", sentry::Level::Error);
                 tracing::warn!(component = "push", "push.reminders.failed");
             }
-            // Finished imports waiting for review (see stricknani_server::import_drafts).
-            if stricknani_server::import_drafts::deliver_finished(&push_pool, &push_sender, now)
+            // Finished imports waiting for review (see stricknani_server::import_drafts);
+            // imports whose task vanished without a result are failed first.
+            if stricknani_server::import_drafts::fail_stale(&pool, now)
+                .await
+                .is_err()
+            {
+                tracing::warn!(component = "imports", "imports.stale_cleanup_failed");
+            }
+            if stricknani_server::import_drafts::deliver_finished(&pool, &sender, now)
                 .await
                 .is_err()
             {
                 sentry::capture_message("push.imports.failed", sentry::Level::Error);
                 tracing::warn!(component = "push", "push.imports.failed");
             }
-            tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+            Next::Wait
         }
     });
     let archive_worker = config.archive_enabled.then(|| {
         let pool = state.pool.clone();
-        tokio::spawn(async move {
-            let client = stricknani_server::wayback::WaybackClient::new(true);
-            loop {
+        let client = Arc::new(stricknani_server::wayback::WaybackClient::new(true));
+        spawn_supervised("archive", Duration::from_secs(30), move || {
+            let pool = pool.clone();
+            let client = client.clone();
+            async move {
                 if stricknani_server::archive_jobs::process_one(&pool, &client)
                     .await
                     .is_err()
@@ -418,7 +451,7 @@ async fn serve() -> Result<(), &'static str> {
                     sentry::capture_message("archive.job.failed", sentry::Level::Error);
                     tracing::warn!(component = "archive", "archive.job.failed");
                 }
-                tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                Next::Wait
             }
         })
     });
@@ -456,6 +489,8 @@ async fn serve() -> Result<(), &'static str> {
     } else {
         app
     };
+    // Behind a reverse proxy, limits and audit entries must see the client, not the proxy.
+    let app = stricknani_server::client_ip::with_trusted_proxies(app, config.trusted_proxies);
     let app = security::with_host_validation(app, config.trusted_hosts.clone());
     let result = axum::serve(
         listener,
@@ -564,15 +599,7 @@ async fn disable_user(email: &str) -> Result<(), &'static str> {
     let pool = db::connect(&config.database_url)
         .await
         .map_err(|_| "cannot initialize Rust database")?;
-    let normalized_email = email.trim().to_lowercase();
-    let result = sqlx::query("UPDATE users SET active = 0 WHERE email = ?")
-        .bind(normalized_email)
-        .execute(&pool)
-        .await
-        .map_err(|_| "cannot disable user")?;
-    if result.rows_affected() == 0 {
-        return Err("cannot disable user");
-    }
+    stricknani_server::operator_account::disable_user(&pool, email).await?;
 
     println!("user disabled");
     Ok(())

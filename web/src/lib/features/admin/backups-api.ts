@@ -1,4 +1,5 @@
 import { apiRequest, type SessionData } from "#lib/api.ts";
+import { t } from "#lib/i18n.svelte.ts";
 import { avatarPath } from "#lib/user-label.ts";
 
 /**
@@ -109,7 +110,7 @@ const optionalText = (value: unknown): string | null =>
   typeof value === "string" ? value : null;
 
 function invalid(): Error {
-  return new Error("The server sent an unexpected backups response.");
+  return new Error(t("The server returned an unexpected response."));
 }
 
 function parseCounts(value: unknown): BackupCounts | null {

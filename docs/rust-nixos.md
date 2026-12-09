@@ -47,6 +47,17 @@ the Android app. Leave it off for a private instance.
 builds that may open this instance's links (Android App Links, served as
 `/.well-known/assetlinks.json`).
 
+`trustedProxies` sets `TRUSTED_PROXIES`: the reverse proxies whose
+`X-Forwarded-For` / `X-Real-IP` headers the server believes (IP addresses, CIDR
+ranges or `loopback`). Login rate limits, passkey and signup limits and the
+audit log key on the client address. Behind a proxy on the same host every
+connection comes from `127.0.0.1`, so without it five failed sign-ins by anyone
+would lock out everybody. The default is `[ "loopback" ]` when `nginx.enable`
+is set (the module's nginx sends the forwarded headers) and `[ ]` otherwise.
+The server takes the rightmost forwarded address that is not itself a trusted
+proxy, so a client cannot choose its own address by sending the header.
+Headers from any other peer are ignored. An empty list keeps the TCP peer.
+
 `passkeys.enable` (default `true`) sets `PASSKEYS_ENABLED`, and `passkeys.rpId`
 (default `null`) sets `PASSKEY_RP_ID`; see [Passkeys](install.md#passkeys). The
 same `android.appLinkFingerprints` also let the Android app use the web
@@ -189,6 +200,17 @@ Restoring an archive can add the media files that are missing
 restore the server's data epoch (`data_epoch` in `GET /api/v2/meta`) changes,
 and the web and Android apps discard their caches and queued offline changes:
 changes made on a device but not yet synced are lost.
+
+## Per-user quotas
+
+Both limits are optional and off by default (unlimited). A create or upload
+over the limit is refused with `quota_exceeded` (`422` for items, `413` for
+media); the check runs in the same transaction as the insert.
+
+| NixOS option | Environment variable | Meaning |
+| --- | --- | --- |
+| `quotas.mediaMegabytes` | `USER_MEDIA_QUOTA_MB` | Most media (photos and attachments) one account may store, in MB. |
+| `quotas.items` | `USER_ITEM_QUOTA` | Most projects plus yarns one account may own; trashed items do not count. |
 
 ## Web Push
 

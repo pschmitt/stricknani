@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   blankProjectDraft,
   projectDraftFromDetail,
+  parseStoredProjectDraft,
   projectWriteFromDraft,
+  serializeProjectDraft,
   validateProjectDraft,
 } from "./project-editor-state";
 import type { ProjectDetail } from "./project-api";
@@ -161,5 +163,43 @@ describe("project editor draft conversion", () => {
     draft.link = "https://example.test/pattern";
     draft.steps[0]!.title = "Cast on";
     expect(validateProjectDraft(draft)).toEqual({});
+  });
+});
+
+describe("stored project drafts", () => {
+  it("round-trips a draft without its per-session step keys", () => {
+    const draft = projectDraftFromDetail(project, () => 9);
+    draft.steps = [
+      ...draft.steps,
+      { key: 12, title: "Cast on", description: "Use a long tail." },
+    ];
+    const stored: unknown = JSON.parse(
+      JSON.stringify(serializeProjectDraft(draft)),
+    );
+    expect(JSON.stringify(stored)).not.toContain('"key"');
+    const restored = parseStoredProjectDraft(stored);
+    expect(restored).not.toBeNull();
+    expect(restored?.name).toBe(draft.name);
+    expect(restored?.tags).toEqual(draft.tags);
+    expect(restored?.steps.map((step) => step.title)).toEqual(
+      draft.steps.map((step) => step.title),
+    );
+    expect(restored?.steps.at(-1)?.description).toBe("Use a long tail.");
+  });
+
+  it("rejects values that do not look like a draft", () => {
+    const good = serializeProjectDraft(blankProjectDraft()) as Record<
+      string,
+      unknown
+    >;
+    expect(parseStoredProjectDraft(good)).not.toBeNull();
+    expect(parseStoredProjectDraft({ ...good, name: 4 })).toBeNull();
+    expect(parseStoredProjectDraft({ ...good, status: "nope" })).toBeNull();
+    expect(parseStoredProjectDraft({ ...good, tags: [1] })).toBeNull();
+    expect(
+      parseStoredProjectDraft({ ...good, steps: [{ title: 1 }] }),
+    ).toBeNull();
+    expect(parseStoredProjectDraft(null)).toBeNull();
+    expect(parseStoredProjectDraft("draft")).toBeNull();
   });
 });

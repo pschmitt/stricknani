@@ -201,8 +201,8 @@ internal constructor(
         api.setActive(id, SetUserActiveRequest(active)).data
     }
 
-    suspend fun resetPassword(id: Long, newPassword: String) {
-        call { api.resetPassword(id, ResetPasswordRequest(newPassword)) }
+    suspend fun resetPassword(id: Long, newPassword: String, enablePassword: Boolean = false) {
+        call { api.resetPassword(id, ResetPasswordRequest(newPassword, enablePassword)) }
     }
 
     private suspend fun <T> call(block: suspend () -> T): T =

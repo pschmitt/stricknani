@@ -966,22 +966,66 @@ pub async fn purge_expired_before(
              AND kind = 'photo' ORDER BY deleted_at LIMIT ?2",
         ),
     ] {
-        let ids = sqlx::query_scalar::<_, i64>(select)
-            .bind(&cutoff)
-            .bind(PURGE_BATCH)
-            .fetch_all(pool)
-            .await?;
-        for id in ids {
-            let mut tx = crate::db::begin_write(pool).await?;
-            if purge_in(&mut tx, kind, id, None).await? {
-                tx.commit().await?;
-                purged += 1;
-            } else {
-                tx.rollback().await?;
+        // Items that failed (or were not purgeable) in this sweep. They sort first again, so
+        // the query asks for that many extra rows and the sweep pages past them; later items
+        // are still purged however many keep failing.
+        let mut skipped = std::collections::HashSet::<i64>::new();
+        loop {
+            let limit = PURGE_BATCH + i64::try_from(skipped.len()).unwrap_or(0);
+            let ids = match sqlx::query_scalar::<_, i64>(select)
+                .bind(&cutoff)
+                .bind(limit)
+                .fetch_all(pool)
+                .await
+            {
+                Ok(ids) => ids,
+                Err(_) => {
+                    report_purge_failure("list");
+                    break;
+                }
+            };
+            let exhausted = i64::try_from(ids.len()).unwrap_or(i64::MAX) < limit;
+            let fresh = ids
+                .into_iter()
+                .filter(|id| !skipped.contains(id))
+                .collect::<Vec<_>>();
+            if fresh.is_empty() {
+                break;
+            }
+            for id in fresh {
+                match purge_one(pool, kind, id).await {
+                    Ok(true) => purged += 1,
+                    Ok(false) => {
+                        skipped.insert(id);
+                    }
+                    Err(_) => {
+                        report_purge_failure("item");
+                        skipped.insert(id);
+                    }
+                }
+            }
+            if exhausted {
+                break;
             }
         }
     }
     Ok(purged)
+}
+
+async fn purge_one(pool: &SqlitePool, kind: TrashKind, id: i64) -> Result<bool, sqlx::Error> {
+    let mut tx = crate::db::begin_write(pool).await?;
+    if purge_in(&mut tx, kind, id, None).await? {
+        tx.commit().await?;
+        Ok(true)
+    } else {
+        tx.rollback().await?;
+        Ok(false)
+    }
+}
+
+fn report_purge_failure(stage: &'static str) {
+    sentry::capture_message("trash.purge.item_failed", sentry::Level::Error);
+    tracing::warn!(component = "trash", stage, "trash.purge.item_failed");
 }
 
 #[cfg(test)]

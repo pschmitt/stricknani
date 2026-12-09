@@ -1,5 +1,6 @@
 <script lang="ts">
   import SharedButton from "#lib/components/Button.svelte";
+  import { formatDate as formatDateValue } from "#lib/format.ts";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { onDestroy } from "svelte";
@@ -242,12 +243,7 @@
   }
 
   function formatDate(value: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.valueOf())) return "";
-    return new Intl.DateTimeFormat(locale, {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(date);
+    return formatDateValue(value, locale, "datetime");
   }
 
   function formatBytes(value: number): string {

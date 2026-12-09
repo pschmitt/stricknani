@@ -1,7 +1,7 @@
 <script lang="ts">
   import WashingInstructions from "#lib/components/WashingInstructions.svelte";
   import StickyNote from "#lib/components/StickyNote.svelte";
-  import { onDestroy, tick, untrack } from "svelte";
+  import { onDestroy, onMount, tick, untrack } from "svelte";
   import ErrorPanel from "#lib/components/ErrorPanel.svelte";
   import { sanitizeDetailOrder } from "#lib/detail-order.ts";
   import { goto } from "$app/navigation";
@@ -16,6 +16,17 @@
   import LabelIcon from "#lib/components/LabelIcon.svelte";
   import NavIcon from "#lib/components/NavIcon.svelte";
   import SectionHeading from "#lib/components/SectionHeading.svelte";
+  import DetailsGrid, {
+    type DetailItem,
+  } from "#lib/components/DetailsGrid.svelte";
+  import ReaderTextSize from "#lib/components/ReaderTextSize.svelte";
+  import ResourceReaderShell from "#lib/components/ResourceReaderShell.svelte";
+  import {
+    leaveForLostAccess as leaveResourceForLostAccess,
+    leftResource,
+    runFavoriteToggle,
+    transferredResource,
+  } from "#lib/resource-actions.ts";
   import PageHeader from "#lib/components/PageHeader.svelte";
   import ResourceCard from "#lib/components/ResourceCard.svelte";
   import ShareMenuItem from "#lib/components/ShareMenuItem.svelte";
@@ -43,6 +54,7 @@
   import { projectTimerPreference } from "#lib/timer-preference.svelte.ts";
   import { publishFeedback } from "#lib/feedback.ts";
   import { publishMovedToTrash } from "../trash/trash-undo";
+  import { formatDate } from "#lib/format.ts";
   import { msg, t } from "#lib/i18n.svelte.ts";
   import { plainTextSummary } from "./facts-summary.ts";
   import { session } from "#lib/session.svelte.ts";
@@ -90,6 +102,7 @@
   let statusBusy = $state(false);
   let selectedImageId = $state<number | null>(null);
   let readerElement = $state<HTMLElement | null>(null);
+  const locale = $derived(session.data?.locale ?? "en");
   const needlesText = $derived(
     plainTextSummary(
       project?.needles ||
@@ -100,6 +113,20 @@
   // Sanitized server HTML wins; null falls back to the plain-text rendering.
   const gaugeHtml = $derived(project?.stitch_sample_html ?? null);
   const yarnText = $derived(plainTextSummary(project?.yarn));
+  // The facts of the details card, in the shared grid the yarn reader uses too.
+  const detailItems = $derived<DetailItem[]>([
+    {
+      label: t("Needles", locale),
+      icon: "needle",
+      text: needlesText,
+    },
+    {
+      label: t("Stitch sample", locale),
+      icon: "gauge",
+      text: gaugeText,
+      html: gaugeHtml,
+    },
+  ]);
   let materialsDetailsElement = $state<HTMLDetailsElement | null>(null);
   let printPreparing = $state(false);
   let printError = $state("");
@@ -119,7 +146,6 @@
   let materialsOpenBeforePrint = false;
   let materialsOpenStateCaptured = false;
 
-  const locale = $derived(session.data?.locale ?? "en");
   const userId = $derived(session.data?.user?.id ?? null);
   /** The per-user section order (Settings, Detail cards), shared with Android. */
   const sectionOrder = $derived(
@@ -196,35 +222,15 @@
   );
 
   async function leaveForLostAccess() {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "error",
-        message: t("You no longer have access to this project.", locale),
-      });
-    await goto(resolve("/projects"));
+    await leaveResourceForLostAccess("project", userId, locale);
   }
 
   async function leftProject() {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "success",
-        message: t("You left the project.", locale),
-      });
-    await goto(resolve("/projects"));
+    await leftResource("project", userId, locale);
   }
 
   function transferredProject(result: { new_owner: { name: string } }) {
-    if (userId !== null)
-      publishFeedback({
-        ownerId: userId,
-        kind: "success",
-        message: t(
-          "{name} now owns this project. You are an editor.",
-          locale,
-        ).replace("{name}", result.new_owner.name),
-      });
+    transferredResource("project", userId, locale, result.new_owner.name);
     reload += 1;
   }
 
@@ -407,29 +413,22 @@
     const generation = ++favoriteGeneration;
     favoriteBusy = true;
     favoriteError = "";
-    try {
-      await setProjectFavorite(currentProject.id, favorite, currentSession);
-      if (isCurrentFavorite(generation, currentProject.id, currentUserId)) {
+    await runFavoriteToggle({
+      locale,
+      isCurrent: () =>
+        isCurrentFavorite(generation, currentProject.id, currentUserId),
+      request: () =>
+        setProjectFavorite(currentProject.id, favorite, currentSession),
+      apply: () => {
         const latestProject = project;
         if (latestProject)
           project = mergeFavoriteMutationIntoCurrent(latestProject, favorite);
-      }
-    } catch (error) {
-      if (!isCurrentFavorite(generation, currentProject.id, currentUserId))
-        return;
-      if (isAccessLost(error)) {
-        void leaveForLostAccess();
-        return;
-      }
-      favoriteError =
-        error instanceof ApiError && error.status === 404
-          ? t("This project is no longer available.", locale)
-          : error instanceof Error
-            ? error.message
-            : t("The favorite could not be updated.", locale);
-    } finally {
-      if (generation === favoriteGeneration) favoriteBusy = false;
-    }
+      },
+      onAccessLost: () => void leaveForLostAccess(),
+      setError: (message) => (favoriteError = message),
+      notFoundMessage: t("This project is no longer available.", locale),
+    });
+    if (generation === favoriteGeneration) favoriteBusy = false;
   }
 
   /** The quick "Mark as done" / "Mark as in progress" action of the project. */
@@ -507,14 +506,6 @@
     } catch {
       return null;
     }
-  }
-
-  function formatDate(value: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.valueOf())) return "";
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-      date,
-    );
   }
 
   function formatFileSize(bytes: number): string {
@@ -745,6 +736,18 @@
     }
   }
 
+  // Print emulation (and some browsers' print preview) flips the print media query without
+  // firing beforeprint: prepare the reference photos in both cases.
+  onMount(() => {
+    const query = window.matchMedia("print");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) handleBeforePrint();
+      else handleAfterPrint();
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  });
+
   onDestroy(() => {
     printGeneration += 1;
     printDialogActive = false;
@@ -863,25 +866,7 @@
       <SectionHeading id="reader-facts-title" icon="info">
         {t("Project details", locale)}
       </SectionHeading>
-      <dl class="reader-keyfacts">
-        <!-- The yarns are listed under Materials only. -->
-        {#if needlesText}
-          <div>
-            <dt><LabelIcon name="needle" />{t("Needles", locale)}</dt>
-            <dd>{needlesText}</dd>
-          </div>
-        {/if}
-        {#if gaugeHtml || gaugeText}
-          <div>
-            <dt><LabelIcon name="gauge" />{t("Stitch sample", locale)}</dt>
-            <dd>
-              {#if gaugeHtml}<div class="rich-text">
-                  {@html gaugeHtml}
-                </div>{:else}{gaugeText}{/if}
-            </dd>
-          </div>
-        {/if}
-      </dl>
+      <DetailsGrid items={detailItems} {textSizeClass} />
       <SourceRows
         label={t("Pattern source", locale)}
         href={safeExternalUrl(currentProject.link)}
@@ -1113,12 +1098,17 @@
                             class="screen-reference-image"
                             src={image.thumbnail_url}
                             alt={image.alt_text || step.title}
+                            width="240"
+                            height="200"
                             loading="lazy"
+                            decoding="async"
                           />
                           <img
                             class="print-reference-image"
                             data-print-src={image.url}
                             alt={image.alt_text || step.title}
+                            width="240"
+                            height="200"
                             loading="lazy"
                             onerror={handlePrintImageError}
                           />
@@ -1148,10 +1138,7 @@
     </section>
   {/snippet}
 
-  <article
-    class="reader page-container page-container--standard"
-    bind:this={readerElement}
-  >
+  <ResourceReaderShell bind:element={readerElement}>
     <PageHeader title={currentProject.name} stackedActions headerActions>
       {#snippet context()}
         <div class="reader-subtitle">
@@ -1160,7 +1147,7 @@
           </span>
           <span>
             {t("Updated", locale)}
-            {formatDate(currentProject.updated_at)}
+            {formatDate(currentProject.updated_at, locale)}
           </span>
           <StatusBadge status={currentProject.status} {locale} />
           {#if currentProject.tags.length}
@@ -1219,47 +1206,7 @@
           {/if}
           <ActionOverflow label={t("More actions", locale)}>
             {#snippet children(close)}
-              <div class="action-overflow__section">
-                <p class="action-overflow__heading" id="reader-text-size-label">
-                  {t("Text size", locale)}
-                </p>
-                <div
-                  class="action-overflow__segmented text-size-controls"
-                  role="group"
-                  aria-labelledby="reader-text-size-label"
-                >
-                  <button
-                    class="action-overflow__segment"
-                    type="button"
-                    aria-label={t("Decrease text size", locale)}
-                    disabled={textSize.isMin}
-                    onclick={() => textSize.down()}
-                  >
-                    A−
-                  </button>
-                  <span class="action-overflow__segment action-overflow__value">
-                    {textSize.label}
-                  </span>
-                  <button
-                    class="action-overflow__segment"
-                    type="button"
-                    aria-label={t("Increase text size", locale)}
-                    disabled={textSize.isMax}
-                    onclick={() => textSize.up()}
-                  >
-                    A+
-                  </button>
-                </div>
-                {#if !textSize.isDefault}
-                  <button
-                    class="text-size-reset"
-                    type="button"
-                    onclick={() => textSize.reset()}
-                  >
-                    {t("Reset text size", locale)}
-                  </button>
-                {/if}
-              </div>
+              <ReaderTextSize {locale} />
               <hr class="action-overflow__divider" />
               <div
                 class="action-overflow__menu"
@@ -1503,9 +1450,12 @@
     {/if}
 
     <footer class="reader-footer">
-      <span>{t("Last updated", locale)} {formatDate(project.updated_at)}</span>
+      <span>
+        {t("Last updated", locale)}
+        {formatDate(project.updated_at, locale)}
+      </span>
     </footer>
-  </article>
+  </ResourceReaderShell>
   <ProjectLightbox
     images={project.images}
     selectedId={selectedImage?.id ?? null}
@@ -1624,32 +1574,6 @@
     color: var(--ink-muted);
   }
 
-  /* One gap for every stack of cards: the page, the overview, and the sections. */
-  .reader {
-    --stack-gap: 1.25rem;
-    display: grid;
-    gap: var(--stack-gap);
-  }
-
-  .text-size-reset {
-    justify-self: start;
-    min-height: 44px;
-    padding: 0 0.4rem;
-    border: 0;
-    border-radius: var(--radius-xs);
-    color: var(--accent-strong);
-    background: transparent;
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .text-size-reset:focus-visible {
-    outline: 2px solid var(--focus);
-  }
-
   .print-error {
     flex-basis: 100%;
     margin: 0;
@@ -1690,34 +1614,9 @@
     margin-bottom: 0.9rem;
   }
 
-  .reader-keyfacts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 0.65rem 1rem;
-    min-width: 0;
-    margin: 0;
-  }
-
-  .reader-keyfacts > div {
-    min-width: 0;
-  }
-
-  .reader-keyfacts dt {
-    color: var(--ink-muted);
-    font-size: 0.78rem;
-    font-weight: 650;
-  }
-
-  .reader-keyfacts dd {
-    display: -webkit-box;
-    margin: 0;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+  /* The details grid already ends in a line; a second one under it looked like a stray rule. */
+  .reader-facts-card :global(.source-row) {
+    border-top: 0;
   }
 
   .reader-subtitle {
@@ -2079,14 +1978,6 @@
   }
 
   @media (max-width: 600px) {
-    .reader-keyfacts {
-      gap: 0.5rem 0.75rem;
-    }
-
-    .reader-keyfacts dt {
-      font-size: 0.72rem;
-    }
-
     .pattern-section,
     .steps-section {
       padding-inline: 0.5rem;
@@ -2094,10 +1985,6 @@
 
     .steps-list > li {
       gap: 0.5rem;
-    }
-
-    .reader {
-      --stack-gap: 1rem;
     }
 
     .reader-footer {
@@ -2108,32 +1995,6 @@
   }
 
   @media print {
-    :global(.desktop-rail),
-    :global(.app-header),
-    :global(.mobile-navigation),
-    :global(.skip-link) {
-      display: none !important;
-    }
-
-    :global(.app-shell) {
-      display: block;
-      min-height: 0;
-    }
-
-    :global(.content-main) {
-      width: 100%;
-      max-width: none;
-      padding: 0;
-    }
-
-    .reader {
-      display: block;
-      max-width: none;
-      color: #111;
-      background: #fff;
-      font-size: 11pt;
-    }
-
     .reader-overview {
       display: block;
     }
@@ -2145,7 +2006,7 @@
     }
 
     .reader-facts-card :global(.section-heading),
-    .reader-keyfacts {
+    .reader-facts-card :global(.details-grid) {
       display: none;
     }
 

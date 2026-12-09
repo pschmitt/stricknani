@@ -33,6 +33,10 @@ data class PeopleSearchState(
     val resultsFor: String? = null,
 ) {
     /** Results of an older query are never shown for the current one: typing shows matches only. */
+    /** One typed character: the picker says how many letters it needs. */
+    val needsMoreLetters: Boolean
+        get() = query.trim().length == 1
+
     val visiblePeople: List<PersonDto>
         get() = if (resultsFor == query) people else emptyList()
 }
@@ -66,6 +70,19 @@ class PeopleSearch(private val scope: CoroutineScope, private val repository: Sh
     private fun load(query: String, page: Int, debounce: Boolean) {
         job?.cancel()
         val mine = ++generation
+        if (query.trim().length == 1) {
+            // The server needs at least two characters; one only shows the hint.
+            _state.update {
+                it.copy(
+                    people = emptyList(),
+                    loading = false,
+                    hasMore = false,
+                    failed = false,
+                    resultsFor = query,
+                )
+            }
+            return
+        }
         job = scope.launch {
             if (debounce) delay(PEOPLE_SEARCH_DEBOUNCE_MILLIS)
             _state.update { it.copy(loading = true, failed = false) }

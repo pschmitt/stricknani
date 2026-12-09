@@ -8,7 +8,7 @@ use axum::{Json, Router};
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sqlx::{FromRow, Sqlite, SqlitePool, Transaction};
+use sqlx::{FromRow, QueryBuilder, Sqlite, SqlitePool, Transaction};
 
 use crate::{
     audit::{self, Action, ChangeField, ChangeItemV1, ChangeValue, Entity},
@@ -198,6 +198,10 @@ pub(crate) enum YarnError {
     Database,
     Invalid(&'static str),
     Conflict(Box<YarnResponse>),
+    /// The owner's item quota (`USER_ITEM_QUOTA`) is used up.
+    QuotaExceeded,
+    /// An `Idempotency-Key` repeat: the yarn this key already created.
+    IdempotentReplay(i64),
 }
 
 async fn yarn_grant(
@@ -237,6 +241,11 @@ impl YarnError {
                 StatusCode::CONFLICT,
                 serde_json::to_value(*yarn).unwrap_or(serde_json::Value::Null),
             ),
+            Self::QuotaExceeded => {
+                error_response(StatusCode::UNPROCESSABLE_ENTITY, json!("quota_exceeded"))
+            }
+            // Only API v2 sends an idempotency key.
+            Self::IdempotentReplay(_) => database_error(),
         }
     }
 }
@@ -366,7 +375,16 @@ pub(crate) async fn list_for_owner(
         && crate::resource_access::is_active_admin(&state.pool, user_id)
             .await
             .map_err(|_| YarnError::Database)?;
-    for row in rows.into_iter().take(PAGE_SIZE as usize) {
+    let rows: Vec<_> = rows.into_iter().take(PAGE_SIZE as usize).collect();
+    // One photo query for the whole page instead of one per yarn.
+    let pairs: Vec<(i64, i64)> = rows
+        .iter()
+        .map(|row| (row.yarn.id, row.yarn.owner_id))
+        .collect();
+    let mut photos_by_yarn = crate::media::yarn_photos_batch(&state.pool, &pairs)
+        .await
+        .map_err(|_| YarnError::Database)?;
+    for row in rows {
         let YarnListRow {
             yarn,
             share_role,
@@ -381,10 +399,7 @@ pub(crate) async fn list_for_owner(
                 is_derived,
             )
         });
-        let photos = match crate::media::yarn_photos(&state.pool, yarn.owner_id, yarn.id).await {
-            Ok(photos) => photos,
-            Err(_) => return Err(YarnError::Database),
-        };
+        let photos = photos_by_yarn.remove(&yarn.id).unwrap_or_default();
         if let std::collections::hash_map::Entry::Vacant(entry) = owners.entry(yarn.owner_id) {
             entry.insert(
                 crate::resource_access::owner_info(
@@ -483,6 +498,17 @@ pub(crate) async fn create_for_owner(
     user_id: i64,
     payload: YarnWriteRequest,
 ) -> Result<YarnResponse, YarnError> {
+    create_for_owner_idempotent(state, user_id, payload, None).await
+}
+
+/// Like [`create_for_owner`]; with a key, a repeat of the same key returns
+/// `YarnError::IdempotentReplay(id)` instead of creating a second yarn.
+pub(crate) async fn create_for_owner_idempotent(
+    state: &AppState,
+    user_id: i64,
+    payload: YarnWriteRequest,
+    key: Option<&crate::idempotency::IdempotencyKey>,
+) -> Result<YarnResponse, YarnError> {
     let name = clean_name(&payload.name);
     let audit_changes = audit::changes_from_items(yarn_audit_changes(None, &payload, &name));
     let prepared_images =
@@ -496,6 +522,22 @@ pub(crate) async fn create_for_owner(
     let mut tx = crate::db::begin_write(&state.pool)
         .await
         .map_err(|_| YarnError::Database)?;
+    if let Some(key) = key
+        && let Some(existing) =
+            crate::idempotency::lookup(&mut tx, user_id, crate::idempotency::Kind::Yarn, key)
+                .await
+                .map_err(|_| YarnError::Database)?
+    {
+        let _ = tx.rollback().await;
+        return Err(YarnError::IdempotentReplay(existing));
+    }
+    if !crate::quota::items_allowed(&mut tx, &state.quotas, user_id)
+        .await
+        .map_err(|_| YarnError::Database)?
+    {
+        let _ = tx.rollback().await;
+        return Err(YarnError::QuotaExceeded);
+    }
     let result = sqlx::query(
         "INSERT INTO yarns (owner_id, name, description, brand, colorway, dye_lot, \
          fiber_content, weight_category, recommended_needles, weight_grams, length_meters, \
@@ -523,6 +565,13 @@ pub(crate) async fn create_for_owner(
     .execute(&mut *tx)
     .await;
     let id = result.map_err(|_| YarnError::Database)?.last_insert_rowid();
+    if let Some(key) = key
+        && crate::idempotency::record(&mut tx, user_id, crate::idempotency::Kind::Yarn, key, id)
+            .await
+            .is_err()
+    {
+        return Err(YarnError::Database);
+    }
     if audit::record_with_data(
         &mut tx,
         user_id,
@@ -1013,32 +1062,15 @@ pub(crate) async fn set_favorite_for_owner(
         .ok_or(YarnError::NotFound)
 }
 
-async fn get_owned_yarn(
-    pool: &SqlitePool,
-    user_id: i64,
-    yarn_id: i64,
-) -> Result<Option<YarnRow>, sqlx::Error> {
-    sqlx::query_as::<_, YarnRow>("SELECT * FROM yarns WHERE id = ? AND owner_id = ?")
-        .bind(yarn_id)
-        .bind(user_id)
-        .fetch_optional(pool)
-        .await
-}
-
 pub(crate) async fn load_for_owner(
     state: &AppState,
     user_id: i64,
     yarn_id: i64,
     surface: crate::resource_access::Surface,
 ) -> Result<Option<YarnResponse>, sqlx::Error> {
-    get_yarn_response(
-        &state.pool,
-        user_id,
-        yarn_id,
-        state.gravatar.enabled,
-        surface,
-    )
-    .await
+    Ok(load_yarns_for_owner(state, user_id, &[yarn_id], surface)
+        .await?
+        .remove(&yarn_id))
 }
 
 async fn current_for_conflict(
@@ -1053,55 +1085,190 @@ async fn current_for_conflict(
         .ok_or(YarnError::NotFound)
 }
 
-async fn get_yarn_response(
-    pool: &SqlitePool,
+/// [`load_for_owner`] for many yarns with one query per table. Ids the caller cannot open are
+/// absent from the map.
+pub(crate) async fn load_yarns_for_owner(
+    state: &AppState,
     actor_id: i64,
-    yarn_id: i64,
-    gravatar_enabled: bool,
+    yarn_ids: &[i64],
     surface: crate::resource_access::Surface,
-) -> Result<Option<YarnResponse>, sqlx::Error> {
-    let mut grant = crate::resource_access::grant(
+) -> Result<std::collections::HashMap<i64, YarnResponse>, sqlx::Error> {
+    use crate::resource_access::{ResourceKind, Surface};
+    use std::collections::{HashMap, HashSet};
+
+    let mut loaded = HashMap::new();
+    if yarn_ids.is_empty() {
+        return Ok(loaded);
+    }
+    let pool = &state.pool;
+    let mut grants = crate::resource_access::grants_batch(
         pool,
         actor_id,
-        crate::resource_access::ResourceKind::Yarn,
-        yarn_id,
+        ResourceKind::Yarn,
+        yarn_ids,
         surface,
+        false,
     )
     .await?;
-    if grant.is_none() && surface == crate::resource_access::Surface::V2 {
+    if surface == Surface::V2 {
         // A trashed yarn opens read-only for its owner and administrators.
-        grant = crate::resource_access::grant_including_trashed(
-            pool,
-            actor_id,
-            crate::resource_access::ResourceKind::Yarn,
-            yarn_id,
-        )
-        .await?;
+        let missing: Vec<i64> = yarn_ids
+            .iter()
+            .copied()
+            .filter(|id| !grants.contains_key(id))
+            .collect();
+        grants.extend(
+            crate::resource_access::grants_batch(
+                pool,
+                actor_id,
+                ResourceKind::Yarn,
+                &missing,
+                Surface::V2,
+                true,
+            )
+            .await?,
+        );
     }
-    let Some(grant) = grant else {
-        return Ok(None);
-    };
-    let owner_id = grant.owner_id;
-    let Some(yarn) = get_owned_yarn(pool, owner_id, yarn_id).await? else {
-        return Ok(None);
-    };
-    let favorite = is_favorite(pool, actor_id, yarn_id).await?;
-    let owner =
-        crate::resource_access::owner_info(pool, actor_id, owner_id, gravatar_enabled).await?;
-    let (trashed_at, purge_at) = crate::trash::trash_times(yarn.deleted_at.as_deref());
-    let mut response = yarn_response(pool, actor_id, grant, yarn, favorite, surface).await?;
-    response.owner = owner;
-    response.access = (surface == crate::resource_access::Surface::V2).then(|| {
-        let access = crate::resource_access::AccessInfo::from(grant);
-        if trashed_at.is_some() {
-            crate::resource_access::AccessInfo::read_only_trashed(access.role)
-        } else {
-            access
+    if grants.is_empty() {
+        return Ok(loaded);
+    }
+    let ids: Vec<i64> = yarn_ids
+        .iter()
+        .copied()
+        .filter(|id| grants.contains_key(id))
+        .collect();
+
+    let mut query = QueryBuilder::<Sqlite>::new("SELECT * FROM yarns WHERE id IN (");
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(")");
+    let rows = query.build_query_as::<YarnRow>().fetch_all(pool).await?;
+
+    let mut query =
+        QueryBuilder::<Sqlite>::new("SELECT yarn_id FROM user_favorite_yarns WHERE user_id = ");
+    query.push_bind(actor_id);
+    query.push(" AND yarn_id IN (");
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(")");
+    let favorites: HashSet<i64> = query
+        .build_query_scalar::<i64>()
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .collect();
+
+    // The owner (and administrators) see the owner's projects. On v2 every reader also sees the
+    // linked projects they can open themselves; sharing a yarn never reveals the projects that
+    // use it.
+    let mut projects_by_yarn: HashMap<i64, Vec<(i64, i64, bool)>> = HashMap::new();
+    for (yarn_id, project_id, project_owner, visible) in
+        linked_projects(pool, actor_id, &ids).await?
+    {
+        projects_by_yarn
+            .entry(yarn_id)
+            .or_default()
+            .push((project_id, project_owner, visible));
+    }
+
+    let mut owners = HashMap::new();
+    for grant in grants.values() {
+        if let std::collections::hash_map::Entry::Vacant(entry) = owners.entry(grant.owner_id) {
+            entry.insert(
+                crate::resource_access::owner_info(
+                    pool,
+                    actor_id,
+                    grant.owner_id,
+                    state.gravatar.enabled,
+                )
+                .await?,
+            );
         }
-    });
-    response.trashed_at = trashed_at;
-    response.purge_at = purge_at;
-    Ok(Some(response))
+    }
+
+    let pairs: Vec<(i64, i64)> = ids.iter().map(|id| (*id, grants[id].owner_id)).collect();
+    let mut photos = crate::media::yarn_photos_batch(pool, &pairs).await?;
+
+    for yarn in rows {
+        let yarn_id = yarn.id;
+        let Some(grant) = grants.get(&yarn_id).copied() else {
+            continue;
+        };
+        let can_manage = grant.access.can_manage();
+        let project_ids = projects_by_yarn
+            .remove(&yarn_id)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|(_, project_owner, visible)| {
+                (can_manage && *project_owner == grant.owner_id)
+                    || (surface == Surface::V2 && *visible)
+            })
+            .map(|(project_id, _, _)| project_id)
+            .collect();
+        let (trashed_at, purge_at) = crate::trash::trash_times(yarn.deleted_at.as_deref());
+        let access = (surface == Surface::V2).then(|| {
+            let access = crate::resource_access::AccessInfo::from(grant);
+            if trashed_at.is_some() {
+                crate::resource_access::AccessInfo::read_only_trashed(access.role)
+            } else {
+                access
+            }
+        });
+        loaded.insert(
+            yarn_id,
+            YarnResponse {
+                id: yarn.id,
+                name: yarn.name,
+                description: yarn.description,
+                brand: yarn.brand,
+                colorway: yarn.colorway,
+                dye_lot: yarn.dye_lot,
+                fiber_content: yarn.fiber_content,
+                weight_category: yarn.weight_category,
+                recommended_needles: yarn.recommended_needles,
+                weight_grams: yarn.weight_grams,
+                length_meters: yarn.length_meters,
+                notes: yarn.notes,
+                washing_instructions: yarn.washing_instructions,
+                washing_symbols: yarn.washing_symbols,
+                link: yarn.link,
+                link_archive: yarn.link_archive,
+                is_ai_enhanced: yarn.is_ai_enhanced,
+                is_favorite: favorites.contains(&yarn_id),
+                created_at: yarn.created_at,
+                updated_at: yarn.updated_at,
+                trashed_at,
+                purge_at,
+                project_ids,
+                photos: photos.remove(&yarn_id).unwrap_or_default(),
+                owner: owners.get(&grant.owner_id).cloned().flatten(),
+                access,
+            },
+        );
+    }
+    Ok(loaded)
+}
+
+/// `(yarn id, project id, project owner id, readable by the actor)` for every live project linked
+/// to one of the yarns.
+async fn linked_projects(
+    pool: &SqlitePool,
+    actor_id: i64,
+    yarn_ids: &[i64],
+) -> Result<Vec<(i64, i64, i64, bool)>, sqlx::Error> {
+    let id_list = yarn_ids
+        .iter()
+        .map(i64::to_string)
+        .collect::<Vec<_>>()
+        .join(",");
+    let sql = format!(
+        "SELECT py.yarn_id, p.id, p.owner_id, {} FROM projects p \
+         JOIN project_yarns py ON py.project_id = p.id \
+         WHERE p.deleted_at IS NULL AND py.yarn_id IN ({id_list}) ORDER BY p.id",
+        crate::resource_access::visible_sql(crate::resource_access::ResourceKind::Project, "p", 1)
+    );
+    sqlx::query_as::<_, (i64, i64, i64, bool)>(sqlx::AssertSqlSafe(sql.as_str()))
+        .bind(actor_id)
+        .fetch_all(pool)
+        .await
 }
 
 async fn get_owned_yarn_in(
@@ -1116,17 +1283,6 @@ async fn get_owned_yarn_in(
         .await
 }
 
-async fn is_favorite(pool: &SqlitePool, user_id: i64, yarn_id: i64) -> Result<bool, sqlx::Error> {
-    sqlx::query_scalar::<_, i64>(
-        "SELECT EXISTS(SELECT 1 FROM user_favorite_yarns WHERE user_id = ? AND yarn_id = ?)",
-    )
-    .bind(user_id)
-    .bind(yarn_id)
-    .fetch_one(pool)
-    .await
-    .map(|exists| exists != 0)
-}
-
 async fn favorite_ids(
     pool: &SqlitePool,
     user_id: i64,
@@ -1136,63 +1292,6 @@ async fn favorite_ids(
         .fetch_all(pool)
         .await
         .map(|ids| ids.into_iter().collect())
-}
-
-async fn yarn_response(
-    pool: &SqlitePool,
-    actor_id: i64,
-    grant: crate::resource_access::Grant,
-    yarn: YarnRow,
-    is_favorite: bool,
-    surface: crate::resource_access::Surface,
-) -> Result<YarnResponse, sqlx::Error> {
-    let user_id = grant.owner_id;
-    // The owner (and administrators) see the owner's projects. On v2 every
-    // reader also sees the linked projects they can open themselves; sharing a
-    // yarn never reveals the projects that use it.
-    let project_sql = format!(
-        "SELECT p.id FROM projects p \
-         JOIN project_yarns py ON py.project_id = p.id \
-         WHERE py.yarn_id = ?1 AND p.deleted_at IS NULL AND ((?3 AND p.owner_id = ?2) OR (?4 AND {})) ORDER BY p.id",
-        crate::resource_access::visible_sql(crate::resource_access::ResourceKind::Project, "p", 5)
-    );
-    let project_ids = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(project_sql.as_str()))
-        .bind(yarn.id)
-        .bind(user_id)
-        .bind(grant.access.can_manage())
-        .bind(surface == crate::resource_access::Surface::V2)
-        .bind(actor_id)
-        .fetch_all(pool)
-        .await?;
-    let photos = crate::media::yarn_photos(pool, user_id, yarn.id).await?;
-    Ok(YarnResponse {
-        id: yarn.id,
-        name: yarn.name,
-        description: yarn.description,
-        brand: yarn.brand,
-        colorway: yarn.colorway,
-        dye_lot: yarn.dye_lot,
-        fiber_content: yarn.fiber_content,
-        weight_category: yarn.weight_category,
-        recommended_needles: yarn.recommended_needles,
-        weight_grams: yarn.weight_grams,
-        length_meters: yarn.length_meters,
-        notes: yarn.notes,
-        washing_instructions: yarn.washing_instructions,
-        washing_symbols: yarn.washing_symbols,
-        link: yarn.link,
-        link_archive: yarn.link_archive,
-        is_ai_enhanced: yarn.is_ai_enhanced,
-        is_favorite,
-        created_at: yarn.created_at,
-        updated_at: yarn.updated_at,
-        trashed_at: None,
-        purge_at: None,
-        project_ids,
-        photos,
-        owner: None,
-        access: None,
-    })
 }
 
 fn yarn_audit_changes(
@@ -1354,17 +1453,11 @@ pub(crate) async fn sync_value(
     user_id: i64,
     yarn_id: i64,
 ) -> Result<Option<serde_json::Value>, sqlx::Error> {
-    get_yarn_response(
-        &state.pool,
-        user_id,
-        yarn_id,
-        state.gravatar.enabled,
-        crate::resource_access::Surface::V1,
-    )
-    .await?
-    .map(serde_json::to_value)
-    .transpose()
-    .map_err(|error| sqlx::Error::Protocol(error.to_string()))
+    load_for_owner(state, user_id, yarn_id, crate::resource_access::Surface::V1)
+        .await?
+        .map(serde_json::to_value)
+        .transpose()
+        .map_err(|error| sqlx::Error::Protocol(error.to_string()))
 }
 
 fn clean_name(value: &str) -> String {

@@ -120,6 +120,8 @@ private val knownActions: Map<String, Pair<AuditActionKind, Int>> =
         "ownership_transferred" to
             (AuditActionKind.Update to R.string.admin_action_ownership_transferred),
         "backup_restored" to (AuditActionKind.Restore to R.string.admin_action_backup_restored),
+        "account_enabled" to (AuditActionKind.Update to R.string.admin_action_account_enabled),
+        "account_disabled" to (AuditActionKind.Update to R.string.admin_action_account_disabled),
         "impersonation_started" to
             (AuditActionKind.Impersonate to R.string.admin_action_impersonation_started),
         "impersonation_stopped" to

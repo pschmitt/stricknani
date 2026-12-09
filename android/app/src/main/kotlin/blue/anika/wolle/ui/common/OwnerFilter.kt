@@ -1,14 +1,5 @@
 package blue.anika.wolle.ui.common
 
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import blue.anika.wolle.R
-
 /**
  * The owner filter of the project and yarn lists, the same as the web's: [Mine] is the signed-in
  * user's own items, [Shared] everybody else's (shared with the user, or an administrator's view)
@@ -64,59 +55,3 @@ fun ownerOptions(badges: Sequence<OwnerBadgeData?>): List<OwnerBadgeData> =
                 .thenBy { it.ownerId }
         )
         .toList()
-
-/**
- * "Mine", "Shared with me", one chip per other owner and the "Trash" chip, in the order of the
- * web's pills. [trashedOnly] and [onTrashToggle] drive the Trash chip.
- */
-fun LazyListScope.ownerFilterItems(
-    choice: OwnerChoice?,
-    owners: List<OwnerBadgeData>,
-    onSelect: (OwnerChoice?) -> Unit,
-    testTagPrefix: String,
-    trashedOnly: Boolean = false,
-    onTrashToggle: (() -> Unit)? = null,
-) {
-    item(key = "owner-mine") {
-        FilterChip(
-            selected = choice == OwnerChoice.Mine,
-            onClick = { onSelect(if (choice == OwnerChoice.Mine) null else OwnerChoice.Mine) },
-            label = { Text(stringResource(R.string.owner_filter_mine)) },
-            modifier = Modifier.testTag("$testTagPrefix-owner-mine"),
-        )
-    }
-    item(key = "owner-shared") {
-        FilterChip(
-            selected = choice == OwnerChoice.Shared,
-            onClick = { onSelect(if (choice == OwnerChoice.Shared) null else OwnerChoice.Shared) },
-            label = { Text(stringResource(R.string.owner_filter_shared)) },
-            modifier = Modifier.testTag("$testTagPrefix-owner-shared"),
-        )
-    }
-    items(owners.size, key = { "owner:${owners[it].ownerId}" }) { index ->
-        val owner = owners[index]
-        val selected = choice == OwnerChoice.User(owner.ownerId)
-        FilterChip(
-            selected = selected,
-            onClick = { onSelect(if (selected) null else OwnerChoice.User(owner.ownerId)) },
-            label = {
-                UserLabel(
-                    ownerRef(owner),
-                    size = UserLabelSize.Inline,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            },
-            modifier = Modifier.testTag("$testTagPrefix-owner-chip"),
-        )
-    }
-    if (onTrashToggle != null) {
-        item(key = "trash-only") {
-            FilterChip(
-                selected = trashedOnly,
-                onClick = onTrashToggle,
-                label = { Text(stringResource(R.string.list_filter_trash)) },
-                modifier = Modifier.testTag("$testTagPrefix-trash"),
-            )
-        }
-    }
-}

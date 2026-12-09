@@ -49,7 +49,10 @@
         <meta-data android:name="io.sentry.auto-init" android:value="false" />
 
         <!-- usesCleartextTraffic=true: self-hosted Stricknani instances are frequently plain
-             HTTP on a local network (this app's whole audience is homelab/self-hosted users). -->
+             HTTP on a local network (this app's whole audience is homelab/self-hosted users).
+             A network security config cannot allow IP ranges (192.168.x.x, 10.x.x.x), only host
+             names, so the line is drawn when connecting instead: ServerUrlPolicy refuses http://
+             to hosts on the internet and warns before http:// to a home-network address. -->
 
         <!-- WorkManager's foreground service for the user-started data download and restore on
              API 26-33 (see the permissions above). -->

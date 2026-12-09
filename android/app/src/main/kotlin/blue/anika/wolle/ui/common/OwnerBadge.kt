@@ -1,16 +1,13 @@
 package blue.anika.wolle.ui.common
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import blue.anika.wolle.R
 import blue.anika.wolle.data.api.dto.ACCESS_EDITOR
@@ -53,8 +51,9 @@ fun OwnerBadge(owner: OwnerBadgeData, modifier: Modifier = Modifier, compact: Bo
 }
 
 /**
- * A compact blue banner on the screens of someone else's project or yarn: whose it is, and that
- * changes are stored there and recorded in the audit log.
+ * A compact one-line chip on the screens of someone else's project or yarn: whose it is. That
+ * changes are stored there and recorded in the audit log is the chip's description for TalkBack
+ * (the website shows the same as a tooltip).
  */
 @Composable
 fun OwnerBanner(banner: OwnerBannerData, modifier: Modifier = Modifier) {
@@ -66,32 +65,24 @@ fun OwnerBanner(banner: OwnerBannerData, modifier: Modifier = Modifier) {
             if (project) R.string.owner_banner_project_detail else R.string.owner_banner_yarn_detail
         )
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier =
-            modifier.fillMaxWidth().testTag("owner-banner").semantics(mergeDescendants = true) {},
+            modifier.testTag("owner-banner").semantics(mergeDescendants = true) {
+                stateDescription = detail
+            },
     ) {
-        // The owner's picture, whose item it is, and that changes are saved there and audited
-        // (like the web's banner).
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                UserSentence(
-                    titleRes,
-                    UserRef(UserKind.User, banner.ownerName, banner.avatarUrl),
-                    size = UserLabelSize.Regular,
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalContentColor.current.copy(alpha = 0.8f),
-                )
-            }
+            UserSentence(
+                titleRes,
+                UserRef(UserKind.User, banner.ownerName, banner.avatarUrl),
+                size = UserLabelSize.Compact,
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }

@@ -49,6 +49,7 @@ import blue.anika.wolle.R
 import blue.anika.wolle.ui.common.DestructiveDeleteDialog
 import blue.anika.wolle.ui.common.DestructiveDeleteIcon
 import blue.anika.wolle.ui.common.DiscardChangesDialog
+import blue.anika.wolle.ui.common.DraftRestoreBanner
 import blue.anika.wolle.ui.common.EditorPhoto
 import blue.anika.wolle.ui.common.EditorPhotoStrip
 import blue.anika.wolle.ui.common.EditorSaveBar
@@ -137,6 +138,7 @@ fun YarnEditorScreen(
     val banner by viewModel.ownerBanner.collectAsStateWithLifecycle()
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    val storedDraft by viewModel.restorableDraft.collectAsStateWithLifecycle()
     val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -251,6 +253,7 @@ fun YarnEditorScreen(
                 EditorSaveBar(
                     isSaving = isSaving,
                     onSave = viewModel::save,
+                    onCancel = leave,
                     allSaved = saveBarState(viewModel.isEditing, isDirty, isSaving).allSaved,
                     statusText =
                         when (unsavedStatus(isDirty, isSaving, form.removedPhotoIds.size)) {
@@ -276,6 +279,12 @@ fun YarnEditorScreen(
                 // 0: the import card (new yarns) and what's on the label.
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (storedDraft != null) {
+                            DraftRestoreBanner(
+                                onRestore = viewModel::restoreDraft,
+                                onDiscard = viewModel::discardDraft,
+                            )
+                        }
                         if (!viewModel.isEditing) {
                             NewBanner(
                                 kind = NewBannerKind.Yarn,
@@ -634,6 +643,7 @@ fun YarnEditorScreen(
             onKeepEditing = { showDiscardDialog = false },
             onDiscard = {
                 showDiscardDialog = false
+                viewModel.discardDraftOnLeave()
                 onBack()
             },
         )

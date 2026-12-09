@@ -10,7 +10,7 @@ use axum::{Json, Router};
 use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sqlx::{FromRow, Sqlite, Transaction};
+use sqlx::{FromRow, QueryBuilder, Sqlite, Transaction};
 
 use crate::audit::{
     Action as AuditAction, ChangeField, ChangeItemV1, ChangeValue, Entity as AuditEntity,
@@ -208,6 +208,10 @@ pub(crate) enum ProjectError {
     Invalid(&'static str),
     Conflict(Box<ProjectResponse>),
     ImageImportUnavailable,
+    /// The owner's item quota (`USER_ITEM_QUOTA`) is used up.
+    QuotaExceeded,
+    /// An `Idempotency-Key` repeat: the project this key already created.
+    IdempotentReplay(i64),
 }
 
 /// Tag parsing mode at the API boundary: v1 keeps its tokenized labels while
@@ -273,6 +277,9 @@ impl ProjectError {
             Self::Invalid(detail) => invalid_project(detail),
             Self::Conflict(project) => conflict(*project),
             Self::ImageImportUnavailable => image_import_not_implemented(),
+            Self::QuotaExceeded => invalid_project("quota_exceeded"),
+            // Only API v2 sends an idempotency key.
+            Self::IdempotentReplay(_) => database_error(),
         }
     }
 }
@@ -479,7 +486,13 @@ pub(crate) async fn list_for_owner_with_tag_policy(
         && crate::resource_access::is_active_admin(&state.pool, user_id)
             .await
             .map_err(|_| ProjectError::Database)?;
-    for row in rows.into_iter().take(PAGE_SIZE as usize) {
+    let rows: Vec<_> = rows.into_iter().take(PAGE_SIZE as usize).collect();
+    // One media query for the whole page instead of one per project.
+    let pairs: Vec<(i64, i64)> = rows.iter().map(|row| (row.id, row.owner_id)).collect();
+    let mut media = crate::media::project_media_batch(&state.pool, &pairs)
+        .await
+        .map_err(|_| ProjectError::Database)?;
+    for row in rows {
         let access = v2.then(|| {
             crate::resource_access::list_access(
                 user_id,
@@ -489,11 +502,7 @@ pub(crate) async fn list_for_owner_with_tag_policy(
                 false,
             )
         });
-        let (images, _) = match crate::media::project_media(&state.pool, row.owner_id, row.id).await
-        {
-            Ok(media) => media,
-            Err(_) => return Err(ProjectError::Database),
-        };
+        let (images, _) = media.remove(&row.id).unwrap_or_default();
         if let std::collections::hash_map::Entry::Vacant(entry) = owners.entry(row.owner_id) {
             entry.insert(
                 crate::resource_access::owner_info(
@@ -593,8 +602,20 @@ pub(crate) const MAX_NEW_YARNS: usize = 8;
 pub(crate) async fn create_for_owner_with_tag_policy(
     state: &AppState,
     user_id: i64,
+    payload: ProjectWriteRequest,
+    tag_policy: TagPolicy,
+) -> Result<ProjectResponse, ProjectError> {
+    create_for_owner_idempotent(state, user_id, payload, tag_policy, None).await
+}
+
+/// Like [`create_for_owner_with_tag_policy`]; with a key, a repeat of the same key returns
+/// `ProjectError::IdempotentReplay(id)` instead of creating a second project.
+pub(crate) async fn create_for_owner_idempotent(
+    state: &AppState,
+    user_id: i64,
     mut payload: ProjectWriteRequest,
     tag_policy: TagPolicy,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<ProjectResponse, ProjectError> {
     // Yarns first, so the project insert links them like any other owned yarn. When the project
     // cannot be saved afterwards they are removed again, so a failed import leaves no strays.
@@ -612,13 +633,16 @@ pub(crate) async fn create_for_owner_with_tag_policy(
                 created_yarn_ids.push(created.id);
                 payload.yarn_ids.push(created.id);
             }
-            Err(_) => {
+            Err(error) => {
                 remove_created_yarns(state, user_id, &created_yarn_ids).await;
-                return Err(ProjectError::Database);
+                return Err(match error {
+                    crate::yarns::YarnError::QuotaExceeded => ProjectError::QuotaExceeded,
+                    _ => ProjectError::Database,
+                });
             }
         }
     }
-    let result = create_project_with_yarn_ids(state, user_id, payload, tag_policy).await;
+    let result = create_project_with_yarn_ids(state, user_id, payload, tag_policy, key).await;
     if result.is_err() {
         remove_created_yarns(state, user_id, &created_yarn_ids).await;
     }
@@ -636,6 +660,7 @@ async fn create_project_with_yarn_ids(
     user_id: i64,
     payload: ProjectWriteRequest,
     tag_policy: TagPolicy,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<ProjectResponse, ProjectError> {
     if payload_has_image_urls(&payload) && (!state.external_imports || state.media_root.is_none()) {
         return Err(if state.external_imports {
@@ -668,6 +693,26 @@ async fn create_project_with_yarn_ids(
     let mut transaction = crate::db::begin_write(&state.pool)
         .await
         .map_err(|_| ProjectError::Database)?;
+    if let Some(key) = key
+        && let Some(existing) = crate::idempotency::lookup(
+            &mut transaction,
+            user_id,
+            crate::idempotency::Kind::Project,
+            key,
+        )
+        .await
+        .map_err(|_| ProjectError::Database)?
+    {
+        let _ = transaction.rollback().await;
+        return Err(ProjectError::IdempotentReplay(existing));
+    }
+    if !crate::quota::items_allowed(&mut transaction, &state.quotas, user_id)
+        .await
+        .map_err(|_| ProjectError::Database)?
+    {
+        let _ = transaction.rollback().await;
+        return Err(ProjectError::QuotaExceeded);
+    }
     let yarn_ids = owned_yarn_ids(&mut transaction, user_id, 0, &payload.yarn_ids)
         .await
         .map_err(|_| ProjectError::Database)?;
@@ -719,6 +764,19 @@ async fn create_project_with_yarn_ids(
     let project_id = inserted
         .map_err(|_| ProjectError::Database)?
         .last_insert_rowid();
+    if let Some(key) = key
+        && crate::idempotency::record(
+            &mut transaction,
+            user_id,
+            crate::idempotency::Kind::Project,
+            key,
+            project_id,
+        )
+        .await
+        .is_err()
+    {
+        return Err(ProjectError::Database);
+    }
     if insert_project_yarns(&mut transaction, project_id, &yarn_ids)
         .await
         .is_err()
@@ -1395,117 +1453,206 @@ pub(crate) async fn load_project_with_tag_policy(
     project_id: i64,
     tag_policy: TagPolicy,
 ) -> Result<Option<ProjectResponse>, sqlx::Error> {
+    Ok(
+        load_projects_with_tag_policy(state, user_id, &[project_id], tag_policy)
+            .await?
+            .remove(&project_id),
+    )
+}
+
+/// [`load_project_with_tag_policy`] for many projects with one query per table. Ids the caller
+/// cannot open are absent from the map.
+pub(crate) async fn load_projects_with_tag_policy(
+    state: &AppState,
+    user_id: i64,
+    project_ids: &[i64],
+    tag_policy: TagPolicy,
+) -> Result<std::collections::HashMap<i64, ProjectResponse>, sqlx::Error> {
+    use std::collections::HashMap;
+
+    let mut loaded = HashMap::new();
+    if project_ids.is_empty() {
+        return Ok(loaded);
+    }
     let actor_id = user_id;
-    let mut grant = crate::resource_access::grant(
+    let mut grants = crate::resource_access::grants_batch(
         &state.pool,
         actor_id,
         crate::resource_access::ResourceKind::Project,
-        project_id,
+        project_ids,
         tag_policy.surface(),
+        false,
     )
     .await?;
-    if grant.is_none() && matches!(tag_policy, TagPolicy::PreserveLabels) {
+    if matches!(tag_policy, TagPolicy::PreserveLabels) {
         // A trashed project opens read-only for its owner and administrators.
-        grant = crate::resource_access::grant_including_trashed(
-            &state.pool,
-            actor_id,
-            crate::resource_access::ResourceKind::Project,
-            project_id,
-        )
-        .await?;
+        let missing: Vec<i64> = project_ids
+            .iter()
+            .copied()
+            .filter(|id| !grants.contains_key(id))
+            .collect();
+        grants.extend(
+            crate::resource_access::grants_batch(
+                &state.pool,
+                actor_id,
+                crate::resource_access::ResourceKind::Project,
+                &missing,
+                tag_policy.surface(),
+                true,
+            )
+            .await?,
+        );
     }
-    let Some(grant) = grant else {
-        return Ok(None);
-    };
-    let user_id = grant.owner_id;
-    let row = sqlx::query_as::<_, ProjectRow>(
+    if grants.is_empty() {
+        return Ok(loaded);
+    }
+    let ids: Vec<i64> = project_ids
+        .iter()
+        .copied()
+        .filter(|id| grants.contains_key(id))
+        .collect();
+
+    let mut query = QueryBuilder::<Sqlite>::new(
         "SELECT p.id, p.name, c.name AS category, p.needles, p.stitch_sample, \
                 p.description, p.notes, p.washing_instructions, p.washing_symbols, p.other_materials, p.tags, p.link, \
                 p.link_archive, p.is_ai_enhanced, p.status, p.created_at, p.updated_at, p.deleted_at \
          FROM projects p LEFT JOIN categories c ON c.id = p.category_id \
-         WHERE p.id = ? AND p.owner_id = ?",
-    )
-    .bind(project_id)
-    .bind(user_id)
-    .fetch_optional(&state.pool)
-    .await?;
-    let Some(row) = row else {
-        return Ok(None);
-    };
-    let yarns = sqlx::query_as::<_, (i64, String)>(
-        "SELECT y.id, y.name FROM project_yarns py \
-         JOIN yarns y ON y.id = py.yarn_id \
-         WHERE py.project_id = ? AND y.deleted_at IS NULL ORDER BY py.rowid",
-    )
-    .bind(project_id)
-    .fetch_all(&state.pool)
-    .await?;
-    let steps = sqlx::query_as::<_, StepRow>(
-        "SELECT id, title, description, step_number FROM project_steps \
-         WHERE project_id = ? ORDER BY step_number, id",
-    )
-    .bind(project_id)
-    .fetch_all(&state.pool)
-    .await?;
-    let is_favorite = sqlx::query_scalar::<_, bool>(
-        "SELECT EXISTS(SELECT 1 FROM user_favorites WHERE user_id = ? AND project_id = ?)",
-    )
-    .bind(actor_id)
-    .bind(project_id)
-    .fetch_one(&state.pool)
-    .await?;
-    let owner =
-        crate::resource_access::owner_info(&state.pool, actor_id, user_id, state.gravatar.enabled)
-            .await?;
+         WHERE p.id IN (",
+    );
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(")");
+    let rows = query
+        .build_query_as::<ProjectRow>()
+        .fetch_all(&state.pool)
+        .await?;
 
-    let (images, attachments) =
-        crate::media::project_media(&state.pool, user_id, project_id).await?;
-    let yarn = yarns.first().map(|(_, name)| name.clone());
-    let (trashed_at, purge_at) = crate::trash::trash_times(row.deleted_at.as_deref());
-    Ok(Some(ProjectResponse {
-        trashed_at: trashed_at.clone(),
-        purge_at,
-        id: row.id,
-        name: row.name,
-        category: row.category,
-        yarn,
-        needles: row.needles,
-        stitch_sample: row.stitch_sample,
-        description: row.description,
-        notes: row.notes,
-        washing_instructions: row.washing_instructions,
-        washing_symbols: row.washing_symbols,
-        other_materials: row.other_materials,
-        tags: decode_tags(&row.tags, tag_policy),
-        link: row.link,
-        link_archive: row.link_archive,
-        is_ai_enhanced: row.is_ai_enhanced,
-        is_favorite,
-        status: matches!(tag_policy, TagPolicy::PreserveLabels).then_some(row.status),
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-        yarn_ids: yarns.into_iter().map(|(id, _)| id).collect(),
-        steps: steps
-            .into_iter()
-            .map(|step| StepResponse {
-                id: step.id,
-                title: step.title,
-                description: step.description,
-                step_number: step.step_number,
-            })
-            .collect(),
-        images,
-        attachments,
-        owner,
-        access: matches!(tag_policy, TagPolicy::PreserveLabels).then(|| {
-            let access = crate::resource_access::AccessInfo::from(grant);
-            if trashed_at.is_some() {
-                crate::resource_access::AccessInfo::read_only_trashed(access.role)
-            } else {
-                access
-            }
-        }),
-    }))
+    let mut query = QueryBuilder::<Sqlite>::new(
+        "SELECT py.project_id, y.id, y.name FROM project_yarns py \
+         JOIN yarns y ON y.id = py.yarn_id \
+         WHERE y.deleted_at IS NULL AND py.project_id IN (",
+    );
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(") ORDER BY py.rowid");
+    let mut yarns: HashMap<i64, Vec<(i64, String)>> = HashMap::new();
+    for (project_id, yarn_id, name) in query
+        .build_query_as::<(i64, i64, String)>()
+        .fetch_all(&state.pool)
+        .await?
+    {
+        yarns.entry(project_id).or_default().push((yarn_id, name));
+    }
+
+    let mut query = QueryBuilder::<Sqlite>::new(
+        "SELECT project_id, id, title, description, step_number FROM project_steps \
+         WHERE project_id IN (",
+    );
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(") ORDER BY step_number, id");
+    let mut steps: HashMap<i64, Vec<StepRow>> = HashMap::new();
+    for (project_id, id, title, description, step_number) in query
+        .build_query_as::<(i64, i64, String, Option<String>, i64)>()
+        .fetch_all(&state.pool)
+        .await?
+    {
+        steps.entry(project_id).or_default().push(StepRow {
+            id,
+            title,
+            description,
+            step_number,
+        });
+    }
+
+    let mut query =
+        QueryBuilder::<Sqlite>::new("SELECT project_id FROM user_favorites WHERE user_id = ");
+    query.push_bind(actor_id);
+    query.push(" AND project_id IN (");
+    crate::media::push_id_list(&mut query, &ids);
+    query.push(")");
+    let favorites: HashSet<i64> = query
+        .build_query_scalar::<i64>()
+        .fetch_all(&state.pool)
+        .await?
+        .into_iter()
+        .collect();
+
+    // One owner lookup per distinct owner.
+    let mut owners = HashMap::new();
+    for grant in grants.values() {
+        if let std::collections::hash_map::Entry::Vacant(entry) = owners.entry(grant.owner_id) {
+            entry.insert(
+                crate::resource_access::owner_info(
+                    &state.pool,
+                    actor_id,
+                    grant.owner_id,
+                    state.gravatar.enabled,
+                )
+                .await?,
+            );
+        }
+    }
+
+    let pairs: Vec<(i64, i64)> = ids.iter().map(|id| (*id, grants[id].owner_id)).collect();
+    let mut media = crate::media::project_media_batch(&state.pool, &pairs).await?;
+
+    for row in rows {
+        let project_id = row.id;
+        let Some(grant) = grants.get(&project_id).copied() else {
+            continue;
+        };
+        let project_yarns = yarns.remove(&project_id).unwrap_or_default();
+        let project_steps = steps.remove(&project_id).unwrap_or_default();
+        let (images, attachments) = media.remove(&project_id).unwrap_or_default();
+        let yarn = project_yarns.first().map(|(_, name)| name.clone());
+        let (trashed_at, purge_at) = crate::trash::trash_times(row.deleted_at.as_deref());
+        loaded.insert(
+            project_id,
+            ProjectResponse {
+                trashed_at: trashed_at.clone(),
+                purge_at,
+                id: row.id,
+                name: row.name,
+                category: row.category,
+                yarn,
+                needles: row.needles,
+                stitch_sample: row.stitch_sample,
+                description: row.description,
+                notes: row.notes,
+                washing_instructions: row.washing_instructions,
+                washing_symbols: row.washing_symbols,
+                other_materials: row.other_materials,
+                tags: decode_tags(&row.tags, tag_policy),
+                link: row.link,
+                link_archive: row.link_archive,
+                is_ai_enhanced: row.is_ai_enhanced,
+                is_favorite: favorites.contains(&project_id),
+                status: matches!(tag_policy, TagPolicy::PreserveLabels).then_some(row.status),
+                created_at: row.created_at,
+                updated_at: row.updated_at,
+                yarn_ids: project_yarns.into_iter().map(|(id, _)| id).collect(),
+                steps: project_steps
+                    .into_iter()
+                    .map(|step| StepResponse {
+                        id: step.id,
+                        title: step.title,
+                        description: step.description,
+                        step_number: step.step_number,
+                    })
+                    .collect(),
+                images,
+                attachments,
+                owner: owners.get(&grant.owner_id).cloned().flatten(),
+                access: matches!(tag_policy, TagPolicy::PreserveLabels).then(|| {
+                    let access = crate::resource_access::AccessInfo::from(grant);
+                    if trashed_at.is_some() {
+                        crate::resource_access::AccessInfo::read_only_trashed(access.role)
+                    } else {
+                        access
+                    }
+                }),
+            },
+        );
+    }
+    Ok(loaded)
 }
 
 /// Load an owner's full project DTO for project delta sync.

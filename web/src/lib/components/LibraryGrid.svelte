@@ -4,8 +4,15 @@
   let {
     children,
     busy = false,
+    refreshing = false,
     class: className = "",
-  }: { children: Snippet; busy?: boolean; class?: string } = $props();
+  }: {
+    children: Snippet;
+    busy?: boolean;
+    /** A new page is loading: the previous cards stay, slightly dimmed. */
+    refreshing?: boolean;
+    class?: string;
+  } = $props();
 </script>
 
 <!--
@@ -13,7 +20,12 @@
   720px of available width the list becomes a grid of cards, below it stays a
   compact list.
 -->
-<div class="library-grid" aria-live="polite" aria-busy={busy || undefined}>
+<div
+  class="library-grid"
+  class:library-grid--refreshing={refreshing}
+  aria-live="polite"
+  aria-busy={busy || refreshing || undefined}
+>
   <div class={`library-grid__items ${className}`}>
     {@render children()}
   </div>
@@ -30,6 +42,17 @@
     display: grid;
     min-width: 0;
     gap: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .library-grid--refreshing .library-grid__items {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .library-grid__items {
+      transition: none;
+    }
   }
 
   @media (max-width: 47.999rem) {

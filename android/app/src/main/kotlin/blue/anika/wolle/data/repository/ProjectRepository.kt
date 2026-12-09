@@ -268,6 +268,7 @@ constructor(
                     localId = tempId,
                     payloadJson = json.encodeToString(request),
                     createdAt = System.currentTimeMillis(),
+                    idempotencyKey = java.util.UUID.randomUUID().toString(),
                 )
             )
             tempId
@@ -280,9 +281,9 @@ constructor(
      * as `expected_updated_at` so the server can detect (and reject with 409) a write that's about
      * to clobber a newer edit that landed elsewhere in the meantime.
      */
-    suspend fun updateProject(id: Int, request: ProjectWriteRequest) {
-        database.withTransaction {
-            val existing = projectDao.getById(id) ?: return@withTransaction
+    suspend fun updateProject(id: Int, request: ProjectWriteRequest): Boolean {
+        return database.withTransaction {
+            val existing = projectDao.getById(id) ?: return@withTransaction false
             projectDao.upsertAll(listOf(request.applyTo(existing, json)))
             pendingMutationDao.deleteResolvedConflicts(MutationEntityType.PROJECT, id)
             val queued =
@@ -310,6 +311,7 @@ constructor(
             } else {
                 pendingMutationDao.replacePayload(queued.id, payload)
             }
+            true
         }
     }
 
@@ -628,10 +630,15 @@ constructor(
     }
 
     /** Called only by `WriteReplayWorker` once a queued create actually reaches the server. */
-    suspend fun replayCreate(tempId: Int, request: ProjectWriteRequest): Int {
+    suspend fun replayCreate(
+        tempId: Int,
+        request: ProjectWriteRequest,
+        idempotencyKey: String? = null,
+    ): Int {
         val created =
-            if (capabilities.useV2()) projectsV2Api.createProject(request).data.toV1()
-            else projectsApi.createProject(request)
+            if (capabilities.useV2())
+                projectsV2Api.createProject(request, idempotencyKey).data.toV1()
+            else projectsApi.createProject(request, idempotencyKey)
         database.withTransaction {
             projectDao.deleteByIds(listOf(tempId))
             projectDao.upsertAll(listOf(created.toEntity(json)))

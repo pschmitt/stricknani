@@ -48,15 +48,12 @@ re-enable could observe a partially applied security change.
 
 ## Other verified findings and policy questions
 
-- **CLI disable bypasses the API's administrator safeguards.**
-  `src/main.rs:365-382` directly sets `active = 0`; it has no last-active-
-  administrator check and does not revoke token rows. Inactive status blocks
-  token use while disabled, but the unrevoked PAT can return on re-enable.
-  `tests/cli.rs:151-205` only verifies that the account becomes inactive.
-  This is an operator CLI without an actor identity, so the API's self-disable
-  guard cannot be copied mechanically. Decide whether CLI disable should
-  enforce the last-admin rule and share the API's token revocation semantics;
-  test the chosen contract. No actor or new authorization model is assumed.
+- **CLI disable bypasses the API's administrator safeguards.** Done:
+  `disable-user` now runs the administrator switch's logic
+  (`admin_service::operator_disable_user`): the last active administrator
+  cannot be disabled, every PAT and browser session is revoked in the same
+  transaction, and an `account_disabled` audit entry is written with the system
+  as the actor (no user, client kind `system`). Covered by `tests/cli.rs`.
 
 - **The existing audit log is resource history, not an authentication audit.**
   `src/audit.rs:14-58` limits entities to project, yarn, and category and
@@ -77,16 +74,20 @@ re-enable could observe a partially applied security change.
   rotated: login creates another session, which can be valid multi-device
   behavior. No session-fixation defect is established by this observation.
 
-- **Rate-limit peer identity comes from the socket connection.** Login handlers
-  read optional Axum `ConnectInfo<SocketAddr>` (`src/auth.rs:231-250`), and
-  the production server supplies it with
-  `into_make_service_with_connect_info` (`src/main.rs:279-281`). When the
-  extension is absent, the key is `unknown`; no forwarded-header trust is
-  applied in the login path. Behind a reverse proxy, this source identifies
-  the TCP peer (the proxy), not necessarily the original client. Confirm the
-  deployed proxy topology and explicit trusted-proxy policy before changing
-  this; do not trust arbitrary forwarded headers. The source alone does not
-  prove that production is currently missing connection information.
+- **Rate-limit peer identity comes from the socket connection.** Done:
+  `TRUSTED_PROXIES` (NixOS: `services.stricknani.trustedProxies`) lists the
+  proxies whose `X-Forwarded-For` / `X-Real-IP` are believed. Only for such a
+  peer does `client_ip` (`src/client_ip.rs`) take the rightmost forwarded
+  address that is not itself trusted; any other peer keeps its socket address.
+  A middleware replaces the connection's peer address with it, so every limiter
+  and audit entry that reads `ConnectInfo` sees the client. Empty (default) keeps
+  the old behaviour. The password limiter also keys on (client, account) with a
+  separate, higher per-account cap, so strangers cannot lock an owner out.
+
+- **Admin password reset enabled password login on single-sign-on accounts.**
+  Done: `reset_password` keeps `password_enabled` as it was; the API accepts
+  `enable_password: true` to switch it on explicitly (default false) and the
+  answer reports `password_enabled`.
 
 ## Verification limits
 

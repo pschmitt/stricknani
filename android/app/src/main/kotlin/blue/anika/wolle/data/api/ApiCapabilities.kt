@@ -68,13 +68,20 @@ fun ApiCapabilitiesState.importAvailability(): ImportAvailability =
  */
 @Singleton
 class ApiCapabilities
-internal constructor(private val metaApi: MetaV2Api, private val credentialKey: () -> String) {
+internal constructor(
+    private val metaApi: MetaV2Api,
+    private val onUser: (Long) -> Unit = {},
+    private val credentialKey: () -> String,
+) {
     @Inject
     constructor(
         metaApi: MetaV2Api,
         settings: SettingsRepository,
     ) : this(
         metaApi,
+        // Sessions from before the account id was stored learn it here, so per-account state
+        // (editor drafts, the outbox guard) works for them too.
+        { id -> if (settings.accountUserId.value == null) settings.setAccountUserId(id) },
         {
             val credentials = settings.credentials.value
             if (credentials.isValid) "${credentials.serverUrl}\n${credentials.apiToken}" else ""
@@ -131,6 +138,7 @@ internal constructor(private val metaApi: MetaV2Api, private val credentialKey: 
         try {
             val meta = metaApi.getMeta().data
             val user = meta.user
+            user?.let { onUser(it.id) }
             remember(
                 key,
                 if (user == null) ApiCapabilitiesState()

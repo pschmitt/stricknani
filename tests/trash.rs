@@ -2531,3 +2531,115 @@ async fn the_trash_lists_what_a_deleter_trashed_in_someone_elses_project() {
     let (status, _) = call(&f, "POST", "/api/v2/trash/images/103/restore", Some("vera")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn purge_sweep_skips_an_item_that_fails_and_continues() {
+    let f = fx().await;
+    let broken = f.p1;
+    let healthy: i64 = sqlx::query_scalar(
+        "INSERT INTO projects (owner_id,name,tags,created_at,updated_at) \
+         VALUES (?,'Healthy','[]',?,?) RETURNING id",
+    )
+    .bind(f.anika)
+    .bind(OLD)
+    .bind(OLD)
+    .fetch_one(&f.pool)
+    .await
+    .unwrap();
+    // The broken project is older, so it is the first one every sweep meets.
+    for (id, days) in [(broken, 200), (healthy, 150)] {
+        sqlx::query("UPDATE projects SET deleted_at = ? WHERE id = ?")
+            .bind((Utc::now() - Duration::days(days)).to_rfc3339_opts(SecondsFormat::Micros, true))
+            .bind(id)
+            .execute(&f.pool)
+            .await
+            .unwrap();
+    }
+    sqlx::query("UPDATE projects SET name = 'Unpurgeable' WHERE id = ?")
+        .bind(broken)
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    sqlx::query(
+        "CREATE TRIGGER block_purge BEFORE DELETE ON projects WHEN OLD.name = 'Unpurgeable' \
+         BEGIN SELECT RAISE(ABORT, 'cannot purge'); END",
+    )
+    .execute(&f.pool)
+    .await
+    .unwrap();
+
+    assert_eq!(trash::purge_expired(&f.pool, Utc::now()).await.unwrap(), 1);
+    assert_eq!(
+        count(
+            &f.pool,
+            "SELECT count(*) FROM projects WHERE id = ?",
+            broken
+        )
+        .await,
+        1
+    );
+    assert_eq!(
+        count(
+            &f.pool,
+            "SELECT count(*) FROM projects WHERE id = ?",
+            healthy
+        )
+        .await,
+        0
+    );
+    // The failing item is retried on the next sweep and does not break it.
+    assert_eq!(trash::purge_expired(&f.pool, Utc::now()).await.unwrap(), 0);
+}
+
+#[tokio::test]
+async fn failing_items_beyond_one_batch_do_not_starve_later_ones() {
+    let f = fx().await;
+    let old = |days: i64| {
+        (Utc::now() - Duration::days(days)).to_rfc3339_opts(SecondsFormat::Micros, true)
+    };
+    // 201 broken projects (one more than a purge batch), all older than the good one.
+    for n in 0..=200_i64 {
+        sqlx::query(
+            "INSERT INTO projects (owner_id,name,tags,created_at,updated_at,deleted_at) \
+             VALUES (?, 'Unpurgeable', '[]', ?, ?, ?)",
+        )
+        .bind(f.anika)
+        .bind(OLD)
+        .bind(OLD)
+        .bind(old(400 - n.min(150)))
+        .execute(&f.pool)
+        .await
+        .unwrap();
+    }
+    let good: i64 = sqlx::query_scalar(
+        "INSERT INTO projects (owner_id,name,tags,created_at,updated_at,deleted_at) \
+         VALUES (?, 'Good', '[]', ?, ?, ?) RETURNING id",
+    )
+    .bind(f.anika)
+    .bind(OLD)
+    .bind(OLD)
+    .bind(old(100))
+    .fetch_one(&f.pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "CREATE TRIGGER block_purge BEFORE DELETE ON projects WHEN OLD.name = 'Unpurgeable' \
+         BEGIN SELECT RAISE(ABORT, 'cannot purge'); END",
+    )
+    .execute(&f.pool)
+    .await
+    .unwrap();
+
+    assert_eq!(trash::purge_expired(&f.pool, Utc::now()).await.unwrap(), 1);
+    assert_eq!(
+        count(&f.pool, "SELECT count(*) FROM projects WHERE id = ?", good).await,
+        0
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM projects WHERE name = 'Unpurgeable'")
+            .fetch_one(&f.pool)
+            .await
+            .unwrap(),
+        201
+    );
+}

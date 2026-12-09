@@ -2,6 +2,8 @@ package blue.anika.wolle.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +27,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import blue.anika.wolle.R
@@ -97,6 +102,10 @@ internal fun SyncSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel
                         onRetry = viewModel::retryFailedMutations,
                         syncStatus = syncStatus,
                         onDismiss = viewModel::dismissSyncIssue,
+                        onRetryOne = viewModel::retrySyncIssue,
+                        canReapply = viewModel::canReapply,
+                        onReapply = viewModel::reapplyConflict,
+                        draftText = viewModel::conflictDraftText,
                     )
                 }
             }
@@ -104,13 +113,19 @@ internal fun SyncSettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SyncIssuesSettingsCard(
     issues: List<PendingMutationEntity>,
     onRetry: () -> Unit,
     syncStatus: SyncWorkStatus,
     onDismiss: (Long) -> Unit,
+    onRetryOne: (Long) -> Unit,
+    canReapply: (PendingMutationEntity) -> Boolean,
+    onReapply: (PendingMutationEntity) -> Unit,
+    draftText: (PendingMutationEntity) -> String?,
 ) {
+    val clipboard = LocalClipboardManager.current
     SettingsGroupCard(
         title = stringResource(R.string.sync_issue_settings_title),
         icon = Icons.Filled.ErrorOutline,
@@ -147,17 +162,44 @@ private fun SyncIssuesSettingsCard(
                                         R.string.settings_sync_error_unknown
                                 }
                             Text(stringResource(reason))
+                            if (issue.attemptCount > 0) {
+                                Text(
+                                    pluralStringResource(
+                                        R.plurals.sync_issue_attempts,
+                                        issue.attemptCount,
+                                        issue.attemptCount,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
+                        if (issue.isConflict || issue.isFailed) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (issue.isFailed) {
+                                    TextButton(onClick = { onRetryOne(issue.id) }) {
+                                        Text(stringResource(R.string.sync_issue_retry))
+                                    }
+                                }
+                                if (issue.isConflict && canReapply(issue)) {
+                                    TextButton(onClick = { onReapply(issue) }) {
+                                        Text(stringResource(R.string.sync_issue_reapply))
+                                    }
+                                }
+                                val text = draftText(issue)
+                                if (text != null) {
+                                    TextButton(
+                                        onClick = { clipboard.setText(AnnotatedString(text)) }
+                                    ) {
+                                        Text(stringResource(R.string.sync_issue_copy_text))
+                                    }
+                                }
+                                TextButton(onClick = { onDismiss(issue.id) }) {
+                                    Text(stringResource(R.string.sync_issue_dismiss))
+                                }
+                            }
                         }
                     }
                 },
-                trailingContent =
-                    if (issue.isConflict) {
-                        {
-                            TextButton(onClick = { onDismiss(issue.id) }) {
-                                Text(stringResource(R.string.sync_issue_dismiss))
-                            }
-                        }
-                    } else null,
             )
         }
         if (issues.hasRetryableSyncIssues()) {

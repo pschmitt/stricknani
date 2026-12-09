@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -370,20 +371,22 @@ private fun SwatchSizeButton(swatch: SwatchSize, onClick: () -> Unit) {
         color =
             if (swatch.isDefault) Color.Transparent
             else LocalContentColor.current.copy(alpha = 0.12f),
+        // An outlined pill, so it reads as a button and not as a caption.
+        border = BorderStroke(1.dp, LocalContentColor.current.copy(alpha = 0.5f)),
         modifier =
-            Modifier.padding(top = 2.dp).heightIn(min = 36.dp).semantics {
+            Modifier.padding(top = 4.dp).heightIn(min = 40.dp).semantics {
                 contentDescription = description
             },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall)
+            Text(label, style = MaterialTheme.typography.labelLarge)
             Icon(
                 Icons.Filled.Edit,
                 contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).size(13.dp),
+                modifier = Modifier.padding(start = 6.dp).size(16.dp),
             )
         }
     }

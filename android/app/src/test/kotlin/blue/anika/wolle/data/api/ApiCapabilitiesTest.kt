@@ -63,6 +63,17 @@ class ApiCapabilitiesTest {
     }
 
     @Test
+    fun `the account id from meta reaches the session, so older sign-ins get one`() = runTest {
+        val seen = mutableListOf<Long>()
+        val caps = ApiCapabilities(FakeMeta { admin }, { seen += it }) { key }
+
+        caps.resolve()
+        caps.resolve()
+
+        assertEquals(listOf(3L), seen)
+    }
+
+    @Test
     fun `the avatar path from meta is carried and optional`() = runTest {
         val withAvatar =
             capabilities(

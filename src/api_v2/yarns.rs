@@ -227,6 +227,20 @@ fn yarn_error(error: YarnError) -> Response {
             None,
             None,
         ),
+        YarnError::QuotaExceeded => (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "quota_exceeded",
+            "Item quota exceeded",
+            None,
+            None,
+        ),
+        YarnError::IdempotentReplay(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "internal_error",
+            "Request failed",
+            None,
+            None,
+        ),
         YarnError::Conflict(yarn) => (
             StatusCode::CONFLICT,
             "conflict",
@@ -373,15 +387,49 @@ async fn create_yarn(
     if let Some(response) = validate_yarn(&payload) {
         return response;
     }
-    match yarn_service::create_for_owner(&state.app, user_id, payload).await {
-        Ok(mut yarn) => {
-            yarn.access = Some(crate::resource_access::AccessInfo::OWNER);
-            match yarn_dto_v2(&state, user_id, yarn).await {
-                Ok(yarn) => (StatusCode::CREATED, Json(Envelope { data: yarn })).into_response(),
-                Err(_) => yarn_error(YarnError::Database),
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
+    if let Some(key) = &key {
+        let id = match state.app.pool.acquire().await {
+            Ok(mut conn) => {
+                crate::idempotency::lookup(&mut conn, user_id, crate::idempotency::Kind::Yarn, key)
+                    .await
             }
+            Err(error) => Err(error),
+        };
+        match id {
+            Ok(Some(id)) => return replay_yarn(&state, user_id, id).await,
+            Ok(None) => {}
+            Err(_) => return yarn_error(YarnError::Database),
         }
+    }
+    match yarn_service::create_for_owner_idempotent(&state.app, user_id, payload, key.as_ref())
+        .await
+    {
+        Ok(yarn) => created_yarn(&state, user_id, yarn).await,
+        Err(YarnError::IdempotentReplay(id)) => replay_yarn(&state, user_id, id).await,
         Err(error) => yarn_error(error),
+    }
+}
+
+async fn created_yarn(state: &ApiV2State, user_id: i64, mut yarn: YarnResponse) -> Response {
+    yarn.access = Some(crate::resource_access::AccessInfo::OWNER);
+    match yarn_dto_v2(state, user_id, yarn).await {
+        Ok(yarn) => (StatusCode::CREATED, Json(Envelope { data: yarn })).into_response(),
+        Err(_) => yarn_error(YarnError::Database),
+    }
+}
+
+/// Repeat of a create: the existing yarn with the original `201`, or `409` once it was deleted.
+async fn replay_yarn(state: &ApiV2State, user_id: i64, id: i64) -> Response {
+    match yarn_service::load_for_owner(&state.app, user_id, id, crate::resource_access::Surface::V2)
+        .await
+    {
+        Ok(Some(yarn)) if yarn.trashed_at.is_none() => created_yarn(state, user_id, yarn).await,
+        Ok(_) => crate::idempotency::key_reused_response(),
+        Err(_) => yarn_error(YarnError::Database),
     }
 }
 

@@ -30,6 +30,9 @@ struct MetaData {
     /// Saving a source link to the web archive is enabled, so native clients can
     /// offer the archive control (`/api/v2/{projects,yarns}/{id}/archive`).
     archive: bool,
+    /// Project and yarn creates honour an `Idempotency-Key` header, so a client can
+    /// resend a create whose response it lost without creating a duplicate.
+    idempotent_create: bool,
     user: Option<MetaUser>,
     /// Id of the bearer PAT making this request; absent for browser sessions
     /// and anonymous callers. Never the token value or hash.
@@ -175,6 +178,7 @@ async fn meta(State(state): State<ApiV2State>, headers: axum::http::HeaderMap) -
                         .is_some_and(|imports| imports.ai.is_some()),
             },
             archive: state.app.archive_enabled,
+            idempotent_create: true,
             user,
             current_token_id,
             auth: AuthDiscovery {

@@ -49,6 +49,8 @@
   --control-border: #8e8299;
   --accent: #c23a6e;
   --accent-strong: #a82c5b;
+  /* Text links: at least 4.5:1 on the page and on every card surface (6.0:1 on the canvas). */
+  --link: #a82c5b;
   --on-accent: #ffffff;
   --accent-wash: #ffe3ec;
   --primary-container: #ffd9e5;
@@ -94,15 +96,27 @@
   --warning-surface: #fff1cf;
   --focus: #a82c5b;
   --shadow: 0 14px 38px rgb(63 20 80 / 10%);
-  --page-width-compact: 48rem;
-  --page-width-standard: 58rem;
-  --page-width-wide: 76rem;
+  /* Layout tokens. Lists, readers and editors share ONE content width (--content-wide, about
+     1000px); settings-type pages (Account, Gauge, Create, More, Trash, Activity, Categories) keep
+     a narrow measure (--content-narrow, 720px) but start on the same left edge as every other
+     page. The classes: .page-container (wide), .page-container--narrow (and its older
+     alias --compact). --standard and --wide are kept for existing callers and are wide too. */
+  --content-wide: 62.5rem;
+  --content-narrow: 45rem;
+  --page-width-compact: var(--content-narrow);
+  --page-width-standard: var(--content-wide);
+  --page-width-wide: var(--content-wide);
+  /* One height for every button and text input, one 16px input size (also keeps iOS from
+     zooming on focus), one minimum tap target. */
+  --control-height: 44px;
+  --input-font-size: 1rem;
+  --tap-min: 44px;
   --ui-action-icon-size-md: 20px;
   --ui-action-icon-size-sm: 18px;
   --ui-navigation-icon-size: 24px;
-  --ui-input-height: 44px;
+  --ui-input-height: var(--control-height);
   --ui-input-radius: var(--radius-xs);
-  --ui-input-font-size: 16px;
+  --ui-input-font-size: var(--input-font-size);
   --ui-label-font-size: 0.9rem;
   --ui-label-font-weight: 650;
   /* Reading text: the reader and the editors share one size and line height,
@@ -144,6 +158,7 @@
     --control-border: #94889e;
     --accent: #ffb0cb;
     --accent-strong: #ffb0cb;
+    --link: #ffb0cb;
     --on-accent: #3f0020;
     --accent-wash: #44253d;
     --primary-container: #7d1d49;
@@ -203,6 +218,7 @@
   --control-border: #94889e;
   --accent: #ffb0cb;
   --accent-strong: #ffb0cb;
+  --link: #ffb0cb;
   --on-accent: #3f0020;
   --accent-wash: #44253d;
   --primary-container: #7d1d49;
@@ -280,10 +296,9 @@ body {
   margin: 0;
 }
 
-button,
-input,
-textarea,
-select {
+/* :where() keeps this reset at zero specificity. As a plain element selector it would beat the
+   shared text-entry rule below (also :where) and bring back an inherited 13px from a label. */
+:where(button, input, textarea, select) {
   font: inherit;
 }
 
@@ -404,9 +419,51 @@ textarea.reading-input {
 }
 
 .ui-button--sm {
-  min-height: 44px;
+  min-height: var(--tap-min);
   padding: 0.45rem 0.7rem;
   font-size: 0.9rem;
+}
+
+/* Icon button: a bare glyph in a 44px round target (the accessible name comes from aria-label).
+   Button.svelte adds it to every icon-only button. */
+.ui-button--icon {
+  width: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Chip: a compact toggle or filter pill. A full 44px tap target on touch screens and phones,
+   the compact 36px on a desktop pointer. FilterChip.svelte is the one built on it. */
+.ui-chip {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--control-border);
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  color: var(--ink-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.ui-chip[aria-pressed="true"] {
+  border-color: transparent;
+  color: var(--on-lagoon-container);
+  background: var(--lagoon-container);
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  .ui-chip {
+    min-height: 36px;
+  }
 }
 
 /* Filled: the main action of a view or dialog. Touch screens have no hover, so the one
@@ -818,8 +875,8 @@ html[data-impersonating]::before {
   gap: 0.35rem;
 }
 
-/* In the bar the primary action is icon-only (its accessible name stays) and
-   the wordmark gives way; the mark and chevron still lead home or back. */
+/* In the bar the primary action is icon-only (its accessible name stays); the mark, name and
+   chevron still lead home or back. */
 .app-header__actions .action-label__text {
   position: absolute;
   width: 1px;
@@ -834,8 +891,12 @@ html[data-impersonating]::before {
   padding-inline: 0.7rem;
 }
 
-.app-header:has(.app-header__actions:not(:empty)) .brand-copy {
-  display: none;
+/* Chevron, mark and name lead the bar on every page; only the narrowest phones drop the name
+   to make room for the page's actions. */
+@media (max-width: 360px) {
+  .app-header:has(.app-header__actions:not(:empty)) .brand-copy {
+    display: none;
+  }
 }
 
 /* The narrowest phones keep the four 44px targets and drop the timer's time. */
@@ -911,9 +972,9 @@ html[data-impersonating]::before {
 
 .shell-back-button {
   display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  flex: 0 0 var(--tap-min);
   place-items: center;
   border: 0;
   border-radius: 0.6rem;
@@ -1109,8 +1170,9 @@ a[data-tone="more"] {
   margin-inline: 0;
 }
 
+.page-container--narrow,
 .page-container--compact {
-  max-width: var(--page-width-compact);
+  max-width: var(--content-narrow);
 }
 
 .page-container--standard {
@@ -1193,9 +1255,9 @@ textarea::placeholder {
 
 .inline-link {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: var(--tap-min);
   align-items: center;
-  color: var(--accent-strong);
+  color: var(--link);
   font-weight: 650;
 }
 
@@ -1397,4 +1459,33 @@ textarea::placeholder {
   max-width: 34rem;
   margin: 0 0 0.45rem;
   color: var(--ink-muted);
+}
+
+/* Print is always black on white, whatever theme the screen is in. Beats both dark palettes
+   (the media-query block and the [data-theme="dark"] block). */
+@media print {
+  :root:root:root {
+    color-scheme: light;
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-highest: #ffffff;
+    --surface-container: #ffffff;
+    --card-fill: #ffffff;
+    --card-border: #999999;
+    --ink: #000000;
+    --ink-muted: #333333;
+    --line: #999999;
+    --link: #000000;
+    --accent-strong: #000000;
+    --accent-wash: #eeeeee;
+    color: #000000;
+    background: #ffffff;
+  }
+
+  html,
+  body {
+    color: #000000;
+    background: #ffffff;
+  }
 }

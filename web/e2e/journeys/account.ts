@@ -1,9 +1,14 @@
 import { closeBrowser } from "../lib/common";
 // Account settings journey against a disposable Rust server.
 // Port of ci/stricknani/web_account_browser.py.
-import type { Dialog, Page, Response, Route } from "@playwright/test";
+import type { Page, Response, Route } from "@playwright/test";
 
-import { check, tinyPngFixture, waitTwoAnimationFrames } from "../lib/common";
+import {
+  answerConfirmPrompt,
+  check,
+  tinyPngFixture,
+  waitTwoAnimationFrames,
+} from "../lib/common";
 import {
   launchBrowser,
   stageMarker,
@@ -49,14 +54,12 @@ async function assertNavigationStays(
   page: Page,
   expectedPath = "/app/account",
 ): Promise<void> {
-  page.once("dialog", (dialog: Dialog) => {
-    void dialog.dismiss();
-  });
   const projectLink = page.getByRole("link", { name: "Projects" }).first();
   const destination = await projectLink.evaluate(
     (link) => new URL((link as HTMLAnchorElement).href).pathname,
   );
   await projectLink.click();
+  await answerConfirmPrompt(page, false);
   check(
     pathOf(page.url()) === expectedPath && destination !== expectedPath,
     "navigation left the account page despite the unsaved-data guard",

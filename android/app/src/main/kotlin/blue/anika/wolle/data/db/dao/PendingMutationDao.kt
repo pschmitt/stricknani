@@ -8,8 +8,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PendingMutationDao {
-    /** Excludes mutations already resolved as a conflict (SNA-33) - see [markConflict]. */
-    @Query("SELECT * FROM pending_mutations WHERE isConflict = 0 ORDER BY id ASC")
+    /**
+     * Excludes mutations already resolved as a conflict (SNA-33, see [markConflict]) and those the
+     * server definitively rejected (see [markFailed]).
+     */
+    @Query("SELECT * FROM pending_mutations WHERE isConflict = 0 AND isFailed = 0 ORDER BY id ASC")
     suspend fun getAll(): List<PendingMutationEntity>
 
     @Query("SELECT * FROM pending_mutations WHERE id = :id")
@@ -84,7 +87,7 @@ interface PendingMutationDao {
     @Query(
         """
         UPDATE pending_mutations
-        SET payloadJson = :payloadJson, lastErrorMessage = NULL
+        SET payloadJson = :payloadJson, lastErrorMessage = NULL, isFailed = 0, attemptCount = 0
         WHERE id = :id
         """
     )
@@ -99,9 +102,44 @@ interface PendingMutationDao {
     )
     suspend fun deleteResolvedConflicts(entityType: String, localId: Int)
 
-    /** Dismisses a conflict after its server version has already been adopted into the cache. */
-    @Query("DELETE FROM pending_mutations WHERE id = :id AND isConflict = 1")
+    /** Dismisses a conflict or a failed write; transient errors are never dismissable. */
+    @Query("DELETE FROM pending_mutations WHERE id = :id AND (isConflict = 1 OR isFailed = 1)")
     suspend fun dismissConflict(id: Long)
+
+    /** Records one more failed replay attempt together with its message. */
+    @Query(
+        "UPDATE pending_mutations SET lastErrorMessage = :message, attemptCount = attemptCount + 1 WHERE id = :id"
+    )
+    suspend fun recordAttemptFailure(id: Long, message: String)
+
+    /** Terminal failure: replay skips the row from now on, until [retryFailed]. */
+    @Query(
+        "UPDATE pending_mutations SET lastErrorMessage = :message, isFailed = 1, attemptCount = attemptCount + 1 WHERE id = :id"
+    )
+    suspend fun markFailed(id: Long, message: String)
+
+    /** Puts every terminally failed write back in the queue for another attempt. */
+    @Query(
+        "UPDATE pending_mutations SET isFailed = 0, lastErrorMessage = NULL, attemptCount = 0 WHERE isFailed = 1"
+    )
+    suspend fun retryFailed()
+
+    /** Puts one terminally failed write back in the queue for another attempt. */
+    @Query(
+        "UPDATE pending_mutations SET isFailed = 0, lastErrorMessage = NULL, attemptCount = 0 WHERE id = :id AND isFailed = 1"
+    )
+    suspend fun retryFailed(id: Long)
+
+    /** Everything still queued against one local id (a placeholder that will never be created). */
+    @Query("DELETE FROM pending_mutations WHERE entityType = :entityType AND localId = :localId")
+    suspend fun deleteForLocalId(entityType: String, localId: Int)
+
+    /** Drops the whole queue: sign-out, where nothing may leak into the next account. */
+    @Query("DELETE FROM pending_mutations") suspend fun deleteAll()
+
+    /** Replayable writes that never reached the server (everything but resolved conflicts). */
+    @Query("SELECT COUNT(*) FROM pending_mutations WHERE isConflict = 0")
+    suspend fun countUnsynced(): Int
 
     /**
      * Marks a mutation as a definitively resolved conflict (SNA-33) - stops `WriteReplayWorker`

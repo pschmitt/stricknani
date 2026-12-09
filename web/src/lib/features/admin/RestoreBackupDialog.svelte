@@ -694,4 +694,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input:not([type="radio"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
 </style>

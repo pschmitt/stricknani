@@ -357,6 +357,14 @@ in
       description = "SHA-256 fingerprints of the signing certificates of the Android app builds that may open this instance's project and yarn links directly (Android App Links, served as /.well-known/assetlinks.json). Sets ANDROID_APP_LINK_FINGERPRINTS. Empty: links open in the browser.";
     };
 
+    trustedProxies = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = lib.optionals cfg.nginx.enable [ "loopback" ];
+      defaultText = lib.literalExpression ''lib.optionals config.services.stricknani.nginx.enable [ "loopback" ]'';
+      example = [ "loopback" ];
+      description = "Reverse proxies whose X-Forwarded-For / X-Real-IP headers the server believes, as IP addresses, CIDR ranges or the shorthand `loopback`. Sets TRUSTED_PROXIES. Login rate limits and audit entries key on the client address: behind a reverse proxy on the same host, every client otherwise arrives from 127.0.0.1 and a few failed sign-ins lock everyone out. The default trusts the loopback proxy when the module's own nginx is enabled (it sets the forwarded headers). Empty: the headers are ignored and the TCP peer is used. List only proxies you operate; the server takes the rightmost forwarded address that is not itself listed.";
+    };
+
     passkeys.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -369,6 +377,21 @@ in
       defaultText = lib.literalExpression "config.services.stricknani.hostName";
       example = "example.org";
       description = "The WebAuthn relying-party ID: one of the trusted host names or a parent domain of one. Sets PASSKEY_RP_ID. Defaults to the primary host name, so that the loopback names in the trusted hosts are never picked. Passkeys are bound to it, so changing it later makes every registered passkey unusable. Only this host and its subdomains can use passkeys; aliases outside it cannot. Android's Credential Manager checks /.well-known/assetlinks.json on the RP ID host, so a parent domain works only if that host serves the file. Null: the server picks the first real DNS name in the trusted hosts.";
+    };
+
+    quotas = {
+      mediaMegabytes = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        example = 2048;
+        description = "Most media (photos and attachments) one account may store, in MB. Sets USER_MEDIA_QUOTA_MB. Null: unlimited.";
+      };
+      items = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = null;
+        example = 500;
+        description = "Most projects plus yarns one account may own (trashed ones do not count). Sets USER_ITEM_QUOTA. Null: unlimited.";
+      };
     };
 
     registration.enable = lib.mkOption {
@@ -660,6 +683,15 @@ in
         }
         // lib.optionalAttrs (cfg.passkeys.rpId != null) {
           PASSKEY_RP_ID = cfg.passkeys.rpId;
+        }
+        // lib.optionalAttrs (cfg.trustedProxies != [ ]) {
+          TRUSTED_PROXIES = lib.concatStringsSep "," cfg.trustedProxies;
+        }
+        // lib.optionalAttrs (cfg.quotas.mediaMegabytes != null) {
+          USER_MEDIA_QUOTA_MB = toString cfg.quotas.mediaMegabytes;
+        }
+        // lib.optionalAttrs (cfg.quotas.items != null) {
+          USER_ITEM_QUOTA = toString cfg.quotas.items;
         }
         // lib.optionalAttrs (cfg.android.appLinkFingerprints != [ ]) {
           ANDROID_APP_LINK_FINGERPRINTS = lib.concatStringsSep "," cfg.android.appLinkFingerprints;

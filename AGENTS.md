@@ -127,8 +127,11 @@ Use this file as the operational source of truth for working in Stricknani.
 
 - Prioritize usable phone layouts and compact navigation. Keep mobile language
   preferences in Account settings instead of a dedicated global toolbar; retain
-  compact signed-out language access. Use blue accents and neutral surfaces in
-  both themes, with readable button foregrounds and restrained motion.
+  compact signed-out language access. Keep the hand-dyed skein palette (pink
+  accent, `--accent` in `web/src/app.css`) on neutral surfaces in both themes,
+  with readable button foregrounds and restrained motion. Text links use
+  `--link` (at least 4.5:1); layout uses the `--content-wide` /
+  `--content-narrow` tokens and 44px controls (`--control-height`).
 - Agents may implement web and Android UI changes. Freeze shared interfaces
   before parallel work and give each writer non-overlapping files.
 - Prepare the Android companion alongside the web rewrite under `android/`'s

@@ -18,6 +18,7 @@ import {
 
 import {
   AcceptanceFailure,
+  answerConfirmPrompt,
   check,
   fillMarkdownField,
   playwrightErrorCategory,
@@ -682,6 +683,7 @@ async function assertNoScopeFilter(page: Page, origin: string): Promise<void> {
   await page
     .getByRole("heading", { name: "Projects", exact: true })
     .waitFor({ state: "visible" });
+  // Owner choices live in the Filters dialog (rendered closed, so they are in the DOM).
   check(
     (await page.getByTestId("project-filter-mine").count()) === 1 &&
       (await page.getByTestId("project-filter-shared").count()) === 1,
@@ -721,9 +723,13 @@ async function assertAdminEditsForeignProject(
     "the foreign project card has no owner badge",
   );
   mark("administrator narrows the library to Mine and back");
+  await page.getByTestId("project-filters-open").click();
   await mine.click();
-  await expect(card).toHaveCount(0);
   await expect(mine).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("project-filters-open")).toContainText("· 1");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("project-filters")).toBeHidden();
+  await expect(card).toHaveCount(0);
   await all.click();
   await card.waitFor({ state: "visible" });
   await expect(all).toHaveAttribute("aria-pressed", "true");
@@ -736,9 +742,7 @@ async function assertAdminEditsForeignProject(
   await banner.waitFor({ state: "visible" });
   check(
     bannerText.test(
-      ((await banner.locator(".foreign-banner__copy").textContent()) ?? "")
-        .replace(/\s+/g, " ")
-        .trim(),
+      ((await banner.textContent()) ?? "").replace(/\s+/g, " ").trim(),
     ),
     "the foreign project banner text is wrong",
   );
@@ -1608,18 +1612,16 @@ async function runAcceptance(
     );
     await assertMobileHeaderAlignment(page, "/app/projects");
 
-    page.once("dialog", (dialog) => {
-      void dialog.dismiss();
-    });
-    const cancelledBackPromise = page.waitForEvent("dialog", {
-      timeout: 5_000,
-    });
+    // The in-app "Unsaved changes" prompt (not window.confirm) guards the leave.
+    const leavePrompt = page.getByRole("dialog", { name: "Unsaved changes" });
     await page.getByRole("link", { name: "Back", exact: true }).click();
-    const cancelledBack = await cancelledBackPromise;
+    await leavePrompt.waitFor({ state: "visible", timeout: 5_000 });
     check(
-      cancelledBack.type() === "confirm",
+      (await leavePrompt.getByTestId("confirm-prompt-message").count()) === 1,
       "header back did not open the dirty-navigation confirmation",
     );
+    await leavePrompt.getByRole("button", { name: "Keep editing" }).click();
+    await leavePrompt.waitFor({ state: "hidden" });
     await page.waitForFunction(
       () =>
         location.pathname === "/app/projects/new" &&
@@ -1635,18 +1637,11 @@ async function runAcceptance(
       (await projectNameField.inputValue()) === "Unsaved header back fixture",
       "cancelling header back discarded the unsaved project name",
     );
-    page.once("dialog", (dialog) => {
-      void dialog.accept();
-    });
-    const acceptedBackPromise = page.waitForEvent("dialog", {
-      timeout: 5_000,
-    });
     await page.getByRole("link", { name: "Back", exact: true }).click();
-    const acceptedBack = await acceptedBackPromise;
-    check(
-      acceptedBack.type() === "confirm",
-      "accepting header back did not show the dirty-navigation confirmation",
-    );
+    await leavePrompt.waitFor({ state: "visible", timeout: 5_000 });
+    await leavePrompt
+      .getByRole("button", { name: "Leave", exact: true })
+      .click();
     await page.waitForURL("**/app/projects");
     await page
       .getByRole("heading", { name: "Projects", exact: true })
@@ -1753,10 +1748,8 @@ async function runAcceptance(
       return event.defaultPrevented;
     });
     check(unloadGuarded, "an unsaved password did not guard document unload");
-    page.once("dialog", (dialog) => {
-      void dialog.accept();
-    });
     await createDialog.getByRole("button", { name: "Cancel" }).click();
+    await answerConfirmPrompt(page, true);
     check(
       await createOpener.evaluate(
         (element) => element === document.activeElement,
@@ -1824,6 +1817,10 @@ async function runAcceptance(
       },
     );
     await resetDialog.getByLabel("New temporary password").fill(resetPassword);
+    // The member signs in with a password, so there is nothing to switch on.
+    await expect(
+      resetDialog.getByLabel("Also enable password sign-in"),
+    ).toHaveCount(0);
     await resetDialog
       .getByRole("button", { name: "Reset password", exact: true })
       .click();
@@ -2058,7 +2055,7 @@ async function runAcceptance(
       }),
     );
     await page
-      .locator(".reader.page-container--standard")
+      .locator(".reader.page-container")
       .waitFor({ state: "visible", timeout: 10_000 });
     const resourceHeadingVisible = await page
       .getByRole("heading", { name: crossOwnerName, exact: true })
@@ -2211,7 +2208,7 @@ async function runAcceptance(
     );
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      const reader = page.locator(".reader.page-container--standard");
+      const reader = page.locator(".reader.page-container");
       const readerBounds = await reader.boundingBox();
       check(
         readerBounds !== null &&
