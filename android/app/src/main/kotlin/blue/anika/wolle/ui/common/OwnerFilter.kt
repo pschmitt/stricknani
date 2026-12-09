@@ -1,6 +1,5 @@
 package blue.anika.wolle.ui.common
 
-
 /**
  * The owner filter of the project and yarn lists, the same as the web's: [Mine] is the signed-in
  * user's own items, [Shared] everybody else's (shared with the user, or an administrator's view)

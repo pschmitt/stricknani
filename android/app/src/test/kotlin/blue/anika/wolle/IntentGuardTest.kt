@@ -4,7 +4,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** An intent without this installation's nonce must not drive MainActivity's notification actions. */
+/**
+ * An intent without this installation's nonce must not drive MainActivity's notification actions.
+ */
 class IntentGuardTest {
     private val nonce = "a".repeat(43)
 

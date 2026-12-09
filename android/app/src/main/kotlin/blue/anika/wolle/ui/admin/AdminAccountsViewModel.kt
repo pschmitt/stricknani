@@ -242,17 +242,27 @@ constructor(
         }
     }
 
-    fun resetPassword(user: AdminUserDto, password: String, onDone: () -> Unit) =
+    fun resetPassword(
+        user: AdminUserDto,
+        password: String,
+        enablePassword: Boolean,
+        onDone: () -> Unit,
+    ) =
         guard.confirm(R.string.unlock_reason_reset_password) {
-            resetPasswordConfirmed(user, password, onDone)
+            resetPasswordConfirmed(user, password, enablePassword, onDone)
         }
 
-    private fun resetPasswordConfirmed(user: AdminUserDto, password: String, onDone: () -> Unit) {
+    private fun resetPasswordConfirmed(
+        user: AdminUserDto,
+        password: String,
+        enablePassword: Boolean,
+        onDone: () -> Unit,
+    ) {
         if (_form.value == FormState.Saving) return
         _form.value = FormState.Saving
         viewModelScope.launch {
             try {
-                repository.resetPassword(user.id, password)
+                repository.resetPassword(user.id, password, enablePassword)
                 _form.value = FormState.Idle
                 feedback.show(R.string.admin_accounts_password_reset, user.email)
                 onDone()

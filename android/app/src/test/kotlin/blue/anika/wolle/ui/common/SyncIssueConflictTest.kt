@@ -49,8 +49,10 @@ class SyncIssueConflictTest {
         val text =
             conflictDraftText(
                 json,
-                """{"name":"Socks","notes":"Cast on 60","expected_updated_at":"2026-01-01T00:00:00Z",
-                    "empty":"","skipped":null,"tags":["wool","gift"],"steps":[{"title":"Heel"}]}"""
+                """
+                {"name":"Socks","notes":"Cast on 60","expected_updated_at":"2026-01-01T00:00:00Z",
+                                    "empty":"","skipped":null,"tags":["wool","gift"],"steps":[{"title":"Heel"}]}
+                """
                     .trimIndent(),
             )
 

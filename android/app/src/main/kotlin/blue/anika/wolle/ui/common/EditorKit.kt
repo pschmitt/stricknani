@@ -44,8 +44,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropRotate
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -102,6 +104,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -522,6 +525,62 @@ fun EditorPhotoStrip(
                         }
                     }
                 }
+                if (reorderable && !editing) {
+                    // A visible overflow menu with the same moves as the long-press grid and the
+                    // TalkBack actions (the website's "..." menu): 48dp touch target.
+                    var menuOpen by remember { mutableStateOf(false) }
+                    val moreLabel = stringResource(R.string.editor_photo_actions)
+                    Box(Modifier.align(Alignment.TopEnd)) {
+                        IconButton(
+                            onClick = { menuOpen = true },
+                            modifier = Modifier.size(48.dp).testTag("editor-photo-menu"),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.6f),
+                                contentColor = Color.White,
+                                modifier = Modifier.size(30.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Filled.MoreHoriz,
+                                        contentDescription = moreLabel,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            if (index > 0) {
+                                DropdownMenuItem(
+                                    text = { Text(earlierLabel) },
+                                    onClick = {
+                                        menuOpen = false
+                                        currentReorder?.onMove?.invoke(index, index - 1)
+                                    },
+                                )
+                            }
+                            if (index < (reorder?.count ?: 0) - 1) {
+                                DropdownMenuItem(
+                                    text = { Text(laterLabel) },
+                                    onClick = {
+                                        menuOpen = false
+                                        currentReorder?.onMove?.invoke(index, index + 1)
+                                    },
+                                )
+                            }
+                            if (canMoveFirst) {
+                                DropdownMenuItem(
+                                    text = { Text(moveFirstLabel) },
+                                    onClick = {
+                                        menuOpen = false
+                                        currentReorder?.onMove?.invoke(index, 0)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
                 if (editing) {
                     // 48dp touch target, small visible red badge; only in edit mode.
                     IconButton(
@@ -693,32 +752,38 @@ fun EditorSaveBar(
         shadowElevation = 6.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
+        // One compact row like the website's: the status on the left, Save on the right. With
+        // nothing pending the status says "All changes saved" beside the disabled Save button.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier =
                 Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            if (statusText != null) {
-                Text(
-                    statusText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-            }
+            val status =
+                when {
+                    allSaved -> stringResource(R.string.editor_all_saved)
+                    else -> statusText
+                }
+            Text(
+                status.orEmpty(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                modifier = Modifier.weight(1f),
+            )
             Button(
                 onClick = onSave,
                 enabled = !isSaving && !allSaved,
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 if (isSaving) {
-                    YarnLoader(size = 26.dp, modifier = Modifier.padding(end = 8.dp))
+                    YarnLoader(size = 22.dp, modifier = Modifier.padding(end = 8.dp))
                 }
                 Text(
-                    stringResource(
-                        if (allSaved) R.string.editor_all_saved else R.string.common_save
-                    ),
+                    stringResource(R.string.common_save),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

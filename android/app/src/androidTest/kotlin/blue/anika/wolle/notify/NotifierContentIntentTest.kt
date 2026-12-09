@@ -108,7 +108,8 @@ class NotifierContentIntentTest {
 
     @Test
     fun import_draftIntentNamesTheDraftAndCarriesTheNonce() {
-        val draft = ImportJobDto(id = "draft-1", target = "yarn", status = "ready", title = "Merino")
+        val draft =
+            ImportJobDto(id = "draft-1", target = "yarn", status = "ready", title = "Merino")
         val intent = ImportNotifier.draftIntent(context, draft)
         assertEquals(ImportNotifier.ACTION_OPEN_DRAFT, intent.action)
         assertEquals("draft-1", intent.getStringExtra(ImportNotifier.EXTRA_DRAFT_ID))

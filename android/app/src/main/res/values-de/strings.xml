@@ -916,6 +916,7 @@
     <string name="photo_choose">Foto auswählen</string>
     <string name="photo_camera_denied">Der Kamerazugriff ist aus. Erlaube ihn in den Systemeinstellungen, um ein Foto aufzunehmen.</string>
     <string name="editor_photo_move_first">An den Anfang</string>
+    <string name="editor_photo_actions">Foto-Aktionen</string>
     <string name="editor_photo_move_earlier">Weiter nach vorn</string>
     <string name="editor_photo_move_later">Weiter nach hinten</string>
     <string name="editor_photo_position">Foto %1$d von %2$d</string>
@@ -973,6 +974,9 @@
     <string name="admin_actor_unknown">Unbekannte Person</string>
     <string name="admin_event_description">%1$s: %2$s, von %3$s um %4$s</string>
     <string name="admin_event_open">Details anzeigen</string>
+    <string name="admin_action_account_enabled">Konto aktiviert</string>
+    <string name="admin_action_account_disabled">Konto deaktiviert</string>
+    <string name="admin_accounts_reset_enable_password">Anmeldung mit Passwort ebenfalls aktivieren</string>
     <string name="admin_action_created">Erstellt</string>
     <string name="admin_action_updated">Geändert</string>
     <string name="admin_action_deleted">Endgültig gelöscht</string>
@@ -1490,6 +1494,8 @@
     <string name="sharing_avatars_description">Geteilt mit %1$s</string>
     <string name="sharing_share_with">Teilen mit</string>
     <string name="sharing_people_search">Nach Namen suchen</string>
+    <string name="sharing_people_min_letters">Mindestens 2 Buchstaben eines Namens eingeben</string>
+    <string name="sharing_people_no_contacts">Noch keine Kontakte. Suche nach einem Namen.</string>
     <string name="sharing_people_none">Niemand passt zu dieser Suche.</string>
     <string name="sharing_nobody_yet">Noch mit niemandem geteilt</string>
     <string name="sharing_role_label">Rolle für neue Personen</string>

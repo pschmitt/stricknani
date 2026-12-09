@@ -103,7 +103,8 @@ fun conflictDraftText(json: Json, payloadJson: String?): String? {
             is JsonObject -> {
                 if (key != null) lines += "$indent$key:"
                 element.forEach { (k, v) ->
-                    if (k != "expected_updated_at") walk(k, v, if (key != null) depth + 1 else depth)
+                    if (k != "expected_updated_at")
+                        walk(k, v, if (key != null) depth + 1 else depth)
                 }
             }
         }

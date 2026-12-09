@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -295,8 +296,8 @@ fun AdminAccountsScreen(
         ResetPasswordDialog(
             user = user,
             form = form,
-            onConfirm = { password ->
-                viewModel.resetPassword(user, password) {
+            onConfirm = { password, enablePassword ->
+                viewModel.resetPassword(user, password, enablePassword) {
                     toReset = null
                     resetResult = user to password
                 }
@@ -628,11 +629,14 @@ private fun copyPassword(context: Context, password: String) {
 private fun ResetPasswordDialog(
     user: AdminUserDto,
     form: FormState,
-    onConfirm: (String) -> Unit,
+    onConfirm: (String, Boolean) -> Unit,
     onDismiss: () -> Unit,
     onCopied: () -> Unit,
 ) {
     var password by rememberSaveable(user.id) { mutableStateOf("") }
+    var enablePassword by rememberSaveable(user.id) { mutableStateOf(false) }
+    // Accounts that sign in with single sign-on may have password sign-in off.
+    val ssoLinked = (user.linkedIdentities ?: 0) > 0
     val saving = form == FormState.Saving
     val tooShort = password.isNotEmpty() && password.length < MIN_PASSWORD_LENGTH
     val serverError = (form as? FormState.Failed)?.failure
@@ -662,11 +666,31 @@ private fun ResetPasswordDialog(
                     errorText = serverError?.let { stringResource(it.messageRes()) },
                     onCopied = onCopied,
                 )
+                if (ssoLinked) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .toggleable(
+                                    value = enablePassword,
+                                    role = Role.Checkbox,
+                                    onValueChange = { enablePassword = it },
+                                )
+                                .testTag("admin-reset-enable-password"),
+                    ) {
+                        Checkbox(checked = enablePassword, onCheckedChange = null)
+                        Text(
+                            stringResource(R.string.admin_accounts_reset_enable_password),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(password) },
+                onClick = { onConfirm(password, ssoLinked && enablePassword) },
                 enabled = !saving && password.length >= MIN_PASSWORD_LENGTH && !tooShort,
             ) {
                 Text(stringResource(R.string.admin_accounts_reset_confirm))

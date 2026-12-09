@@ -13,7 +13,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 
-/** Sends one queued write (and reconciles the cache around it); implemented over the repositories. */
+/**
+ * Sends one queued write (and reconciles the cache around it); implemented over the repositories.
+ */
 interface QueuedWriteDispatcher {
     suspend fun replay(mutation: PendingMutationEntity)
 
@@ -65,10 +67,10 @@ internal fun isIdempotencyKeyReused(errorBody: String): Boolean =
     errorBody.contains("idempotency_key_reused")
 
 /**
- * The queue replay itself. A process-wide singleton: the periodic and the one-off replay worker
- * may run at the same time, and two passes reading the same rows would send a CREATE twice, so
- * every pass holds [lock]. A CREATE additionally carries its persisted `Idempotency-Key`, so a
- * resend after a cancelled or lost response is answered with the resource the first attempt made.
+ * The queue replay itself. A process-wide singleton: the periodic and the one-off replay worker may
+ * run at the same time, and two passes reading the same rows would send a CREATE twice, so every
+ * pass holds [lock]. A CREATE additionally carries its persisted `Idempotency-Key`, so a resend
+ * after a cancelled or lost response is answered with the resource the first attempt made.
  */
 @Singleton
 class WriteReplayEngine
@@ -87,49 +89,48 @@ constructor(
     suspend fun <T> whileIdle(block: suspend () -> T): T = lock.withLock { block() }
 
     /** Replays the queue once, in insertion order; true when a later pass should retry. */
-    suspend fun replayAll(): Boolean =
-        lock.withLock {
-            var retryLater = false
-            // Creates that failed for good: later mutations against their temp id stay queued.
-            val blockedTempIds = mutableSetOf<Pair<String, Int>>()
-            // Re-read each row after the previous mutation. A CREATE can reassign the local temp id
-            // on all later mutations, so replaying the initial snapshot would target the old id.
-            for (queuedMutation in pendingMutationDao.getAll()) {
-                val mutation = pendingMutationDao.getById(queuedMutation.id) ?: continue
-                if (mutation.isConflict || mutation.isFailed) continue
-                val key = mutation.entityType to mutation.localId
-                if (mutation.localId < 0 && key in blockedTempIds) continue
-                try {
-                    dispatcher.replay(mutation)
-                    pendingMutationDao.delete(mutation.id)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (conflict: ConflictException) {
-                    pendingMutationDao.markConflict(mutation.id, conflict.message!!)
-                    reporter.report(
-                        mutation,
-                        SyncFailureClass.CONFLICT,
-                        conflict.httpStatus,
-                        conflict.stackTrace.toList(),
-                    )
-                    // Not retryLater: resolved, not pending - nothing to retry.
-                    if (mutation.isUnsyncedCreate()) blockedTempIds += key
-                } catch (failure: Exception) {
-                    when (handleFailure(mutation, failure)) {
-                        Outcome.Resolved,
-                        Outcome.Skipped -> if (mutation.isUnsyncedCreate()) blockedTempIds += key
-                        Outcome.RetryLater -> {
-                            retryLater = true
-                            // Later mutations may depend on this one (an UPDATE/DELETE or media
-                            // upload following an offline CREATE): keep insertion order
-                            // meaningful by leaving the remainder untouched for the next pass.
-                            break
-                        }
+    suspend fun replayAll(): Boolean = lock.withLock {
+        var retryLater = false
+        // Creates that failed for good: later mutations against their temp id stay queued.
+        val blockedTempIds = mutableSetOf<Pair<String, Int>>()
+        // Re-read each row after the previous mutation. A CREATE can reassign the local temp id
+        // on all later mutations, so replaying the initial snapshot would target the old id.
+        for (queuedMutation in pendingMutationDao.getAll()) {
+            val mutation = pendingMutationDao.getById(queuedMutation.id) ?: continue
+            if (mutation.isConflict || mutation.isFailed) continue
+            val key = mutation.entityType to mutation.localId
+            if (mutation.localId < 0 && key in blockedTempIds) continue
+            try {
+                dispatcher.replay(mutation)
+                pendingMutationDao.delete(mutation.id)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (conflict: ConflictException) {
+                pendingMutationDao.markConflict(mutation.id, conflict.message!!)
+                reporter.report(
+                    mutation,
+                    SyncFailureClass.CONFLICT,
+                    conflict.httpStatus,
+                    conflict.stackTrace.toList(),
+                )
+                // Not retryLater: resolved, not pending - nothing to retry.
+                if (mutation.isUnsyncedCreate()) blockedTempIds += key
+            } catch (failure: Exception) {
+                when (handleFailure(mutation, failure)) {
+                    Outcome.Resolved,
+                    Outcome.Skipped -> if (mutation.isUnsyncedCreate()) blockedTempIds += key
+                    Outcome.RetryLater -> {
+                        retryLater = true
+                        // Later mutations may depend on this one (an UPDATE/DELETE or media
+                        // upload following an offline CREATE): keep insertion order
+                        // meaningful by leaving the remainder untouched for the next pass.
+                        break
                     }
                 }
             }
-            retryLater
         }
+        retryLater
+    }
 
     private fun PendingMutationEntity.isUnsyncedCreate() =
         operation == MutationOperation.CREATE && localId < 0
@@ -162,6 +163,17 @@ constructor(
             dispatcher.discardPlaceholder(mutation)
             return Outcome.Resolved
         }
+        if (http != null && isQuotaExceeded(http.errorBodyText())) {
+            // 422 on a create, 413 on an upload: retrying cannot help until space is freed.
+            pendingMutationDao.markFailed(mutation.id, QUOTA_EXCEEDED_MESSAGE)
+            reporter.report(
+                mutation,
+                SyncFailureClassifier.classify(failure),
+                http.code(),
+                failure.stackTrace.toList(),
+            )
+            return Outcome.Skipped
+        }
         reporter.report(
             mutation,
             SyncFailureClassifier.classify(failure),
@@ -181,6 +193,12 @@ constructor(
         }
     }
 }
+
+/** The server refused a write because the account reached its storage or item limit. */
+internal fun isQuotaExceeded(errorBody: String): Boolean = errorBody.contains("quota_exceeded")
+
+internal const val QUOTA_EXCEEDED_MESSAGE =
+    "Storage limit reached: you have reached the limit for your account."
 
 internal const val IDEMPOTENCY_KEY_REUSED_MESSAGE =
     "This item was already created and has been deleted since - it was not created again."

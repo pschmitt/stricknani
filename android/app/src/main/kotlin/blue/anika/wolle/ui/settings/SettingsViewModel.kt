@@ -352,8 +352,8 @@ constructor(
     }
 
     /**
-     * Removes a conflict or refused-write notice. Dismissing a create that never reached the
-     * server also removes its placeholder and whatever was queued against it.
+     * Removes a conflict or refused-write notice. Dismissing a create that never reached the server
+     * also removes its placeholder and whatever was queued against it.
      */
     fun dismissSyncIssue(id: Long) {
         viewModelScope.launch {
@@ -367,7 +367,8 @@ constructor(
             ) {
                 pendingMutationDao.deleteForLocalId(issue.entityType, issue.localId)
                 when (issue.entityType) {
-                    MutationEntityType.PROJECT -> projectRepository.dropDeletedProject(issue.localId)
+                    MutationEntityType.PROJECT ->
+                        projectRepository.dropDeletedProject(issue.localId)
                     MutationEntityType.YARN -> yarnRepository.dropDeletedYarn(issue.localId)
                 }
             }
@@ -382,8 +383,8 @@ constructor(
     fun canReapply(issue: PendingMutationEntity): Boolean = issue.canReapplyConflict()
 
     /**
-     * Queues the conflicted edit again, against the server version the cache holds now: the edit
-     * is applied to that copy and sent with a fresh `expected_updated_at`.
+     * Queues the conflicted edit again, against the server version the cache holds now: the edit is
+     * applied to that copy and sent with a fresh `expected_updated_at`.
      */
     fun reapplyConflict(issue: PendingMutationEntity) {
         if (!issue.canReapplyConflict()) return

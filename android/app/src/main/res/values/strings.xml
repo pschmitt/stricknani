@@ -916,7 +916,8 @@
     <string name="photo_take">Take photo</string>
     <string name="photo_choose">Choose photo</string>
     <string name="photo_camera_denied">Camera access is off. Allow it in the system settings to take a photo.</string>
-    <string name="editor_photo_move_first">Move to first</string>
+    <string name="editor_photo_move_first">Make first</string>
+    <string name="editor_photo_actions">Photo actions</string>
     <string name="editor_photo_move_earlier">Move earlier</string>
     <string name="editor_photo_move_later">Move later</string>
     <string name="editor_photo_position">Photo %1$d of %2$d</string>
@@ -974,6 +975,9 @@
     <string name="admin_actor_unknown">Unknown actor</string>
     <string name="admin_event_description">%1$s: %2$s, by %3$s at %4$s</string>
     <string name="admin_event_open">Show details</string>
+    <string name="admin_action_account_enabled">Account enabled</string>
+    <string name="admin_action_account_disabled">Account disabled</string>
+    <string name="admin_accounts_reset_enable_password">Also enable password sign-in</string>
     <string name="admin_action_created">Created</string>
     <string name="admin_action_updated">Updated</string>
     <string name="admin_action_deleted">Deleted permanently</string>
@@ -1493,6 +1497,8 @@
     <string name="sharing_avatars_description">Shared with %1$s</string>
     <string name="sharing_share_with">Share with</string>
     <string name="sharing_people_search">Search by name</string>
+    <string name="sharing_people_min_letters">Type at least 2 letters of a name</string>
+    <string name="sharing_people_no_contacts">No contacts yet. Search by name.</string>
     <string name="sharing_people_none">No one matches that search.</string>
     <string name="sharing_nobody_yet">Not shared with anyone yet</string>
     <string name="sharing_role_label">Role for new people</string>

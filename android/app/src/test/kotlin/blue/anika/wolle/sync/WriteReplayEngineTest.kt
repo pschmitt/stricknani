@@ -82,8 +82,9 @@ private class FakePendingMutationDao : PendingMutationDao {
 
     override fun observeCount(): Flow<Int> = rows.map { r -> r.count { !it.isConflict } }
 
-    override fun observeFailed(): Flow<List<PendingMutationEntity>> =
-        rows.map { r -> r.filter { it.lastErrorMessage != null } }
+    override fun observeFailed(): Flow<List<PendingMutationEntity>> = rows.map { r ->
+        r.filter { it.lastErrorMessage != null }
+    }
 
     override suspend fun insert(mutation: PendingMutationEntity): Long {
         val id = nextId++
@@ -130,7 +131,8 @@ private class FakePendingMutationDao : PendingMutationDao {
     override suspend fun retryFailed() {
         rows.value =
             rows.value.map {
-                if (it.isFailed) it.copy(isFailed = false, lastErrorMessage = null, attemptCount = 0)
+                if (it.isFailed)
+                    it.copy(isFailed = false, lastErrorMessage = null, attemptCount = 0)
                 else it
             }
     }

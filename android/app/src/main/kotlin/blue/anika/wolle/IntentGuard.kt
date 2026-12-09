@@ -9,8 +9,8 @@ import java.util.Base64
 /**
  * [MainActivity] is exported (launcher and web links), so any app can send it an intent with one of
  * the app's own notification actions: open an export file (and have it granted read access), an
- * import draft, a synced list. The app's own notifications therefore carry a secret nonce that
- * only this installation knows; [MainActivity] ignores those actions without it.
+ * import draft, a synced list. The app's own notifications therefore carry a secret nonce that only
+ * this installation knows; [MainActivity] ignores those actions without it.
  *
  * The nonce is generated once per installation and kept in private storage, not per process: a
  * notification posted before the process died is still on the shelf afterwards and must keep

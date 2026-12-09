@@ -111,7 +111,9 @@ fun ListFiltersSheet(
                 FilterChip(
                     selected = ownerChoice == OwnerChoice.Mine,
                     onClick = {
-                        onOwnerSelect(if (ownerChoice == OwnerChoice.Mine) null else OwnerChoice.Mine)
+                        onOwnerSelect(
+                            if (ownerChoice == OwnerChoice.Mine) null else OwnerChoice.Mine
+                        )
                     },
                     label = { Text(stringResource(R.string.owner_filter_mine)) },
                     modifier = Modifier.testTag("$testTagPrefix-owner-mine"),
@@ -169,7 +171,9 @@ fun ListFiltersSheet(
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = {
-                                onCategorySelect(if (selectedCategory == category) null else category)
+                                onCategorySelect(
+                                    if (selectedCategory == category) null else category
+                                )
                             },
                             label = { Text(category) },
                         )

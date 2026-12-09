@@ -12,9 +12,7 @@ interface PendingMutationDao {
      * Excludes mutations already resolved as a conflict (SNA-33, see [markConflict]) and those the
      * server definitively rejected (see [markFailed]).
      */
-    @Query(
-        "SELECT * FROM pending_mutations WHERE isConflict = 0 AND isFailed = 0 ORDER BY id ASC"
-    )
+    @Query("SELECT * FROM pending_mutations WHERE isConflict = 0 AND isFailed = 0 ORDER BY id ASC")
     suspend fun getAll(): List<PendingMutationEntity>
 
     @Query("SELECT * FROM pending_mutations WHERE id = :id")

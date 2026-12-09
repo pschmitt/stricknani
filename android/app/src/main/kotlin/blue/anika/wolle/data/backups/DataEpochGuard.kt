@@ -43,7 +43,9 @@ constructor(
             runningTimers.clearAll()
             withContext(Dispatchers.IO) {
                 database.clearAllTables()
-                runCatching { File(context.filesDir, SessionMode.uploadsDirectory).deleteRecursively() }
+                runCatching {
+                    File(context.filesDir, SessionMode.uploadsDirectory).deleteRecursively()
+                }
             }
         }
 
