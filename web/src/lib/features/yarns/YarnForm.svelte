@@ -1622,4 +1622,69 @@
     color: var(--accent-strong);
     font-weight: 650;
   }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input:not([type="checkbox"]):not([type="file"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
+
+  /* A disabled Save keeps readable text: muted ink on a quiet surface, not a
+     faded accent. */
+  .editor :global(.sticky-action-bar .ui-button--primary:disabled) {
+    border-color: var(--line);
+    color: var(--ink-muted);
+    background: var(--surface-raised);
+    opacity: 1;
+  }
+
+  /* Phone: the save bar is one compact row (status, Save, Cancel) so the form
+     keeps its height above the bottom navigation. */
+  @media (max-width: 760px) {
+    .editor :global(.sticky-action-bar) {
+      flex-wrap: nowrap;
+      gap: 0.5rem 0.75rem;
+      padding-block: 0.5rem;
+    }
+
+    .editor :global(.sticky-action-bar__status) {
+      display: -webkit-box;
+      flex: 1 1 0;
+      overflow: hidden;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .editor :global(.sticky-action-bar__actions) {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .editor :global(.sticky-action-bar__actions .ui-button) {
+      padding-inline: 0.85rem;
+    }
+  }
+
+  /* Phone: sections are plain blocks on the page, not cards inside the page
+     card, so fields start at the page margin like the lists do. */
+  @media (max-width: 760px) {
+    fieldset,
+    .photo-section,
+    .photo-placeholder {
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      padding: 1rem 0 0;
+      background: transparent;
+    }
+
+    legend {
+      padding: 0;
+    }
+  }
 </style>

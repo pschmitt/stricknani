@@ -221,7 +221,7 @@
     min-height: var(--ui-input-height);
     border: 1px solid var(--control-border);
     border-radius: var(--ui-input-radius);
-    padding: 0.3rem 0.5rem;
+    padding: 0 0.5rem;
     background: var(--surface-raised);
     cursor: text;
   }
@@ -277,9 +277,10 @@
   .tag-box .tag-box-input {
     flex: 1 1 6rem;
     min-width: 6rem;
-    min-height: 2rem;
+    min-height: var(--control-height, 44px);
     border: 0;
     padding: 0.2rem 0.25rem;
+    font-size: var(--input-font-size, 1rem);
     background: transparent;
   }
 

@@ -1497,4 +1497,11 @@
       padding-inline: 0.55rem;
     }
   }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input:not([type="checkbox"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
 </style>

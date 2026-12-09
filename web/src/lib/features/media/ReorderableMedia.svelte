@@ -4,6 +4,7 @@
 >
   import { onMount, tick, type Snippet } from "svelte";
   import { flip } from "svelte/animate";
+  import ActionOverflow from "#lib/components/ActionOverflow.svelte";
   import NavIcon from "#lib/components/NavIcon.svelte";
   import { msg, t } from "#lib/i18n.svelte.ts";
   import {
@@ -302,6 +303,16 @@
       scroller: null,
     };
     gesture = current;
+    // The visible drag handle lifts the tile at once in reorder mode; outside it
+    // a tap on the handle enters reorder mode (its click), so no long press.
+    if ((event.target as Element).closest("[data-drag-handle]")) {
+      if (expanded) {
+        haptic(15);
+        liftTile(current);
+        updateDrag(current);
+      }
+      return;
+    }
     if (expanded && event.pointerType === "mouse") return;
     // A press-and-hold enters reorder mode (outside it) or lifts the tile (inside
     // it, on touch, so that swiping still scrolls the page).
@@ -614,29 +625,76 @@
           {/if}
         </div>
         {#if sortable}
-          <!-- Visually hidden, but reachable for keyboard and screen readers. -->
-          <div class="visually-hidden-controls" data-no-drag>
+          <div class="tile-bar">
             <button
               type="button"
-              disabled={locked || index === 0}
-              onclick={() => void move(index, index - 1)}
+              class="drag-handle"
+              data-drag-handle
+              disabled={locked}
+              aria-label={fill(msg("Reorder photo {position}"), index + 1)}
+              title={t("Drag to reorder.", locale)}
+              onclick={() => {
+                if (!expanded) enterReorderMode();
+              }}
             >
-              {fill(msg("Move photo {position} earlier"), index + 1)}
+              <NavIcon name="grip" />
             </button>
-            <button
-              type="button"
-              disabled={locked || index === items.length - 1}
-              onclick={() => void move(index, index + 1)}
-            >
-              {fill(msg("Move photo {position} later"), index + 1)}
-            </button>
-            <button
-              type="button"
-              disabled={locked || !canMoveToFirst(index, items.length)}
-              onclick={() => void move(index, 0)}
-            >
-              {fill(msg("Move photo {position} to first"), index + 1)}
-            </button>
+            <div class="tile-menu" data-no-drag>
+              <ActionOverflow
+                label={fill(msg("Actions for photo {position}"), index + 1)}
+              >
+                {#snippet children(close)}
+                  <div
+                    class="action-overflow__menu"
+                    role="menu"
+                    aria-label={fill(
+                      msg("Actions for photo {position}"),
+                      index + 1,
+                    )}
+                  >
+                    <button
+                      type="button"
+                      class="action-overflow__item"
+                      role="menuitem"
+                      disabled={locked || index === 0}
+                      onclick={() => {
+                        close();
+                        void move(index, index - 1);
+                      }}
+                    >
+                      <NavIcon name="previous" />
+                      <span>{t("Move earlier", locale)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="action-overflow__item"
+                      role="menuitem"
+                      disabled={locked || index === items.length - 1}
+                      onclick={() => {
+                        close();
+                        void move(index, index + 1);
+                      }}
+                    >
+                      <NavIcon name="next" />
+                      <span>{t("Move later", locale)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="action-overflow__item"
+                      role="menuitem"
+                      disabled={locked || !canMoveToFirst(index, items.length)}
+                      onclick={() => {
+                        close();
+                        void move(index, 0);
+                      }}
+                    >
+                      <NavIcon name="move-up" />
+                      <span>{t("Make first", locale)}</span>
+                    </button>
+                  </div>
+                {/snippet}
+              </ActionOverflow>
+            </div>
           </div>
         {/if}
         {#if actions && !expanded}
@@ -810,36 +868,79 @@
 
   .tile-actions {
     position: absolute;
-    inset-block-start: 6px;
-    inset-inline-end: 6px;
+    inset-block-start: 0;
+    inset-inline-end: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
   }
 
+  /* A 44px target around a 32px round button. */
   .tile-button {
     position: relative;
     display: inline-flex;
-    width: 2rem;
-    height: 2rem;
+    isolation: isolate;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
     border: 0;
     border-radius: 50%;
     padding: 0;
     color: var(--ink);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    background: transparent;
     font-size: 1.1rem;
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
   }
 
-  /* Extend the hit area to 44px without growing the visible button. */
-  .tile-button::after {
+  .tile-button::before {
     position: absolute;
-    inset: -6px;
+    z-index: -1;
+    inset: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
     content: "";
+  }
+
+  .tile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drag-handle {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    color: var(--ink-muted);
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .drag-handle:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .drag-handle:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+
+  .drag-handle :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tile-menu {
+    display: inline-flex;
   }
 
   .delete-button {
@@ -900,8 +1001,7 @@
     box-shadow: 0 12px 24px rgb(0 0 0 / 0.3);
   }
 
-  .visually-hidden,
-  .visually-hidden-controls {
+  .visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;

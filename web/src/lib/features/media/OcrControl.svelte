@@ -306,4 +306,15 @@
       display: none !important;
     }
   }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  select {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
+  }
+
+  textarea {
+    font-size: var(--input-font-size, 1rem);
+  }
 </style>

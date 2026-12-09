@@ -307,9 +307,15 @@
     outline: 2px solid var(--focus);
   }
 
-  .step-button:disabled,
-  .reset:disabled {
+  .step-button:disabled {
     opacity: 0.4;
+    cursor: default;
+  }
+
+  /* Text keeps its contrast when disabled: muted ink, no underline. */
+  .reset:disabled {
+    color: var(--ink-muted);
+    text-decoration: none;
     cursor: default;
   }
 

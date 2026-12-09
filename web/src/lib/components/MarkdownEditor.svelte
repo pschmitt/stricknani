@@ -405,8 +405,8 @@
 
   .md-editor__tool {
     display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     flex: none;
     align-items: center;
     justify-content: center;

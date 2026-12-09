@@ -2049,11 +2049,11 @@
 
   .avatar__badge {
     position: absolute;
-    right: -0.35rem;
-    bottom: -0.35rem;
+    right: -0.6rem;
+    bottom: -0.6rem;
     display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
     justify-content: center;
     border: 2px solid var(--surface);
@@ -2070,13 +2070,6 @@
     flex: none;
     width: 20px;
     height: 20px;
-  }
-
-  /* The visible hit area stays 36px, the tap target grows to 44px. */
-  .avatar__badge::after {
-    position: absolute;
-    inset: -0.35rem;
-    content: "";
   }
 
   .avatar__badge:hover {
@@ -2585,5 +2578,12 @@
     .avatar__badge {
       transition: none;
     }
+  }
+
+  /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
+     parent sets a smaller font size. */
+  input:not([type="checkbox"]):not([type="file"]) {
+    min-height: var(--control-height, 44px);
+    font-size: var(--input-font-size, 1rem);
   }
 </style>
