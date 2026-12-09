@@ -359,9 +359,10 @@ in
 
     trustedProxies = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ ];
+      default = lib.optionals cfg.nginx.enable [ "loopback" ];
+      defaultText = lib.literalExpression ''lib.optionals config.services.stricknani.nginx.enable [ "loopback" ]'';
       example = [ "loopback" ];
-      description = "Reverse proxies whose X-Forwarded-For / X-Real-IP headers the server believes, as IP addresses, CIDR ranges or the shorthand `loopback`. Sets TRUSTED_PROXIES. Login rate limits and audit entries key on the client address: behind the module's nginx on the same host, every client otherwise arrives from 127.0.0.1 and a few failed sign-ins lock everyone out, so set `[ \"loopback\" ]` there. Empty: the headers are ignored and the TCP peer is used. List only proxies you operate; the server takes the rightmost forwarded address that is not itself listed.";
+      description = "Reverse proxies whose X-Forwarded-For / X-Real-IP headers the server believes, as IP addresses, CIDR ranges or the shorthand `loopback`. Sets TRUSTED_PROXIES. Login rate limits and audit entries key on the client address: behind a reverse proxy on the same host, every client otherwise arrives from 127.0.0.1 and a few failed sign-ins lock everyone out. The default trusts the loopback proxy when the module's own nginx is enabled (it sets the forwarded headers). Empty: the headers are ignored and the TCP peer is used. List only proxies you operate; the server takes the rightmost forwarded address that is not itself listed.";
     };
 
     passkeys.enable = lib.mkOption {
