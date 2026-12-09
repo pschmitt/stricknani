@@ -3331,9 +3331,7 @@ pub(crate) async fn project_media_v2_batch(
 /// Images, attachments and the cover preview URL of one project.
 type ProjectMediaV2 = (Vec<Value>, Vec<Value>, Option<String>);
 
-fn project_media_v2_from_rows(
-    rows: Vec<MediaRow>,
-) -> Result<ProjectMediaV2, sqlx::Error> {
+fn project_media_v2_from_rows(rows: Vec<MediaRow>) -> Result<ProjectMediaV2, sqlx::Error> {
     let mut id_order: Vec<_> = rows
         .iter()
         .filter(|row| matches!(row.kind.as_str(), "title" | "step"))
