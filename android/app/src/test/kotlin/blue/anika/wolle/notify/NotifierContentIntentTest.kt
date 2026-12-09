@@ -4,11 +4,9 @@ import android.Manifest
 import android.app.NotificationManager
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import blue.anika.wolle.IntentGuard
 import blue.anika.wolle.data.api.v2.ImportJobDto
 import blue.anika.wolle.data.export.DataExportNotifier
@@ -18,6 +16,7 @@ import blue.anika.wolle.data.export.RestoreFailure
 import blue.anika.wolle.data.imports.ImportNotifier
 import blue.anika.wolle.data.media.MediaUrlResolver
 import blue.anika.wolle.data.settings.SettingsRepository
+import blue.anika.wolle.data.settings.StricknaniCredentials
 import blue.anika.wolle.data.timer.ProjectTimerReminderNotifier
 import blue.anika.wolle.data.update.UpdateAvailableNotifier
 import blue.anika.wolle.data.update.UpdateNotifier
@@ -29,27 +28,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * Every notification is clickable (android/AGENTS.md, "Notifications"): each notifier posts with a
  * content intent, and the ones that route through `MainActivity` carry the action, extras and the
- * installation's nonce (`IntentGuard`) that the exported activity requires.
+ * installation's nonce (`IntentGuard`) that the exported activity requires. Runs in the JVM
+ * (Robolectric), so it needs no emulator.
  */
 @RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], application = android.app.Application::class)
 class NotifierContentIntentTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     @Before
     fun grantAndClear() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            InstrumentationRegistry.getInstrumentation()
-                .uiAutomation
-                .executeShellCommand(
-                    "pm grant ${context.packageName} ${Manifest.permission.POST_NOTIFICATIONS}"
-                )
-                .close()
-        }
+        shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         manager.cancelAll()
     }
 
@@ -123,7 +120,7 @@ class NotifierContentIntentTest {
             ImportNotifier(
                 context,
                 NotificationImages(context),
-                MediaUrlResolver(SettingsRepository(context)),
+                MediaUrlResolver(fakeSettings()),
             )
         manager.cancelAll()
         notifier.finished(ImportJobDto(id = "draft-2", status = "ready", title = "Socks"))
@@ -149,7 +146,7 @@ class NotifierContentIntentTest {
 
     @Test
     fun projectTimerReminder_opensTheProject() = runBlocking {
-        val settings = SettingsRepository(context)
+        val settings = fakeSettings()
         val notifier =
             ProjectTimerReminderNotifier(
                 context,
@@ -162,5 +159,23 @@ class NotifierContentIntentTest {
         val shown = manager.activeNotifications.filter { it.packageName == context.packageName }
         assertTrue(shown.isNotEmpty())
         shown.forEach { assertNotNull(it.notification.contentIntent) }
+    }
+
+    /**
+     * A [SettingsRepository] without its encrypted store: the AndroidKeyStore does not exist on the
+     * JVM, and the notifiers only read the (empty) credentials from it.
+     */
+    private fun fakeSettings(): SettingsRepository {
+        val unsafeField = sun.misc.Unsafe::class.java.getDeclaredField("theUnsafe")
+        unsafeField.isAccessible = true
+        val unsafe = unsafeField.get(null) as sun.misc.Unsafe
+        val settings = unsafe.allocateInstance(SettingsRepository::class.java) as SettingsRepository
+        val flow = kotlinx.coroutines.flow.MutableStateFlow(StricknaniCredentials("", ""))
+        for (name in listOf("_credentials", "credentials")) {
+            val field = SettingsRepository::class.java.getDeclaredField(name)
+            field.isAccessible = true
+            field.set(settings, flow)
+        }
+        return settings
     }
 }
