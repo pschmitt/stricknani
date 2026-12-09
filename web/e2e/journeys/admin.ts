@@ -1826,6 +1826,10 @@ async function runAcceptance(
       },
     );
     await resetDialog.getByLabel("New temporary password").fill(resetPassword);
+    // The member signs in with a password, so there is nothing to switch on.
+    await expect(
+      resetDialog.getByLabel("Also enable password sign-in"),
+    ).toHaveCount(0);
     await resetDialog
       .getByRole("button", { name: "Reset password", exact: true })
       .click();

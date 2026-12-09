@@ -23,6 +23,8 @@ export interface AdminUser {
   avatar_url: string | null;
   /** Count of linked OIDC identities; absent on older servers. */
   linked_identities?: number;
+  /** False for an account that only signs in with single sign-on; absent on older servers. */
+  password_enabled?: boolean;
 }
 
 export interface AuditEvent {
@@ -255,6 +257,8 @@ function parseUser(value: unknown): AdminUser {
     typeof value.active !== "boolean" ||
     typeof value.is_admin !== "boolean" ||
     !validAdminAvatarUrl(value.avatar_url, value.id) ||
+    (value.password_enabled !== undefined &&
+      typeof value.password_enabled !== "boolean") ||
     (value.linked_identities !== undefined &&
       !(
         Number.isSafeInteger(value.linked_identities) &&
@@ -271,6 +275,9 @@ function parseUser(value: unknown): AdminUser {
     ...(value.linked_identities === undefined
       ? {}
       : { linked_identities: value.linked_identities as number }),
+    ...(value.password_enabled === undefined
+      ? {}
+      : { password_enabled: value.password_enabled }),
   };
 }
 
@@ -731,13 +738,16 @@ export async function resetUserPassword(
   id: number,
   newPassword: string,
   currentSession: SessionData,
-): Promise<{ id: number; session_revoked: true }> {
+  enablePassword = false,
+): Promise<{ id: number; session_revoked: true; password_enabled?: boolean }> {
   const payload: unknown = await apiRequest(
     `/api/v2/admin/users/${id}/reset-password`,
     {
       method: "POST",
       csrfToken: currentSession.csrf_token,
-      body: { new_password: newPassword },
+      body: enablePassword
+        ? { new_password: newPassword, enable_password: true }
+        : { new_password: newPassword },
     },
   );
   if (
@@ -747,7 +757,13 @@ export async function resetUserPassword(
     payload.data.session_revoked !== true
   )
     throw invalidResponse();
-  return { id, session_revoked: true };
+  return {
+    id,
+    session_revoked: true,
+    ...(typeof payload.data.password_enabled === "boolean"
+      ? { password_enabled: payload.data.password_enabled }
+      : {}),
+  };
 }
 
 export async function listAuditEvents(

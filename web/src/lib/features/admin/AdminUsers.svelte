@@ -59,6 +59,7 @@
   let createPassword = $state("");
   let createIsAdmin = $state(false);
   let resetPasswordValue = $state("");
+  let resetEnablePassword = $state(false);
   let createError = $state("");
   let createEmailError = $state("");
   let createPasswordError = $state("");
@@ -565,6 +566,7 @@
     resetTarget = user;
     resetOpener = opener;
     resetPasswordValue = "";
+    resetEnablePassword = false;
     resetError = "";
     resetPasswordError = "";
     resetDialog?.showModal();
@@ -595,7 +597,12 @@
     operation = "reset";
     pageStatus = "";
     try {
-      await resetUserPassword(targetId, password, activeSession);
+      await resetUserPassword(
+        targetId,
+        password,
+        activeSession,
+        resetTarget?.password_enabled === false && resetEnablePassword,
+      );
       if (
         !hasCurrentOperation(operationId, ownerId, "reset") ||
         ownerRequest !== ownerGeneration ||
@@ -1164,6 +1171,12 @@
       >
         {resetPasswordError}
       </p>{/if}
+    {#if resetTarget?.password_enabled === false}
+      <label class="check-field">
+        <input bind:checked={resetEnablePassword} type="checkbox" />
+        <span>{t("Also enable password sign-in", locale)}</span>
+      </label>
+    {/if}
     <div class="dialog-actions">
       <SharedButton
         variant="secondary"

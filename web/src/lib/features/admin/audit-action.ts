@@ -97,6 +97,14 @@ const knownActions: Record<
     messageKey: msg("Title image changed"),
   },
   backup_restored: { icon: "reset", messageKey: msg("Backup restored") },
+  account_enabled: {
+    icon: "action-create",
+    messageKey: msg("Account enabled"),
+  },
+  account_disabled: {
+    icon: "action-remove",
+    messageKey: msg("Account disabled"),
+  },
   impersonation_started: {
     icon: "action-default",
     messageKey: msg("Impersonation started"),
