@@ -47,7 +47,6 @@
     onRetry: () => void;
     onRevoke: (token: ApiToken, opener: HTMLButtonElement) => void;
   } = $props();
-
 </script>
 
 <section class="card" aria-labelledby="tokens-title">
@@ -172,7 +171,10 @@
           </span>
           <div class="token-detail">
             <strong>{token.name}</strong>
-            <span>{t("Created", locale)} {formatDate(token.created_at, locale)}</span>
+            <span>
+              {t("Created", locale)}
+              {formatDate(token.created_at, locale)}
+            </span>
             {#if token.last_used_at}
               <span>
                 {t("Last used", locale)}
