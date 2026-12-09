@@ -58,6 +58,10 @@
     prefillUrlFromSearch,
   } from "../imports/shared-link";
   import YarnPicker from "./YarnPicker.svelte";
+  import ProjectImportMedia from "./ProjectImportMedia.svelte";
+  import ProjectMediaManager from "./ProjectMediaManager.svelte";
+  import ProjectQueuedPhotos from "./ProjectQueuedPhotos.svelte";
+  import ProjectSteps from "./ProjectSteps.svelte";
   import TagChipInput from "./TagChipInput.svelte";
   import ForeignOwnerBanner from "#lib/components/ForeignOwnerBanner.svelte";
   import { foreignOwner } from "#lib/owner.ts";
@@ -1809,48 +1813,18 @@
         </fieldset>
 
         {#if isCreating}
-          <section
-            class="form-card"
-            aria-labelledby="queued-project-photos-title"
-          >
-            <h2 id="queued-project-photos-title">
-              {t("Project photos and files", locale)}
-            </h2>
-            <AddMediaControl
-              id="new-project-photos"
-              {locale}
-              camera
-              label={t("Add photos", locale)}
-              inputLabel={t("Choose project photos", locale)}
-              disabled={saving ||
-                session.data?.capabilities.media_upload !== true}
-              hint={t("Media storage is unavailable. Try again later.", locale)}
-              onFiles={queueProjectPhotos}
-            />
-            <QueuedPhotoList
-              files={queuedTitlePhotos}
-              {locale}
-              disabled={saving}
-              onRemove={removeQueuedProjectPhoto}
-            />
-            {#each draft.steps as queuedStep, index (queuedStep.key)}
-              {#if (queuedStepPhotos[queuedStep.key] ?? []).length}
-                <div class="queued-step-photos">
-                  <h3>
-                    {t("Step photos", locale)} · {t("Step", locale)}
-                    {index + 1}
-                  </h3>
-                  <QueuedPhotoList
-                    files={queuedStepPhotos[queuedStep.key] ?? []}
-                    {locale}
-                    disabled={saving}
-                    onRemove={(file) =>
-                      removeQueuedStepPhoto(queuedStep.key, file)}
-                  />
-                </div>
-              {/if}
-            {/each}
-          </section>
+          <ProjectQueuedPhotos
+            {locale}
+            {saving}
+            mediaUploadEnabled={session.data?.capabilities.media_upload ===
+              true}
+            titlePhotos={queuedTitlePhotos}
+            stepPhotos={queuedStepPhotos}
+            steps={draft.steps}
+            onQueueTitle={queueProjectPhotos}
+            onRemoveTitle={removeQueuedProjectPhoto}
+            onRemoveStep={removeQueuedStepPhoto}
+          />
         {/if}
 
         {#if isCreating && importState && (importState.imageUrls.length || importState.assets.length)}
@@ -1858,221 +1832,39 @@
             class="form-fields"
             disabled={saving || createdProject !== null}
           >
-            <section
-              class="form-card import-media"
-              aria-labelledby="import-media-heading"
-            >
-              <h2 id="import-media-heading">
-                {t("Project photos and files", locale)}
-              </h2>
-              <p class="section-hint">
-                {t(
-                  "Choose the pictures and files to keep. They are saved with the project.",
-                  locale,
-                )}
-              </p>
-              {#if importState.imageUrls.length}<ImageChoices
-                  title={t("Suggested project images", locale)}
-                  images={importState.imageUrls}
-                  disabled={!linkImports.url || saving}
-                  external={linkImports.url}
-                  {locale}
-                />{/if}
-              {#if importState.assets.length}<AssetChoices
-                  assets={importState.assets}
-                  disabled={!linkImports.url || saving}
-                  external={linkImports.url}
-                  {locale}
-                />{/if}
-            </section>
+            <ProjectImportMedia
+              {locale}
+              {importState}
+              {saving}
+              externalImages={linkImports.url}
+            />
           </fieldset>
         {/if}
 
         {#if project && !isCreating}
-          <section
-            class="form-card media-manager"
-            aria-labelledby="media-heading"
-          >
-            <h2 id="media-heading">{t("Project photos and files", locale)}</h2>
-            {#if !mediaAvailable}
-              <p class="field-hint">
-                {t(
-                  "Save your changes to add or edit photos and files. You can already remove and reorder them.",
-                  locale,
-                )}
-              </p>
-            {/if}
-            {#if mediaAvailable && (!mediaUploadAvailable || !mediaDeleteAvailable)}
-              <p class="field-hint">
-                {t("Media storage is unavailable. Try again later.", locale)}
-              </p>
-            {/if}
-            {#if mediaError}<p class="field-error" role="alert">
-                {mediaError}
-              </p>{/if}
-            {#if uploadProgress}
-              <div class="upload-state" role="status" aria-live="polite">
-                <progress
-                  aria-label={t("Uploading photo", locale)}
-                  max={uploadProgress.total}
-                  value={uploadProgress.done}
-                ></progress>
-                <span>
-                  {uploadKind === "photo"
-                    ? t("Uploading photo", locale)
-                    : t("Uploading file", locale)}
-                  {uploadProgress.current}/{uploadProgress.total}…
-                </span>
-              </div>
-            {/if}
-            <div
-              class="media-drop"
-              use:fileDrop={{
-                enabled: mediaUploadAvailable,
-                accept: "image/*",
-                multiple: true,
-                label: t("Drop to add photos", locale),
-                onFiles: (files) => void addImages(files),
-                onRejected: () =>
-                  (mediaError = t("Choose a supported image file.", locale)),
-              }}
-            >
-              <h3>{t("Photos", locale)}</h3>
-              {#if !titleImages.length && !otherImages.length}
-                <AddMediaControl
-                  id="project-image-file"
-                  {locale}
-                  empty
-                  camera
-                  variant="primary"
-                  label={t("Add photos", locale)}
-                  inputLabel={t("Choose project photos", locale)}
-                  dropHint={t("or drop images here", locale)}
-                  disabled={!mediaUploadAvailable}
-                  hint={t("Save your changes first to add photos.", locale)}
-                  onFiles={(files) => void addImages(files)}
-                />
-              {:else}
-                <AddMediaControl
-                  id="project-image-file"
-                  {locale}
-                  camera
-                  label={t("Add photos", locale)}
-                  inputLabel={t("Choose project photos", locale)}
-                  disabled={!mediaUploadAvailable}
-                  hint={t("Save your changes first to add photos.", locale)}
-                  onFiles={(files) => void addImages(files)}
-                />
-                {#if titleImages.length}
-                  <ReorderableMedia
-                    items={titleImages}
-                    {locale}
-                    label={t("Project cover", locale)}
-                    fallbackAlt={t("Project photo", locale)}
-                    firstIsCover
-                    disabled={!stagingAvailable}
-                    onMove={(from, to) => reorderImages(null, from, to)}
-                    onDelete={(image) => removeImage(image.id)}
-                    deleteDisabled={!mediaDeleteAvailable}
-                    onEdit={openPhotoEditor}
-                    editDisabled={!mediaUploadAvailable}
-                  >
-                    {#snippet badge(image)}
-                      {#if image.is_stitch_sample}{t(
-                          "Stitch sample",
-                          locale,
-                        )}{/if}
-                    {/snippet}
-                  </ReorderableMedia>
-                {/if}
-                {#if otherImages.length}
-                  <h3>{t("Project photo", locale)}</h3>
-                  <ReorderableMedia
-                    items={otherImages}
-                    {locale}
-                    label={t("Project photo", locale)}
-                    fallbackAlt={t("Project photo", locale)}
-                    reorderable={false}
-                    onMove={async () => false}
-                    onDelete={(image) => removeImage(image.id)}
-                    deleteDisabled={!mediaDeleteAvailable}
-                    onEdit={openPhotoEditor}
-                    editDisabled={!mediaUploadAvailable}
-                  >
-                    {#snippet badge(image)}
-                      {#if image.is_stitch_sample}{t(
-                          "Stitch sample",
-                          locale,
-                        )}{/if}
-                    {/snippet}
-                  </ReorderableMedia>
-                {/if}
-              {/if}
-              {#if project.steps.length}
-                <p class="field-hint">
-                  {t(
-                    "Photos of a step are added in that step further down.",
-                    locale,
-                  )}
-                </p>
-              {/if}
-            </div>
-            <div
-              class="media-drop"
-              use:fileDrop={{
-                enabled: mediaUploadAvailable,
-                multiple: true,
-                label: t("Drop to attach a file", locale),
-                onFiles: (files) => void addAttachments(files),
-              }}
-            >
-              {#if viewAttachments.length}
-                <h3>{t("Attachments", locale)}</h3>
-                <ul class="attachment-list">
-                  {#each viewAttachments as attachment (attachment.id)}
-                    <li>
-                      <a href={attachment.url}>
-                        {attachment.original_filename ?? attachment.filename}
-                      </a>
-                      <span>
-                        {(attachment.size_bytes / 1024).toLocaleString(locale, {
-                          maximumFractionDigits: 1,
-                        })} KB
-                      </span>
-                      <Button
-                        type="button"
-                        class="remove-button"
-                        variant="ghost"
-                        icon="action-delete"
-                        disabled={!mediaDeleteAvailable}
-                        onclick={() => removeAttachment(attachment.id)}
-                      >
-                        {t("Remove attachment", locale)}
-                      </Button>
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
-              <AddMediaControl
-                id="project-attachment-file"
-                {locale}
-                accept=""
-                empty={!viewAttachments.length}
-                label={t("Add attachment", locale)}
-                inputLabel={t("Choose attachments", locale)}
-                dropHint={t("or drop files here", locale)}
-                disabled={!mediaUploadAvailable}
-                hint={t("Save your changes first to add attachments.", locale)}
-                onFiles={(files) => void addAttachments(files)}
-              />
-            </div>
-            <RemovedMediaList
-              entries={removedEntries}
-              {locale}
-              disabled={saving}
-              onRestore={restoreRemoved}
-            />
-          </section>
+          <ProjectMediaManager
+            {locale}
+            {project}
+            {saving}
+            {mediaAvailable}
+            {mediaUploadAvailable}
+            {mediaDeleteAvailable}
+            {stagingAvailable}
+            bind:mediaError
+            {uploadProgress}
+            {uploadKind}
+            {titleImages}
+            {otherImages}
+            {viewAttachments}
+            {removedEntries}
+            {addImages}
+            {addAttachments}
+            {removeImage}
+            {removeAttachment}
+            {reorderImages}
+            {openPhotoEditor}
+            {restoreRemoved}
+          />
         {/if}
 
         <fieldset
@@ -2281,207 +2073,31 @@
                 </div>
               </section>
 
-              <section class="form-card" aria-labelledby="steps-heading">
-                <div class="section-title-row">
-                  <div>
-                    <h2 id="steps-heading">{t("Pattern steps", locale)}</h2>
-                    <p class="section-hint">
-                      {t("Steps stay in the order shown here.", locale)}
-                    </p>
-                  </div>
-                  <Button
-                    id="add-project-step"
-                    type="button"
-                    class="secondary-button"
-                    variant="secondary"
-                    icon="add"
-                    onclick={addStep}
-                  >
-                    {t("Add step", locale)}
-                  </Button>
-                </div>
-                {#if fieldErrors.steps}<p
-                    id="project-steps-error"
-                    class="field-error"
-                    role="alert"
-                  >
-                    {fieldErrors.steps}
-                  </p>{/if}
-                {#if draft.steps.length}
-                  <ol class="step-editor-list">
-                    {#each draft.steps as step, index (step.key)}
-                      {@const stepPhotos = imagesOfStep(step.id)}
-                      {@const stepLabel = `${t("Step", locale)} ${index + 1}: ${step.title}`}
-                      <li class="step-editor-card">
-                        <div class="step-editor-heading">
-                          <h3>{t("Step", locale)} {index + 1}</h3>
-                          <div class="step-actions">
-                            <Button
-                              type="button"
-                              class="icon-button"
-                              variant="ghost"
-                              size="sm"
-                              icon="move-up"
-                              aria-label={`${t("Move up", locale)} ${t("Step", locale)} ${index + 1}`}
-                              disabled={index === 0}
-                              onclick={() => moveStep(index, -1)}
-                            />
-                            <Button
-                              type="button"
-                              class="icon-button"
-                              variant="ghost"
-                              size="sm"
-                              icon="move-down"
-                              aria-label={`${t("Move down", locale)} ${t("Step", locale)} ${index + 1}`}
-                              disabled={index === draft.steps.length - 1}
-                              onclick={() => moveStep(index, 1)}
-                            />
-                            <Button
-                              type="button"
-                              class="remove-button"
-                              variant="ghost"
-                              icon="action-delete"
-                              aria-label={`${t("Remove", locale)} ${t("Step", locale)} ${index + 1}`}
-                              onclick={() =>
-                                (draft.steps = draft.steps.filter(
-                                  (item) => item.key !== step.key,
-                                ))}
-                            >
-                              {t("Remove", locale)}
-                            </Button>
-                          </div>
-                        </div>
-                        <div class="field">
-                          <label for={`step-title-${step.key}`}>
-                            <LabelIcon name="list-numbers" />{t(
-                              "Step title",
-                              locale,
-                            )}
-                          </label>
-                          <input
-                            id={`step-title-${step.key}`}
-                            bind:value={step.title}
-                            maxlength="256"
-                            required
-                            aria-invalid={fieldErrors.steps &&
-                            (!step.title.trim() ||
-                              step.title.trim().length > 256)
-                              ? "true"
-                              : undefined}
-                            aria-describedby={fieldErrors.steps &&
-                            (!step.title.trim() ||
-                              step.title.trim().length > 256)
-                              ? "project-steps-error"
-                              : undefined}
-                          />
-                        </div>
-                        <div class="field">
-                          <label
-                            for={`step-description-${step.key}`}
-                            id={`step-description-${step.key}-label`}
-                          >
-                            <LabelIcon name="text-align" />{t(
-                              "Step instructions",
-                              locale,
-                            )}
-                          </label>
-                          <MarkdownEditor
-                            id={`step-description-${step.key}`}
-                            labelledBy={`step-description-${step.key}-label`}
-                            {locale}
-                            bind:value={step.description}
-                            rows={4}
-                          />
-                        </div>
-                        {#if project && !isCreating}
-                          <div
-                            class="step-photos"
-                            use:fileDrop={{
-                              enabled:
-                                mediaUploadAvailable && step.id !== undefined,
-                              accept: "image/*",
-                              multiple: true,
-                              label: t("Drop to add photos", locale),
-                              onFiles: (files) =>
-                                void addImages(files, step.id),
-                              onRejected: () =>
-                                (mediaError = t(
-                                  "Choose a supported image file.",
-                                  locale,
-                                )),
-                            }}
-                          >
-                            <h4>{t("Step photos", locale)}</h4>
-                            <AddMediaControl
-                              id={`step-photo-file-${step.key}`}
-                              {locale}
-                              camera
-                              label={t("Add photos", locale)}
-                              inputLabel={`${t("Choose step photos", locale)} ${index + 1}`}
-                              disabled={!mediaUploadAvailable ||
-                                step.id === undefined}
-                              hint={t(
-                                "Save your changes first to add photos.",
-                                locale,
-                              )}
-                              onFiles={(files) =>
-                                void addImages(files, step.id)}
-                            />
-                            {#if stepPhotos.length}
-                              <ReorderableMedia
-                                items={stepPhotos}
-                                {locale}
-                                label={stepLabel}
-                                fallbackAlt={t("Step photo", locale)}
-                                disabled={!stagingAvailable}
-                                onMove={(from, to) =>
-                                  reorderImages(step.id ?? null, from, to)}
-                                onDelete={(image) => removeImage(image.id)}
-                                deleteDisabled={!mediaDeleteAvailable}
-                                onEdit={openPhotoEditor}
-                                editDisabled={!mediaUploadAvailable}
-                              />
-                            {/if}
-                          </div>
-                        {:else if isCreating}
-                          <div class="step-photos">
-                            <h4>{t("Step photos", locale)}</h4>
-                            <AddMediaControl
-                              id={`new-step-photo-file-${step.key}`}
-                              {locale}
-                              camera
-                              label={t("Add photos", locale)}
-                              inputLabel={`${t("Choose step photos", locale)} ${index + 1}`}
-                              disabled={saving ||
-                                session.data?.capabilities.media_upload !==
-                                  true}
-                              hint={t(
-                                "Media storage is unavailable. Try again later.",
-                                locale,
-                              )}
-                              onFiles={(files) =>
-                                queueStepPhotos(step.key, files)}
-                            />
-                          </div>
-                        {/if}
-                        {#if importState?.stepImages[step.key]?.length}
-                          <ImageChoices
-                            title={t("Suggested step images", locale)}
-                            images={importState.stepImages[step.key]}
-                            disabled={!linkImports.url || saving}
-                            external={linkImports.url}
-                            {locale}
-                          />
-                        {/if}
-                      </li>
-                    {/each}
-                  </ol>
-                {:else}
-                  <p class="field-hint">
-                    {t("No steps have been added yet.", locale)}
-                  </p>
-                {/if}
-              </section>
+              <ProjectSteps
+                {locale}
+                bind:steps={draft.steps}
+                stepsError={fieldErrors.steps}
+                {project}
+                {isCreating}
+                {saving}
+                {importState}
+                externalImages={linkImports.url}
+                {mediaUploadAvailable}
+                mediaUploadEnabled={session.data?.capabilities.media_upload ===
+                  true}
+                {mediaDeleteAvailable}
+                {stagingAvailable}
+                {imagesOfStep}
+                {addStep}
+                {moveStep}
+                {addImages}
+                {removeImage}
+                {reorderImages}
+                {openPhotoEditor}
+                {queueStepPhotos}
+                onImageRejected={() =>
+                  (mediaError = t("Choose a supported image file.", locale))}
+              />
             </div>
           </details>
         </fieldset>
@@ -2689,23 +2305,11 @@
     gap: 1.4rem;
   }
 
-  .section-title-row,
-  .step-editor-heading,
   .button-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-  }
-
-  /* Longer (German) labels must wrap under the heading instead of pushing the page wider than
-     the phone, which also drags the fixed bottom bar off-screen in Chrome. */
-  .section-title-row {
-    flex-wrap: wrap;
-  }
-
-  .section-title-row > div {
-    min-width: 0;
   }
 
   h2,
@@ -2844,67 +2448,6 @@
     justify-content: flex-start;
   }
 
-  .attachment-list {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0.8rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .attachment-list li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xs);
-    padding: 0.6rem;
-    background: var(--surface-raised);
-  }
-
-  .attachment-list li > a {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .attachment-list span {
-    color: var(--ink-muted);
-  }
-
-  .media-manager h3 {
-    margin: 1rem 0 0.45rem;
-    font-size: 1rem;
-  }
-
-  .step-editor-list {
-    display: grid;
-    gap: 0.8rem;
-    margin: 0.8rem 0 0;
-    padding-left: 1.4rem;
-  }
-
-  .step-editor-card {
-    display: grid;
-    gap: 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xs);
-    padding: 0.8rem;
-    background: var(--surface-raised);
-  }
-
-  .step-editor-heading h3 {
-    margin: 0;
-    font-size: 1rem;
-  }
-
-  .step-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
   :global(.icon-button) {
     width: 44px;
     padding: 0;
@@ -2913,29 +2456,6 @@
 
   :global(.remove-button) {
     color: var(--danger);
-  }
-
-  .media-manager {
-    display: grid;
-    gap: 0.8rem;
-  }
-
-  .step-photos {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .step-photos h4 {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  .upload-state {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--ink-muted);
-    font-size: 0.9rem;
   }
 
   .optional-details {
@@ -2986,16 +2506,6 @@
     .field-wide {
       grid-column: auto;
     }
-
-    .step-editor-heading {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-
-    .attachment-list li {
-      align-items: flex-start;
-      flex-direction: column;
-    }
   }
 
   /* Text fields keep 16px type (no iOS zoom) and a 44px target even when a
@@ -3004,46 +2514,6 @@
   select {
     min-height: var(--control-height, 44px);
     font-size: var(--input-font-size, 1rem);
-  }
-
-  /* A disabled Save keeps readable text: muted ink on a quiet surface, not a
-     faded accent. */
-  .project-editor :global(.sticky-action-bar .ui-button--primary:disabled) {
-    border-color: var(--line);
-    color: var(--ink-muted);
-    background: var(--surface-raised);
-    opacity: 1;
-  }
-
-  /* Phone: the save bar is one compact row (status, Save, Cancel) so the form
-     keeps its height above the bottom navigation. */
-  @media (max-width: 760px) {
-    .project-editor :global(.sticky-action-bar) {
-      flex-wrap: nowrap;
-      gap: 0.5rem 0.75rem;
-      padding-block: 0.5rem;
-    }
-
-    .project-editor :global(.sticky-action-bar__status) {
-      display: -webkit-box;
-      flex: 1 1 0;
-      overflow: hidden;
-      font-size: 0.82rem;
-      line-height: 1.25;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-    }
-
-    .project-editor :global(.sticky-action-bar__actions) {
-      flex: 0 0 auto;
-      flex-wrap: nowrap;
-      gap: 0.5rem;
-    }
-
-    .project-editor :global(.sticky-action-bar__actions .ui-button) {
-      padding-inline: 0.85rem;
-    }
   }
 
   /* Phone: sections are plain blocks on the page, not cards inside the page
@@ -3056,11 +2526,6 @@
       border-radius: 0;
       padding: 1rem 0 0;
       background: transparent;
-    }
-
-    .step-editor-list {
-      padding-left: 0;
-      list-style: none;
     }
 
     :global(.icon-button),
