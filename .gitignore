@@ -44,3 +44,6 @@ android/local-server-libs/
 *.jks
 *.keystore
 /target/
+
+# Locally built APKs for manual installs
+/android/dist/
