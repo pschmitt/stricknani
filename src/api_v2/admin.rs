@@ -189,12 +189,18 @@ async fn set_active(
 #[serde(deny_unknown_fields)]
 struct ResetPasswordRequest {
     new_password: String,
+    /// Also switch password sign-in on for an account that only signs in with single sign-on.
+    /// Off by default: a reset must not silently enable a login method.
+    #[serde(default)]
+    enable_password: bool,
 }
 
 #[derive(Serialize)]
 struct ResetPasswordData {
     id: i64,
     session_revoked: bool,
+    /// Whether the account can sign in with a password after the reset.
+    password_enabled: bool,
 }
 
 async fn reset_password(
@@ -216,14 +222,16 @@ async fn reset_password(
         actor,
         id,
         Zeroizing::new(request.new_password),
+        request.enable_password,
     )
     .await
     {
-        Ok(()) => {
+        Ok(password_enabled) => {
             let mut response = Json(Envelope {
                 data: ResetPasswordData {
                     id,
                     session_revoked: true,
+                    password_enabled,
                 },
             })
             .into_response();

@@ -195,21 +195,56 @@ pub(crate) async fn set_user_active(
         .await
         .map_err(|_| AdminError::Database)?;
     require_admin_tx(&mut tx, actor_id).await?;
+    if target_id == actor_id && !active {
+        return Err(AdminError::SelfDeactivation);
+    }
+    set_active_tx(&mut tx, Some(actor_id), target_id, active).await?;
+    let user = get_user_tx(&mut tx, target_id, gravatar_enabled).await?;
+    tx.commit().await.map_err(|_| AdminError::Database)?;
+    Ok(user)
+}
+
+/// Operator CLI: disable the account with `email`. Same rules as the administrator's
+/// switch (last active administrator stays, every token and session is revoked in the same
+/// transaction, the change is audited) with the system as the actor.
+pub(crate) async fn operator_disable_user(
+    pool: &SqlitePool,
+    email: &str,
+) -> Result<(), AdminError> {
+    let mut tx = crate::db::begin_write(pool)
+        .await
+        .map_err(|_| AdminError::Database)?;
+    let target_id: i64 = sqlx::query_scalar("SELECT id FROM users WHERE email = ?")
+        .bind(email.trim().to_lowercase())
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|_| AdminError::Database)?
+        .ok_or(AdminError::NotFound)?;
+    set_active_tx(&mut tx, None, target_id, false).await?;
+    tx.commit().await.map_err(|_| AdminError::Database)
+}
+
+/// Switch an account on or off inside the caller's write transaction. `actor` is `None` for the
+/// system (operator CLI). Disabling the last active administrator is refused; disabling revokes
+/// every PAT and browser session so none comes back on re-enable.
+async fn set_active_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    actor: Option<i64>,
+    target_id: i64,
+    active: bool,
+) -> Result<(), AdminError> {
     let target = sqlx::query("SELECT active, is_admin FROM users WHERE id = ?")
         .bind(target_id)
-        .fetch_optional(&mut *tx)
+        .fetch_optional(&mut **tx)
         .await
         .map_err(|_| AdminError::Database)?
         .ok_or(AdminError::NotFound)?;
     let was_active = target.get::<i64, _>("active") != 0;
     let is_admin = target.get::<i64, _>("is_admin") != 0;
-    if target_id == actor_id && !active {
-        return Err(AdminError::SelfDeactivation);
-    }
     if !active && was_active && is_admin {
         let active_admins: i64 =
             sqlx::query_scalar("SELECT count(*) FROM users WHERE active = 1 AND is_admin = 1")
-                .fetch_one(&mut *tx)
+                .fetch_one(&mut **tx)
                 .await
                 .map_err(|_| AdminError::Database)?;
         if active_admins <= 1 {
@@ -219,15 +254,45 @@ pub(crate) async fn set_user_active(
     sqlx::query("UPDATE users SET active = ? WHERE id = ?")
         .bind(active)
         .bind(target_id)
-        .execute(&mut *tx)
+        .execute(&mut **tx)
         .await
         .map_err(|_| AdminError::Database)?;
     if !active {
-        revoke_all_tokens(&mut tx, target_id).await?;
+        revoke_all_tokens(tx, target_id).await?;
     }
-    let user = get_user_tx(&mut tx, target_id, gravatar_enabled).await?;
-    tx.commit().await.map_err(|_| AdminError::Database)?;
-    Ok(user)
+    if active != was_active {
+        record_active_change(tx, actor, target_id, active).await?;
+    }
+    Ok(())
+}
+
+async fn record_active_change(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    actor: Option<i64>,
+    target_id: i64,
+    active: bool,
+) -> Result<(), AdminError> {
+    let client = crate::client_info::current();
+    sqlx::query(
+        "INSERT INTO audit_events          (actor_user_id, entity_type, entity_id, action, created_at,           resource_name_snapshot, subject_user_id,           client_kind, client_version, client_label, client_user_agent)          VALUES (?, 'user', ?, ?, strftime('%Y-%m-%dT%H:%M:%f000Z', 'now'),                  (SELECT email FROM users WHERE id = ?), ?, ?, ?, ?, ?)",
+    )
+    .bind(actor)
+    .bind(target_id)
+    .bind(if active {
+        "account_enabled"
+    } else {
+        "account_disabled"
+    })
+    .bind(target_id)
+    .bind(target_id)
+    .bind(client.kind.as_str())
+    .bind(client.version)
+    .bind(client.label)
+    .bind(client.user_agent)
+    .execute(&mut **tx)
+    .await
+    .map_err(|_| AdminError::Database)?;
+    Ok(())
 }
 
 pub(crate) async fn reset_password(
@@ -235,7 +300,8 @@ pub(crate) async fn reset_password(
     actor_id: i64,
     target_id: i64,
     password: Zeroizing<String>,
-) -> Result<(), AdminError> {
+    enable_password: bool,
+) -> Result<bool, AdminError> {
     require_admin(pool, actor_id).await?;
     if password.len() > 1024 {
         return Err(AdminError::PasswordTooLong);
@@ -245,7 +311,7 @@ pub(crate) async fn reset_password(
         .await
         .map_err(|_| AdminError::Database)?;
 
-    reset_password_with_hash(pool, actor_id, target_id, &password_hash).await
+    reset_password_with_hash(pool, actor_id, target_id, &password_hash, enable_password).await
 }
 
 async fn reset_password_with_hash(
@@ -253,27 +319,32 @@ async fn reset_password_with_hash(
     actor_id: i64,
     target_id: i64,
     password_hash: &str,
-) -> Result<(), AdminError> {
+    enable_password: bool,
+) -> Result<bool, AdminError> {
     let mut tx = crate::db::begin_write(pool)
         .await
         .map_err(|_| AdminError::Database)?;
     require_admin_tx(&mut tx, actor_id).await?;
-    let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE id = ?)")
-        .bind(target_id)
-        .fetch_one(&mut *tx)
-        .await
-        .map_err(|_| AdminError::Database)?;
-    if !exists {
-        return Err(AdminError::NotFound);
-    }
-    sqlx::query("UPDATE users SET password_hash = ?, password_enabled = 1 WHERE id = ?")
+    // An account that signs in with single sign-on only has password login switched off; a
+    // reset must not silently switch it on. It stays as it was unless the administrator asks.
+    let was_enabled: bool =
+        sqlx::query_scalar("SELECT password_enabled != 0 FROM users WHERE id = ?")
+            .bind(target_id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|_| AdminError::Database)?
+            .ok_or(AdminError::NotFound)?;
+    let password_enabled = was_enabled || enable_password;
+    sqlx::query("UPDATE users SET password_hash = ?, password_enabled = ? WHERE id = ?")
         .bind(password_hash)
+        .bind(password_enabled)
         .bind(target_id)
         .execute(&mut *tx)
         .await
         .map_err(|_| AdminError::Database)?;
     revoke_all_tokens(&mut tx, target_id).await?;
-    tx.commit().await.map_err(|_| AdminError::Database)
+    tx.commit().await.map_err(|_| AdminError::Database)?;
+    Ok(password_enabled)
 }
 
 async fn require_admin_tx(
@@ -416,7 +487,8 @@ mod tests {
             .unwrap();
 
         let result =
-            reset_password_with_hash(&pool, actor, target, "prepared-replacement-hash").await;
+            reset_password_with_hash(&pool, actor, target, "prepared-replacement-hash", false)
+                .await;
         assert!(matches!(result, Err(AdminError::Forbidden)));
         let stored: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = ?")
             .bind(target)
@@ -431,5 +503,97 @@ mod tests {
                 .await
                 .unwrap();
         assert_eq!(revoked, None);
+    }
+
+    #[tokio::test]
+    async fn reset_keeps_password_login_off_for_single_sign_on_accounts_unless_asked() {
+        let pool = db::connect("sqlite::memory:").await.unwrap();
+        let actor = db::create_user(&pool, "actor@example.test", "actor-password-long".into())
+            .await
+            .unwrap();
+        sqlx::query("UPDATE users SET is_admin = 1 WHERE id = ?")
+            .bind(actor)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let sso = db::create_user(&pool, "sso@example.test", "target-password-long".into())
+            .await
+            .unwrap();
+        let local = db::create_user(&pool, "local@example.test", "target-password-long".into())
+            .await
+            .unwrap();
+        sqlx::query("UPDATE users SET password_enabled = 0 WHERE id = ?")
+            .bind(sso)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let enabled = |id: i64| {
+            sqlx::query_scalar::<_, bool>("SELECT password_enabled != 0 FROM users WHERE id = ?")
+                .bind(id)
+                .fetch_one(&pool)
+        };
+
+        // The default leaves a single-sign-on account without password login.
+        assert!(
+            !reset_password_with_hash(&pool, actor, sso, "hash-1", false)
+                .await
+                .unwrap()
+        );
+        assert!(!enabled(sso).await.unwrap());
+        // An account that already had it keeps it.
+        assert!(
+            reset_password_with_hash(&pool, actor, local, "hash-2", false)
+                .await
+                .unwrap()
+        );
+        assert!(enabled(local).await.unwrap());
+        // The administrator can switch it on explicitly.
+        assert!(
+            reset_password_with_hash(&pool, actor, sso, "hash-3", true)
+                .await
+                .unwrap()
+        );
+        assert!(enabled(sso).await.unwrap());
+        assert!(matches!(
+            reset_password_with_hash(&pool, actor, 9999, "hash-4", false).await,
+            Err(AdminError::NotFound)
+        ));
+    }
+
+    #[tokio::test]
+    async fn switching_an_account_is_audited_with_the_acting_administrator() {
+        let pool = db::connect("sqlite::memory:").await.unwrap();
+        let actor = db::create_user(&pool, "actor@example.test", "actor-password-long".into())
+            .await
+            .unwrap();
+        sqlx::query("UPDATE users SET is_admin = 1 WHERE id = ?")
+            .bind(actor)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let target = db::create_user(&pool, "target@example.test", "target-password-long".into())
+            .await
+            .unwrap();
+        super::set_user_active(&pool, actor, target, false, false)
+            .await
+            .unwrap();
+        super::set_user_active(&pool, actor, target, true, false)
+            .await
+            .unwrap();
+        let actions: Vec<(String, Option<i64>)> = sqlx::query_as(
+            "SELECT action, actor_user_id FROM audit_events \
+             WHERE entity_type = 'user' AND entity_id = ? ORDER BY id",
+        )
+        .bind(target)
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            actions,
+            [
+                ("account_disabled".to_owned(), Some(actor)),
+                ("account_enabled".to_owned(), Some(actor))
+            ]
+        );
     }
 }
