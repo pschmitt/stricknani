@@ -461,18 +461,50 @@ async fn grant_in(
     surface: Surface,
     include_trashed: bool,
 ) -> Result<Option<Grant>, sqlx::Error> {
+    Ok(grants_batch(
+        pool,
+        actor_id,
+        kind,
+        &[resource_id],
+        surface,
+        include_trashed,
+    )
+    .await?
+    .remove(&resource_id))
+}
+
+/// [`grant`] (or, with `include_trashed`, [`grant_including_trashed`]) for many resources in one
+/// query. Ids without access are absent from the map.
+pub(crate) async fn grants_batch(
+    pool: &SqlitePool,
+    actor_id: i64,
+    kind: ResourceKind,
+    resource_ids: &[i64],
+    surface: Surface,
+    include_trashed: bool,
+) -> Result<std::collections::HashMap<i64, Grant>, sqlx::Error> {
+    let mut grants = std::collections::HashMap::new();
+    if resource_ids.is_empty() {
+        return Ok(grants);
+    }
     let derived = match kind {
         ResourceKind::Project => "0".to_owned(),
         ResourceKind::Yarn => derived_yarn_sql("r", 1),
     };
+    // The ids are integers, so inlining them is injection-safe.
+    let id_list = resource_ids
+        .iter()
+        .map(i64::to_string)
+        .collect::<Vec<_>>()
+        .join(",");
     let sql = format!(
-        "SELECT r.owner_id, \
+        "SELECT r.id, r.owner_id, \
                 EXISTS(SELECT 1 FROM users a WHERE a.id = ?1 AND a.is_admin = 1 AND a.active = 1), \
                 EXISTS(SELECT 1 FROM users a WHERE a.id = ?1 AND a.active = 1), \
                 (SELECT s.role FROM resource_shares s WHERE s.kind = '{kind}' \
                     AND s.resource_id = r.id AND s.user_id = ?1), \
                 {derived} \
-         FROM {table} r WHERE r.id = ?2{trashed}",
+         FROM {table} r WHERE r.id IN ({id_list}){trashed}",
         kind = kind.as_str(),
         table = kind.table(),
         trashed = if include_trashed {
@@ -481,29 +513,45 @@ async fn grant_in(
             " AND r.deleted_at IS NULL"
         },
     );
-    let row = sqlx::query_as::<_, (i64, bool, bool, Option<String>, bool)>(sqlx::AssertSqlSafe(
-        sql.as_str(),
-    ))
+    let rows = sqlx::query_as::<_, (i64, i64, bool, bool, Option<String>, bool)>(
+        sqlx::AssertSqlSafe(sql.as_str()),
+    )
     .bind(actor_id)
-    .bind(resource_id)
-    .fetch_optional(pool)
+    .fetch_all(pool)
     .await?;
-    let Some((owner_id, admin, active, role, derived)) = row else {
-        return Ok(None);
-    };
+    for (id, owner_id, admin, active, role, derived) in rows {
+        if let Some(grant) = grant_from_row(
+            actor_id,
+            (owner_id, admin, active, role, derived),
+            surface,
+            include_trashed,
+        ) {
+            grants.insert(id, grant);
+        }
+    }
+    Ok(grants)
+}
+
+fn grant_from_row(
+    actor_id: i64,
+    row: (i64, bool, bool, Option<String>, bool),
+    surface: Surface,
+    include_trashed: bool,
+) -> Option<Grant> {
+    let (owner_id, admin, active, role, derived) = row;
     if include_trashed && owner_id != actor_id && !admin {
-        return Ok(None);
+        return None;
     }
     if owner_id == actor_id {
-        return Ok(Some(Grant {
+        return Some(Grant {
             owner_id,
             access: Access::Owner,
             share_role: None,
             derived: false,
-        }));
+        });
     }
     if admin {
-        return Ok(Some(Grant {
+        return Some(Grant {
             owner_id,
             access: Access::Admin,
             share_role: match surface {
@@ -511,17 +559,17 @@ async fn grant_in(
                 Surface::V2 => parse_share_role(role.as_deref()),
             },
             derived: false,
-        }));
+        });
     }
     if surface == Surface::V1 || !active {
-        return Ok(None);
+        return None;
     }
     let direct = match role.as_deref() {
         Some("editor") => Some(Access::Editor),
         Some("viewer") => Some(Access::Viewer),
         _ => None,
     };
-    Ok(match (direct, derived) {
+    match (direct, derived) {
         (Some(access), _) => Some(Grant {
             owner_id,
             access,
@@ -535,7 +583,7 @@ async fn grant_in(
             derived: true,
         }),
         (None, false) => None,
-    })
+    }
 }
 
 /// Owner summary for display; the avatar path is the self path for the actor

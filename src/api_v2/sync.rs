@@ -307,21 +307,16 @@ async fn load_project_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut loaded = Vec::with_capacity(ids.len());
-    for id in ids {
-        match projects::load_project_with_tag_policy(
-            &state.app,
-            owner_id,
-            *id,
-            projects::TagPolicy::PreserveLabels,
-        )
-        .await
-        {
-            Ok(Some(project)) => loaded.push(project),
-            Ok(None) => {}
-            Err(_) => return Err(ProjectionError::Internal),
-        }
-    }
+    let mut by_id = projects::load_projects_with_tag_policy(
+        &state.app,
+        owner_id,
+        ids,
+        projects::TagPolicy::PreserveLabels,
+    )
+    .await
+    .map_err(|_| ProjectionError::Internal)?;
+    // Keep the page order; ids the caller can no longer open are skipped.
+    let loaded: Vec<_> = ids.iter().filter_map(|id| by_id.remove(id)).collect();
     // One media query for the whole page instead of one per project.
     let pairs: Vec<(i64, i64)> = loaded
         .iter()
@@ -372,21 +367,15 @@ async fn load_yarn_dtos(
         .acquire_owned()
         .await
         .map_err(|_| ProjectionError::Internal)?;
-    let mut loaded = Vec::with_capacity(ids.len());
-    for id in ids {
-        match yarns::load_for_owner(
-            &state.app,
-            owner_id,
-            *id,
-            crate::resource_access::Surface::V2,
-        )
-        .await
-        {
-            Ok(Some(yarn)) => loaded.push(yarn),
-            Ok(None) => {}
-            Err(_) => return Err(ProjectionError::Internal),
-        }
-    }
+    let mut by_id = yarns::load_yarns_for_owner(
+        &state.app,
+        owner_id,
+        ids,
+        crate::resource_access::Surface::V2,
+    )
+    .await
+    .map_err(|_| ProjectionError::Internal)?;
+    let loaded: Vec<_> = ids.iter().filter_map(|id| by_id.remove(id)).collect();
     let pairs: Vec<(i64, i64)> = loaded
         .iter()
         .map(|yarn| {
