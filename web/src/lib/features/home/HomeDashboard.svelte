@@ -131,21 +131,28 @@
   class="home-dashboard page-container page-container--wide"
   aria-labelledby="home-title"
 >
-  <!-- The shared page header, like every other page: the logo stays in the app bar. -->
-  <PageHeader title={greeting} titleId="home-title">
-    {#snippet context()}
-      <p>{t("What are we knitting today?", locale)}</p>
-    {/snippet}
-    {#snippet actions()}
-      {#if userId !== null}
-        <ScopeFilter {locale} variant="menu" />
-      {/if}
-    {/snippet}
-  </PageHeader>
+  <!-- The shared page header, with the mascot beside it in a reserved box (the same size on
+       every screen, so nothing shifts when it settles). The logo stays in the app bar. -->
+  <div class="home-greeting">
+    <span class="home-greeting__mascot">
+      <Mascot size={64} bob={true} roll={session.status === "loading"} />
+    </span>
+    <div class="home-greeting__header">
+      <PageHeader title={greeting} titleId="home-title">
+        {#snippet context()}
+          <p>{t("What are we knitting today?", locale)}</p>
+        {/snippet}
+        {#snippet actions()}
+          {#if userId !== null}
+            <ScopeFilter {locale} variant="menu" />
+          {/if}
+        {/snippet}
+      </PageHeader>
+    </div>
+  </div>
 
   {#if session.status === "loading"}
     <p class="home-status" role="status" aria-live="polite">
-      <Mascot size={48} roll={true} reactive={false} />
       {t("Loading your home…", locale)}
     </p>
   {:else if userId === null}
@@ -332,6 +339,26 @@
     min-width: 0;
     gap: 1.75rem;
     padding-top: 0.5rem;
+  }
+
+  .home-greeting {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .home-greeting__mascot {
+    display: inline-flex;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-greeting__header {
+    min-width: 0;
+    flex: 1;
   }
 
   .skeleton-heading,
