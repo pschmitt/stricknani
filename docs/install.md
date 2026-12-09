@@ -55,6 +55,12 @@ The password must have at least 12 characters.
 For a public deployment, terminate HTTPS at a trusted reverse proxy, set
 `SESSION_COOKIE_SECURE=true`, and set `TRUSTED_HOSTS` to the exact host
 authority clients use. Do not expose the app directly to the Internet.
+Behind a reverse proxy also set `TRUSTED_PROXIES` (comma-separated IPs, CIDR
+ranges or `loopback`) to the proxy's address: login and signup rate limits and
+the audit log key on the client address, which the server reads from
+`X-Forwarded-For` / `X-Real-IP` only when the connection comes from a listed
+proxy. Unset, every client shares the proxy's address and a few failed sign-ins
+lock everybody out.
 Registration, external imports, AI, OCR, and Wayback are disabled by default.
 To let people create their own accounts (web and Android), set
 `SIGNUP_ENABLED=true`. While it is off, the sign-in page and the Android

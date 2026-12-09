@@ -20,6 +20,11 @@ use zeroize::Zeroize;
 use crate::db::AppState;
 
 const RATE_LIMIT_ATTEMPTS: usize = 5;
+/// Attempts per window for all clients together against one account. Higher than the
+/// per-client budget so that strangers cannot lock an owner out by guessing.
+const EMAIL_RATE_LIMIT_ATTEMPTS: usize = 20;
+/// Attempts per window from one client address across all accounts.
+const IP_RATE_LIMIT_ATTEMPTS: usize = 20;
 pub(crate) const RATE_LIMIT_WINDOW: Duration = Duration::from_secs(5 * 60);
 const MAX_RATE_LIMIT_KEYS: usize = 4096;
 const MAX_PARALLEL_PASSWORD_CHECKS: usize = 4;
@@ -45,6 +50,16 @@ impl RateLimiter {
     /// [`reserve`](Self::reserve) with a different attempt budget per window, for callers whose
     /// normal use makes more requests than a password login (passkey challenges).
     pub(crate) fn reserve_with_limit(&self, keys: &[String], limit: usize) -> Option<u64> {
+        let limited = keys
+            .iter()
+            .map(|key| (key.clone(), limit))
+            .collect::<Vec<_>>();
+        self.reserve_with_limits(&limited)
+    }
+
+    /// Reserve one attempt on every key, each with its own budget per window.
+    pub(crate) fn reserve_with_limits(&self, keyed: &[(String, usize)]) -> Option<u64> {
+        let keys = keyed.iter().map(|(key, _)| key).collect::<Vec<_>>();
         let now = Instant::now();
         let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
         entries.retain(|_, attempts| {
@@ -52,14 +67,14 @@ impl RateLimiter {
             !attempts.is_empty()
         });
 
-        let limited = keys.iter().any(|key| {
+        let limited = keyed.iter().any(|(key, limit)| {
             entries
                 .get(key)
-                .is_some_and(|attempts| attempts.len() >= limit)
+                .is_some_and(|attempts| attempts.len() >= *limit)
         }) || entries.len()
             + keys
                 .iter()
-                .filter(|key| !entries.contains_key(*key))
+                .filter(|key| !entries.contains_key(**key))
                 .count()
             > MAX_RATE_LIMIT_KEYS;
         if limited {
@@ -441,8 +456,19 @@ async fn mint_password_token(
     {
         return Err(PasswordTokenError::InvalidRequest);
     }
-    let keys = [rate_key("ip", ip), rate_key("email", &email)];
-    let Some(attempt_id) = state.auth_limiter.reserve(&keys) else {
+    // One client cannot try many accounts, nor one account from one address more than a few
+    // times; a separate, higher per-account cap still stops distributed guessing without
+    // letting a stranger lock the owner out after five tries.
+    let keyed = [
+        (rate_key("ip", ip), IP_RATE_LIMIT_ATTEMPTS),
+        (
+            rate_key("ip-email", &format!("{ip}\n{email}")),
+            RATE_LIMIT_ATTEMPTS,
+        ),
+        (rate_key("email", &email), EMAIL_RATE_LIMIT_ATTEMPTS),
+    ];
+    let keys = keyed.clone().map(|(key, _)| key);
+    let Some(attempt_id) = state.auth_limiter.reserve_with_limits(&keyed) else {
         return Err(PasswordTokenError::RateLimited);
     };
 
@@ -700,6 +726,25 @@ pub(crate) fn token_hash(token: &[u8]) -> String {
     hex::encode(Sha256::digest(token))
 }
 
+/// How long an expired or revoked token (browser session or PAT) row is kept before it is deleted.
+pub const DEAD_TOKEN_RETENTION: Duration = Duration::from_secs(30 * 24 * 60 * 60);
+
+/// Deletes token rows that expired, or were revoked, more than [`DEAD_TOKEN_RETENTION`] before
+/// `now` (Unix seconds). They authenticate nothing; keeping them only grows the table and the
+/// token list. Returns the number of rows removed.
+pub async fn purge_dead_tokens(pool: &SqlitePool, now: i64) -> Result<u64, sqlx::Error> {
+    let cutoff =
+        now.saturating_sub(i64::try_from(DEAD_TOKEN_RETENTION.as_secs()).unwrap_or(i64::MAX));
+    sqlx::query(
+        "DELETE FROM api_tokens WHERE (revoked_at IS NOT NULL AND revoked_at < ?1) \
+         OR (expires_at IS NOT NULL AND expires_at < ?1)",
+    )
+    .bind(cutoff)
+    .execute(pool)
+    .await
+    .map(|result| result.rows_affected())
+}
+
 pub(crate) fn rate_key(kind: &str, value: &str) -> String {
     let digest = Sha256::digest(value.as_bytes());
     format!("{kind}:{}", hex::encode(digest))
@@ -751,8 +796,9 @@ pub(crate) fn validate_new_password(password: &str) -> Result<(), NewPasswordErr
 #[cfg(test)]
 mod tests {
     use super::{
-        NewPasswordError, RateLimiter, TokenToPersist, VerifiedAccount, hash_password_for_account,
-        persist_verified_token, validate_new_password,
+        DEAD_TOKEN_RETENTION, NewPasswordError, RateLimiter, TokenToPersist, VerifiedAccount,
+        hash_password_for_account, persist_verified_token, purge_dead_tokens,
+        validate_new_password,
     };
 
     #[tokio::test]
@@ -885,5 +931,72 @@ mod tests {
         }
         assert!(first.reserve(&keys).is_none());
         assert!(second.reserve(&keys).is_some());
+    }
+
+    #[test]
+    fn limiter_applies_each_keys_own_budget() {
+        let limiter = RateLimiter::default();
+        let a = [("email:x".to_owned(), 3), ("ip-email:a".to_owned(), 2)];
+        let b = [("email:x".to_owned(), 3), ("ip-email:b".to_owned(), 2)];
+        assert!(limiter.reserve_with_limits(&a).is_some());
+        assert!(limiter.reserve_with_limits(&a).is_some());
+        // The (client, account) budget is spent for a ...
+        assert!(limiter.reserve_with_limits(&a).is_none());
+        // ... but another client still reaches the account until its own cap.
+        assert!(limiter.reserve_with_limits(&b).is_some());
+        assert!(limiter.reserve_with_limits(&b).is_none());
+    }
+
+    #[tokio::test]
+    async fn dead_tokens_are_purged_only_after_the_retention_period() {
+        let pool = crate::db::connect("sqlite::memory:").await.unwrap();
+        let user = crate::db::create_user(
+            &pool,
+            "knitter@example.test",
+            "a-long-test-password".to_owned(),
+        )
+        .await
+        .unwrap();
+        let now = 10_000_000_i64;
+        let retention = DEAD_TOKEN_RETENTION.as_secs() as i64;
+        let token = |name: &'static str, expires_at: Option<i64>, revoked_at: Option<i64>| {
+            let pool = pool.clone();
+            async move {
+                sqlx::query(
+                    "INSERT INTO api_tokens (user_id, name, token_hash, created_at, expires_at, \
+                     revoked_at) VALUES (?, ?, ?, 1, ?, ?)",
+                )
+                .bind(user)
+                .bind(name)
+                .bind(name)
+                .bind(expires_at)
+                .bind(revoked_at)
+                .execute(&pool)
+                .await
+                .unwrap();
+            }
+        };
+        token("live", None, None).await;
+        token("live-with-expiry", Some(now + 5), None).await;
+        token("expired-long-ago", Some(now - retention - 1), None).await;
+        token("expired-recently", Some(now - 60), None).await;
+        token("revoked-long-ago", None, Some(now - retention - 1)).await;
+        token("revoked-recently", None, Some(now - 60)).await;
+
+        assert_eq!(purge_dead_tokens(&pool, now).await.unwrap(), 2);
+        let mut left: Vec<String> = sqlx::query_scalar("SELECT name FROM api_tokens ORDER BY name")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+        left.sort();
+        assert_eq!(
+            left,
+            [
+                "expired-recently",
+                "live",
+                "live-with-expiry",
+                "revoked-recently"
+            ]
+        );
     }
 }

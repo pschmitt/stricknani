@@ -42,6 +42,9 @@ pub struct Config {
     /// Maximum lifetime for PATs minted from OIDC login.
     pub oidc_pat_ttl_seconds: u64,
     pub trusted_hosts: TrustedHosts,
+    /// Reverse proxies whose `X-Forwarded-For` / `X-Real-IP` headers are believed
+    /// (`TRUSTED_PROXIES`); empty trusts no header and keys limits on the TCP peer.
+    pub trusted_proxies: crate::client_ip::TrustedProxies,
     /// The Android app allowed to open this server's links (App Links), when configured.
     pub android_app_links: Option<crate::app_links::AppLinks>,
     /// Passkey (WebAuthn) relying-party settings; `None` when passkeys are off or the instance
@@ -129,6 +132,15 @@ impl Config {
                     "TRUSTED_HOSTS must be set when BIND_HOST is not loopback",
                 ));
             }
+        };
+
+        let trusted_proxies = match get("TRUSTED_PROXIES") {
+            Some(value) => crate::client_ip::TrustedProxies::parse(&value).map_err(|_| {
+                ConfigError(
+                    "TRUSTED_PROXIES must be a comma-separated list of IP addresses, CIDR ranges or loopback",
+                )
+            })?,
+            None => crate::client_ip::TrustedProxies::default(),
         };
 
         let port = get("BIND_PORT")
@@ -267,6 +279,7 @@ impl Config {
             oidc,
             oidc_pat_ttl_seconds,
             trusted_hosts,
+            trusted_proxies,
             android_app_links,
             passkeys,
         })
@@ -624,6 +637,31 @@ mod tests {
         .expect("loopback defaults are safe");
         assert!(config.trusted_hosts.allows_host("localhost:7674"));
         assert!(!config.trusted_hosts.allows_host("localhost.attacker.test"));
+    }
+
+    #[test]
+    fn trusted_proxies_default_to_none_and_reject_garbage() {
+        let base = [
+            ("STRICKNANI_DATABASE_URL", "sqlite:/tmp/rust.db"),
+            ("STRICKNANI_MEDIA_ROOT", "/tmp/rust-media"),
+        ];
+        assert!(parse(&base).unwrap().trusted_proxies.is_empty());
+        let mut values = base.to_vec();
+        values.push(("TRUSTED_PROXIES", "loopback,10.0.0.0/8"));
+        let config = parse(&values).unwrap();
+        assert!(
+            config
+                .trusted_proxies
+                .contains("127.0.0.1".parse().unwrap())
+        );
+        assert!(
+            !config
+                .trusted_proxies
+                .contains("192.0.2.1".parse().unwrap())
+        );
+        let mut values = base.to_vec();
+        values.push(("TRUSTED_PROXIES", "not-an-address"));
+        assert!(parse(&values).is_err());
     }
 
     #[test]
