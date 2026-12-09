@@ -72,14 +72,15 @@ export async function runPasskeyJourney(
       await add.waitFor({ state: "visible" });
       await add.click();
       // A recent sign-in may be required first: confirm with the password.
-      const reauth = page.locator("#reauth-password");
+      const reauth = page.locator("dialog[open] #reauth-password");
       const confirmNeeded = await reauth
-        .waitFor({ state: "visible", timeout: 3_000 })
+        .waitFor({ state: "visible", timeout: 10_000 })
         .then(() => true)
         .catch(() => false);
       if (confirmNeeded) {
         await reauth.fill(f.env.STRICKNANI_TEST_PASSWORD);
         await page
+          .locator("dialog[open]")
           .getByRole("button", { name: "Confirm", exact: true })
           .click();
       }
@@ -88,17 +89,23 @@ export async function runPasskeyJourney(
       ).toBeVisible();
       await expect(page.locator(".passkey-row")).toHaveCount(1);
 
-      stage.mark("drop the session, then sign in with the passkey");
-      await context.clearCookies();
-      await page.goto(`${origin}/app/login`, { waitUntil: "networkidle" });
-      const passkeyButton = page.getByRole("button", {
-        name: "Sign in with a passkey",
-      });
-      await passkeyButton.waitFor({ state: "visible" });
-      await passkeyButton.click();
-      await page.getByRole("heading", { name: "Projects" }).waitFor({
-        state: "visible",
-      });
+      stage.mark("sign out, then sign in with the passkey");
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await page.locator("#email").waitFor({ state: "visible" });
+      // The form offers the passkey button and also a pending conditional (autofill) request.
+      // The virtual authenticator answers the latter at once, so the sign-in may finish
+      // before the button can be pressed. Either path ends in the app.
+      const projects = page.getByRole("heading", { name: "Projects" });
+      const signedInByAutofill = await projects
+        .waitFor({ state: "visible", timeout: 10_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!signedInByAutofill) {
+        await page
+          .getByRole("button", { name: "Sign in with a passkey" })
+          .click();
+        await projects.waitFor({ state: "visible" });
+      }
       check(
         new URL(page.url()).pathname.startsWith("/app"),
         "passkey sign-in did not land in the app",
