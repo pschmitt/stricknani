@@ -1612,18 +1612,16 @@ async function runAcceptance(
     );
     await assertMobileHeaderAlignment(page, "/app/projects");
 
-    page.once("dialog", (dialog) => {
-      void dialog.dismiss();
-    });
-    const cancelledBackPromise = page.waitForEvent("dialog", {
-      timeout: 5_000,
-    });
+    // The in-app "Unsaved changes" prompt (not window.confirm) guards the leave.
+    const leavePrompt = page.getByRole("dialog", { name: "Unsaved changes" });
     await page.getByRole("link", { name: "Back", exact: true }).click();
-    const cancelledBack = await cancelledBackPromise;
+    await leavePrompt.waitFor({ state: "visible", timeout: 5_000 });
     check(
-      cancelledBack.type() === "confirm",
+      (await leavePrompt.getByTestId("confirm-prompt-message").count()) === 1,
       "header back did not open the dirty-navigation confirmation",
     );
+    await leavePrompt.getByRole("button", { name: "Keep editing" }).click();
+    await leavePrompt.waitFor({ state: "hidden" });
     await page.waitForFunction(
       () =>
         location.pathname === "/app/projects/new" &&
@@ -1639,18 +1637,11 @@ async function runAcceptance(
       (await projectNameField.inputValue()) === "Unsaved header back fixture",
       "cancelling header back discarded the unsaved project name",
     );
-    page.once("dialog", (dialog) => {
-      void dialog.accept();
-    });
-    const acceptedBackPromise = page.waitForEvent("dialog", {
-      timeout: 5_000,
-    });
     await page.getByRole("link", { name: "Back", exact: true }).click();
-    const acceptedBack = await acceptedBackPromise;
-    check(
-      acceptedBack.type() === "confirm",
-      "accepting header back did not show the dirty-navigation confirmation",
-    );
+    await leavePrompt.waitFor({ state: "visible", timeout: 5_000 });
+    await leavePrompt
+      .getByRole("button", { name: "Leave", exact: true })
+      .click();
     await page.waitForURL("**/app/projects");
     await page
       .getByRole("heading", { name: "Projects", exact: true })
@@ -2064,7 +2055,7 @@ async function runAcceptance(
       }),
     );
     await page
-      .locator(".reader.page-container--standard")
+      .locator(".reader.page-container")
       .waitFor({ state: "visible", timeout: 10_000 });
     const resourceHeadingVisible = await page
       .getByRole("heading", { name: crossOwnerName, exact: true })
@@ -2217,7 +2208,7 @@ async function runAcceptance(
     );
     for (const width of [320, 390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      const reader = page.locator(".reader.page-container--standard");
+      const reader = page.locator(".reader.page-container");
       const readerBounds = await reader.boundingBox();
       check(
         readerBounds !== null &&
