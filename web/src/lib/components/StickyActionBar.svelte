@@ -60,8 +60,42 @@
     max-width: 100%;
   }
 
+  /* A disabled Save keeps readable text: muted ink on a quiet surface, not a
+     faded accent. */
+  .sticky-action-bar :global(.ui-button--primary:disabled) {
+    border-color: var(--line);
+    color: var(--ink-muted);
+    background: var(--surface-raised);
+    opacity: 1;
+  }
+
+  /* Phone: one compact row (status, Save, Cancel) so the form keeps its height
+     above the bottom navigation. */
   @media (max-width: 760px) {
+    .sticky-action-bar__status {
+      display: -webkit-box;
+      flex: 1 1 0;
+      overflow: hidden;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+
+    .sticky-action-bar__actions {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .sticky-action-bar__actions :global(.ui-button) {
+      padding-inline: 0.85rem;
+    }
+
     .sticky-action-bar {
+      flex-wrap: nowrap;
+      gap: 0.5rem 0.75rem;
       bottom: calc(
         var(--app-mobile-nav-height, 57px) +
           var(
@@ -69,8 +103,8 @@
             max(4px, env(safe-area-inset-bottom, 0px))
           )
       );
-      padding-top: 0.65rem;
-      padding-bottom: 0.65rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
     }
   }
 </style>
