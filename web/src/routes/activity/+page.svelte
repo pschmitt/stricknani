@@ -13,7 +13,7 @@
 </svelte:head>
 
 <section
-  class="page-container page-container--compact"
+  class="page-container page-container--narrow"
   aria-labelledby="activity-title"
 >
   <PageHeader title={t("My activity", locale)} titleId="activity-title" />

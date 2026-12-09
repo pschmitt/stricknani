@@ -231,7 +231,7 @@
 <svelte:head><title>Stricknani · {t("Trash", locale)}</title></svelte:head>
 
 <section
-  class="trash page-container page-container--compact"
+  class="trash page-container page-container--narrow"
   aria-labelledby="trash-title"
 >
   <PageHeader title={t("Trash", locale)} titleId="trash-title">

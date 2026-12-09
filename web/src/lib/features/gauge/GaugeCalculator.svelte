@@ -226,7 +226,7 @@
 </svelte:head>
 
 <section
-  class="gauge-page page-container page-container--compact"
+  class="gauge-page page-container page-container--narrow"
   aria-labelledby="gauge-title"
 >
   <PageHeader title={t("Gauge calculator", locale)} titleId="gauge-title" />
