@@ -153,6 +153,7 @@ fn app_with_services_and_web_root(
 ) -> Router {
     let state = state.with_external_imports(external_imports);
     let write_guard_state = state.clone();
+    let hsts = state.secure_cookies;
     let ai = ai.map(Arc::new);
     let core = Router::new()
         .nest(
@@ -214,6 +215,10 @@ fn app_with_services_and_web_root(
         // Audit events record which client caused them (administrators only).
         .layer(axum::middleware::from_fn(client_info::record_client))
         .layer(axum::middleware::from_fn(security::security_headers))
+        .layer(axum::middleware::from_fn_with_state(
+            hsts,
+            security::strict_transport_security,
+        ))
 }
 
 async fn app_landing() -> Redirect {

@@ -210,6 +210,27 @@ impl HostAuthority {
     }
 }
 
+/// HSTS for HTTPS deployments: the server only knows it runs behind TLS through
+/// `SESSION_COOKIE_SECURE`, which every HTTPS deployment sets (the NixOS module
+/// derives it from `nginx.forceSSL`). One year, no `includeSubDomains`: sibling
+/// hosts of the domain are not ours to pin.
+pub async fn strict_transport_security(
+    axum::extract::State(https): axum::extract::State<bool>,
+    request: axum::extract::Request,
+    next: Next,
+) -> Response {
+    let mut response = next.run(request).await;
+    if https {
+        response.headers_mut().insert(
+            header::STRICT_TRANSPORT_SECURITY,
+            "max-age=31536000"
+                .parse()
+                .expect("static HSTS header is valid"),
+        );
+    }
+    response
+}
+
 /// Add browser response headers while keeping successful static assets cacheable.
 pub async fn security_headers(request: axum::extract::Request, next: Next) -> Response {
     let path = request.uri().path();

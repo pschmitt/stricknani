@@ -123,3 +123,26 @@ async fn served_host_wrapper_rejects_missing_and_spoofed_hosts_but_ignores_forwa
         .unwrap();
     assert_eq!(trusted.status(), StatusCode::OK);
 }
+
+#[tokio::test]
+async fn strict_transport_security_is_sent_only_for_https_deployments() {
+    use stricknani_server::security::strict_transport_security;
+
+    for (https, expected) in [(true, Some("max-age=31536000")), (false, None)] {
+        let app = Router::new().route("/", get(|| async { "page" })).layer(
+            middleware::from_fn_with_state(https, strict_transport_security),
+        );
+        let response = app
+            .oneshot(Request::get("/").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response
+                .headers()
+                .get("strict-transport-security")
+                .map(|value| value.to_str().unwrap()),
+            expected
+        );
+    }
+}
