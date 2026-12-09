@@ -637,3 +637,31 @@ async fn admin_user_list_counts_linked_sign_in_identities() {
     assert_eq!(linked(fixture.member_id), 1);
     assert_eq!(linked(fixture.admin_id), 0);
 }
+
+#[tokio::test]
+async fn admin_user_list_reports_password_sign_in() {
+    let fixture = fixture().await;
+    sqlx::query("UPDATE users SET password_enabled = 0 WHERE id = ?")
+        .bind(fixture.member_id)
+        .execute(&fixture.pool)
+        .await
+        .unwrap();
+    let users = fixture
+        .app
+        .clone()
+        .oneshot(request("GET", "/admin/users", Some(ADMIN_TOKEN), None, ""))
+        .await
+        .unwrap();
+    let users = json(users).await;
+    let password_enabled = |id: i64| {
+        users["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|user| user["id"] == id)
+            .unwrap()["password_enabled"]
+            .clone()
+    };
+    assert_eq!(password_enabled(fixture.member_id), false);
+    assert_eq!(password_enabled(fixture.admin_id), true);
+}

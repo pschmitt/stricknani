@@ -301,6 +301,7 @@ async fn serve() -> Result<(), &'static str> {
         .with_secure_cookies(config.secure_cookies)
         .with_signup_enabled(config.signup_enabled)
         .with_archive_enabled(config.archive_enabled)
+        .with_quotas(config.quotas)
         .with_ocr_enabled(config.ocr_enabled)
         .with_gravatar(stricknani_server::gravatar::GravatarSettings::enabled(
             config.gravatar_enabled,
@@ -355,7 +356,8 @@ async fn serve() -> Result<(), &'static str> {
         }
     });
     // Trashed projects and yarns are destroyed after the retention period
-    // (see stricknani_server::trash); dead token rows go along with them.
+    // (see stricknani_server::trash); dead token rows and expired idempotency keys go along
+    // with them.
     let trash_pool = state.pool.clone();
     let trash_purge = spawn_supervised("trash.purge", Duration::from_secs(60 * 60), move || {
         let pool = trash_pool.clone();
@@ -378,6 +380,13 @@ async fn serve() -> Result<(), &'static str> {
             {
                 sentry::capture_message("tokens.purge.failed", sentry::Level::Error);
                 tracing::warn!(component = "auth", "tokens.purge.failed");
+            }
+            if stricknani_server::idempotency::purge_expired_idempotency_keys(&pool)
+                .await
+                .is_err()
+            {
+                sentry::capture_message("idempotency.purge.failed", sentry::Level::Error);
+                tracing::warn!(component = "idempotency", "idempotency.purge.failed");
             }
             Next::Wait
         }

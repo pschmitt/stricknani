@@ -32,6 +32,9 @@ pub(crate) struct AdminUser {
     pub(crate) avatar_url: Option<String>,
     /// How many single sign-on identities (Authelia) are linked to the account.
     pub(crate) linked_identities: i64,
+    /// Whether the account can sign in with a password (false for SSO-only accounts),
+    /// so the reset dialog can offer to enable it.
+    pub(crate) password_enabled: bool,
 }
 
 pub(crate) struct UserPage {
@@ -59,6 +62,7 @@ fn decode_user(gravatar_enabled: bool) -> impl Fn(sqlx::sqlite::SqliteRow) -> Ad
             )
             .map(|(url, _)| url),
             linked_identities: row.get("linked_identities"),
+            password_enabled: row.get::<i64, _>("password_enabled") != 0,
         }
     }
 }
@@ -96,7 +100,7 @@ pub(crate) async fn list_users_page(
     }
     require_admin(pool, actor_id).await?;
     let rows = sqlx::query(
-        "SELECT users.id, users.email, users.active, users.is_admin, \
+        "SELECT users.id, users.email, users.active, users.is_admin, users.password_enabled, \
          users.use_gravatar, user_avatars.filename AS avatar_filename, \
          (SELECT count(*) FROM oidc_identities WHERE oidc_identities.user_id = users.id) \
          AS linked_identities FROM users \
@@ -370,7 +374,7 @@ async fn get_user_tx(
     gravatar_enabled: bool,
 ) -> Result<AdminUser, AdminError> {
     sqlx::query(
-        "SELECT users.id, users.email, users.active, users.is_admin, \
+        "SELECT users.id, users.email, users.active, users.is_admin, users.password_enabled, \
          users.use_gravatar, user_avatars.filename AS avatar_filename, \
          (SELECT count(*) FROM oidc_identities WHERE oidc_identities.user_id = users.id) \
          AS linked_identities FROM users \

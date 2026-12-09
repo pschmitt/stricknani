@@ -479,6 +479,8 @@ bootstrap rather than `401`.
 header so a client (the Android offline queue) can resend a create after a lost
 response without making a duplicate. Categories are not covered: their names
 are unique, so a resend answers `409`.
+`GET /api/v2/meta` reports `idempotent_create: true` on servers that honour the
+header; older servers ignore it.
 
 - The key is 1 to 128 characters of `A-Z a-z 0-9 _ -`; anything else (or a
   repeated header) is `400 invalid_idempotency_key`. Without the header every
