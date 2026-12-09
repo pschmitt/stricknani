@@ -512,7 +512,8 @@ async fn v2_meta_resolves_current_browser_or_pat_identity() {
         serde_json::json!({"url": false, "ai": false})
     );
     assert_eq!(anonymous_data["archive"], false);
-    assert_eq!(anonymous_data.as_object().unwrap().len(), 10);
+    assert_eq!(anonymous_data["idempotent_create"], true);
+    assert_eq!(anonymous_data.as_object().unwrap().len(), 11);
 
     let browser_admin = fixture
         .app
