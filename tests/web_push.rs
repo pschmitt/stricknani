@@ -11,7 +11,7 @@ use axum::{
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use http_body_util::BodyExt;
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use sqlx::SqlitePool;
 use stricknani_server::{api_v2, db, web_push};
 use tower::ServiceExt;
@@ -144,7 +144,7 @@ impl Browser {
     fn public(&self) -> Vec<u8> {
         self.secret
             .public_key()
-            .to_encoded_point(false)
+            .to_sec1_point(false)
             .as_bytes()
             .to_vec()
     }
@@ -448,8 +448,7 @@ async fn due_reminders_are_encrypted_signed_and_rearmed() {
     let server_key = web_push::public_key(&web_push::vapid_key(&pool).await.unwrap());
     assert!(authorization.ends_with(&format!(", k={server_key}")));
 
-    let auth = web_push_native::Auth::clone_from_slice(&browser.auth);
-    let plain = web_push_native::decrypt(body.clone(), &browser.secret, &auth).unwrap();
+    let plain = web_push_native::decrypt(body.clone(), &browser.secret, &browser.auth).unwrap();
     let message: serde_json::Value = serde_json::from_slice(&plain).unwrap();
     assert_eq!(message["title"], "Push test: Timer läuft noch");
     assert!(
