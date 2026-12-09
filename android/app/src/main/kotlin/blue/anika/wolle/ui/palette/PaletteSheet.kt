@@ -50,9 +50,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -167,22 +169,40 @@ fun PaletteSheet(
                             }
                         },
             )
-            if (groups.isEmpty()) {
+            if (data.failed) {
                 Column(
-                    Modifier.fillMaxWidth().padding(32.dp),
+                    Modifier.fillMaxWidth().padding(32.dp).semantics {
+                        liveRegion = LiveRegionMode.Polite
+                    },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        stringResource(R.string.palette_nothing_title),
+                        stringResource(R.string.palette_failed_title),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Text(
-                        stringResource(R.string.palette_nothing_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    TextButton(onClick = viewModel::retry) {
+                        Text(stringResource(R.string.palette_failed_retry))
+                    }
                 }
+            }
+            if (groups.isEmpty()) {
+                if (!data.failed)
+                    Column(
+                        Modifier.fillMaxWidth().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.palette_nothing_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            stringResource(R.string.palette_nothing_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
             } else {
                 LazyColumn(
                     Modifier.fillMaxSize().navigationBarsPadding().testTag("palette-list"),

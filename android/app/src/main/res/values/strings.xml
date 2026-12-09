@@ -1581,6 +1581,8 @@
     <string name="palette_show_more">Show more</string>
     <string name="palette_nothing_title">Nothing matches</string>
     <string name="palette_nothing_hint">Try fewer words, or a part of a name.</string>
+    <string name="palette_failed_title">Something went wrong</string>
+    <string name="palette_failed_retry">Try again</string>
     <string name="palette_action_new_project">New project</string>
     <string name="palette_action_new_yarn">New yarn</string>
     <string name="palette_action_toggle_dark">Toggle dark mode</string>

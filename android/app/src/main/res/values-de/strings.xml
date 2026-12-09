@@ -1578,6 +1578,8 @@
     <string name="palette_show_more">Mehr anzeigen</string>
     <string name="palette_nothing_title">Nichts gefunden</string>
     <string name="palette_nothing_hint">Versuche weniger Wörter oder einen Teil des Namens.</string>
+    <string name="palette_failed_title">Etwas ist schiefgelaufen</string>
+    <string name="palette_failed_retry">Erneut versuchen</string>
     <string name="palette_action_new_project">Neues Projekt</string>
     <string name="palette_action_new_yarn">Neues Garn</string>
     <string name="palette_action_toggle_dark">Dunklen Modus umschalten</string>

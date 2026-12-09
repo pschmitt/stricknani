@@ -3094,10 +3094,3 @@ editor's scroll state passed into `EditorPhotoStrip`.
       LazyColumn registers the scroller with `PhotoEditHost`; the held photo keeps its place under
       the finger and the slot is looked up again each frame).
 
-
-## SNA-113: Audit follow-ups and web parity leftovers
-
-Left open by the December audit pass (A1-A15, U1-U4, P1-P8).
-
-- [ ] P6 The command palette searches Room only, so it has no failing search to show "Something
-      went wrong / Try again" for; add it when the palette gets a server search.
