@@ -24,7 +24,7 @@ import blue.anika.wolle.data.db.entity.YarnEntity
             SyncStateEntity::class,
             PendingMutationEntity::class,
         ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -115,4 +115,26 @@ internal val MIGRATION_6_7_STATEMENTS: List<String> =
     listOf(
         "ALTER TABLE `projects` ADD COLUMN `accessShareRole` TEXT",
         "DELETE FROM `sync_state` WHERE `entityType` IN ('project', 'project@all')",
+    )
+
+/**
+ * 7 -> 8 (queue hardening): queued writes remember the `Idempotency-Key` of their CREATE, how many
+ * replays failed and whether the server definitively rejected them. Existing CREATE rows get a
+ * fresh random key (32 hex characters), so even a create queued by an older build is deduplicated
+ * from its next retry on. Nothing is dropped or rewritten.
+ */
+val MIGRATION_7_8: Migration =
+    object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_7_8_STATEMENTS.forEach(db::execSQL)
+        }
+    }
+
+internal val MIGRATION_7_8_STATEMENTS: List<String> =
+    listOf(
+        "ALTER TABLE `pending_mutations` ADD COLUMN `idempotencyKey` TEXT",
+        "ALTER TABLE `pending_mutations` ADD COLUMN `attemptCount` INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE `pending_mutations` ADD COLUMN `isFailed` INTEGER NOT NULL DEFAULT 0",
+        "UPDATE `pending_mutations` SET `idempotencyKey` = lower(hex(randomblob(16))) " +
+            "WHERE `operation` = 'create'",
     )

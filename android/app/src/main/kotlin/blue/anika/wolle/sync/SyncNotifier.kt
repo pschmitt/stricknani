@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import blue.anika.wolle.IntentGuard.withIntentNonce
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.R
 import blue.anika.wolle.data.impersonation.SessionMode
@@ -188,6 +189,7 @@ constructor(
         val intent =
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION_OPEN_SYNCED)
+                .withIntentNonce(context)
                 .putExtra(EXTRA_SYNCED, summary.changes.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         if (headline is SyncHeadline.Single) {

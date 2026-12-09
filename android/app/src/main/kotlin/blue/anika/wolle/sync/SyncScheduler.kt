@@ -93,6 +93,14 @@ class SyncScheduler @Inject constructor(private val workManager: WorkManager) {
         )
     }
 
+    /** Stops all replay and sync work: sign-out, where nothing may run for the old account. */
+    fun cancelAll() {
+        workManager.cancelUniqueWork(SYNC_PERIODIC_WORK_NAME)
+        workManager.cancelUniqueWork(REPLAY_PERIODIC_WORK_NAME)
+        workManager.cancelUniqueWork(ONE_OFF_SYNC_WORK_NAME)
+        workManager.cancelUniqueWork(ONE_OFF_REPLAY_WORK_NAME)
+    }
+
     /** Queues an immediate one-off sync without making the caller wait for it. */
     fun syncNow() {
         val request =
@@ -132,7 +140,14 @@ class SyncScheduler @Inject constructor(private val workManager: WorkManager) {
                 )
                 .build()
         workManager
-            .beginUniqueWork(ONE_OFF_REPLAY_WORK_NAME, ExistingWorkPolicy.REPLACE, replayRequest)
+            .beginUniqueWork(
+                ONE_OFF_REPLAY_WORK_NAME,
+                // Never REPLACE: that would cancel a replay between a request and its local
+                // bookkeeping. A new request waits for the running one, then sends what was
+                // queued meanwhile.
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                replayRequest,
+            )
             .then(syncRequest)
             .enqueue()
     }

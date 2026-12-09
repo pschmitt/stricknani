@@ -101,9 +101,13 @@ class StricknaniApp : Application(), Configuration.Provider, SingletonImageLoade
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             runCatching { runningTimers.refreshAll() }
         }
-        // Both no-op quickly (WorkManager dedupes the periodic request; SyncWorker itself no-ops
-        // pre-onboarding) so it's safe to call unconditionally on every process start.
-        syncScheduler.schedulePeriodic()
+        // Periodic work runs only while an account is connected: sign-out cancels it, and the next
+        // sign-in (in this process or after a restart) schedules it again. WorkManager dedupes.
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            settingsRepository.isConfigured.collect { configured ->
+                if (configured) syncScheduler.schedulePeriodic()
+            }
+        }
         syncScheduler.syncNow()
         if (backgroundUpdatesAvailable) {
             // Keeps the periodic update check in line with "Update automatically" after a restart.

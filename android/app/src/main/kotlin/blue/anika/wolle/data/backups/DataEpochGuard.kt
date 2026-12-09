@@ -4,6 +4,7 @@ import android.content.Context
 import blue.anika.wolle.R
 import blue.anika.wolle.data.api.v2.MetaV2Api
 import blue.anika.wolle.data.db.AppDatabase
+import blue.anika.wolle.data.impersonation.SessionMode
 import blue.anika.wolle.data.settings.SettingsRepository
 import blue.anika.wolle.data.timer.ProjectTimerReminderScheduler
 import blue.anika.wolle.data.timer.RunningTimers
@@ -42,7 +43,7 @@ constructor(
             runningTimers.clearAll()
             withContext(Dispatchers.IO) {
                 database.clearAllTables()
-                runCatching { File(context.filesDir, "pending-uploads").deleteRecursively() }
+                runCatching { File(context.filesDir, SessionMode.uploadsDirectory).deleteRecursively() }
             }
         }
 

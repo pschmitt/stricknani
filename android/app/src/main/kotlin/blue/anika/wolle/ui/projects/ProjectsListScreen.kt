@@ -29,6 +29,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,7 +44,10 @@ import blue.anika.wolle.data.imports.ImportTarget
 import blue.anika.wolle.ui.common.AllFilterChip
 import blue.anika.wolle.ui.common.EmptyState
 import blue.anika.wolle.ui.common.FilterSearchField
+import blue.anika.wolle.ui.common.FiltersChip
 import blue.anika.wolle.ui.common.LibraryCardData
+import blue.anika.wolle.ui.common.ListFiltersSheet
+import blue.anika.wolle.ui.common.activeListFilterCount
 import blue.anika.wolle.ui.common.LibraryCollection
 import blue.anika.wolle.ui.common.LibraryDomain
 import blue.anika.wolle.ui.common.LocalOwnerContext
@@ -57,7 +61,6 @@ import blue.anika.wolle.ui.common.isWideLibraryLayout
 import blue.anika.wolle.ui.common.libraryChips
 import blue.anika.wolle.ui.common.ownerBadge
 import blue.anika.wolle.ui.common.ownerBadgeOf
-import blue.anika.wolle.ui.common.ownerFilterItems
 import blue.anika.wolle.ui.common.projectStatusLabel
 import blue.anika.wolle.ui.common.rememberEveryoneFilter
 import blue.anika.wolle.ui.common.rememberFixedFilterLabels
@@ -161,6 +164,23 @@ fun ProjectsListScreen(
                 )
 
                 val (everyoneFilter, selectEveryone) = rememberEveryoneFilter()
+                var showFilters by remember { mutableStateOf(false) }
+                if (showFilters) {
+                    ListFiltersSheet(
+                        onDismiss = { showFilters = false },
+                        ownerChoice = ownerChoice,
+                        owners = owners,
+                        onOwnerSelect = viewModel::onOwnerSelected,
+                        onClear = {
+                            viewModel.onOwnerSelected(null)
+                            viewModel.onCategorySelected(null)
+                        },
+                        testTagPrefix = "projects-list",
+                        categories = categories.map { it.name },
+                        selectedCategory = selectedCategory,
+                        onCategorySelect = viewModel::onCategorySelected,
+                    )
+                }
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -197,23 +217,12 @@ fun ProjectsListScreen(
                             modifier = Modifier.testTag("projects-list-status-$status"),
                         )
                     }
-                    ownerFilterItems(
-                        choice = ownerChoice,
-                        owners = owners,
-                        onSelect = viewModel::onOwnerSelected,
-                        testTagPrefix = "projects-list",
-                        trashedOnly = trashedOnly,
-                        onTrashToggle = { viewModel.onTrashedOnlyChange(!trashedOnly) },
-                    )
-                    items(categories, key = { it.id }) { category ->
-                        FilterChip(
-                            selected = selectedCategory == category.name,
-                            onClick = {
-                                viewModel.onCategorySelected(
-                                    if (selectedCategory == category.name) null else category.name
-                                )
-                            },
-                            label = { Text(category.name) },
+                    // Owner and category live behind one button, not as a chip each.
+                    item(key = "filters") {
+                        FiltersChip(
+                            activeCount = activeListFilterCount(ownerChoice, selectedCategory),
+                            onClick = { showFilters = true },
+                            modifier = Modifier.testTag("projects-list-filters"),
                         )
                     }
                     // Tags share the row with categories instead of a labelled second row; the

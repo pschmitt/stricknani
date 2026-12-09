@@ -474,9 +474,13 @@
     <string name="sync_issue_trash_restore">Restore from the trash</string>
     <string name="sync_issue_unknown_change">A change</string>
     <string name="sync_issue_conflict_headline">Changed somewhere else</string>
-    <string name="sync_issue_conflict_detail">This was edited on another device in the meantime, so the newer version was kept.</string>
+    <string name="sync_issue_conflict_detail">This was edited on another device in the meantime, so the newer version was kept and your edit was not applied. You can re-apply it or copy its text.</string>
     <string name="sync_issue_failure_headline">Not saved to your account yet</string>
-    <string name="sync_issue_failure_detail">It’s safe on this phone, and the app keeps trying on its own.</string>
+    <string name="sync_issue_failure_detail">It’s safe on this phone. The app tries again on its own once the connection or the server is back.</string>
+    <string name="sync_issue_refused_headline">The server refused this change</string>
+    <string name="sync_issue_refused_detail">It is not retried automatically. Your change stays on this phone until you retry or dismiss it.</string>
+    <string name="sync_issue_reapply">Re-apply my change</string>
+    <string name="sync_issue_copy_text">Copy text</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_description">Removes the saved server URL and API token from this device.</string>
 
@@ -500,6 +504,14 @@
     <string name="account_settings_server_url_label">Server URL</string>
     <string name="account_settings_not_connected">Not connected</string>
     <string name="account_settings_sign_out_dialog_title">Sign out?</string>
+    <string name="onboarding_error_cleartext_public">http:// is only allowed for servers on your home network. Use https:// for servers on the internet.</string>
+    <string name="onboarding_cleartext_title">Unencrypted connection</string>
+    <string name="onboarding_cleartext_text">%1$s uses plain http://. Your password and data would travel unencrypted. Continue only on a network you trust.</string>
+    <string name="onboarding_cleartext_continue">Continue anyway</string>
+    <string name="onboarding_setup_confirm_title">Connect to %1$s?</string>
+    <string name="onboarding_setup_confirm_text">A link or another app asked this app to sign in to this server. Only continue if you started this yourself.</string>
+    <string name="onboarding_setup_confirm_cleartext">This server uses plain http://, so your data would travel unencrypted.</string>
+    <string name="onboarding_setup_confirm_connect">Connect</string>
     <!-- Account: picture, password, apps and devices -->
     <string name="account_avatar_change">Change profile picture</string>
     <string name="account_use_gravatar">Use Gravatar</string>
@@ -1452,6 +1464,11 @@
     <string name="owner_filter_mine">Mine</string>
     <string name="owner_filter_shared">Shared with me</string>
     <string name="list_filter_trash">Trash</string>
+    <string name="list_filters">Filters</string>
+    <string name="list_filters_with_count">Filters · %1$d</string>
+    <string name="list_filters_owner">Owner</string>
+    <string name="list_filters_category">Category</string>
+    <string name="list_filters_clear">Clear filters</string>
     <plurals name="library_card_in_trash">
         <item quantity="one">In trash · %1$d day left</item>
         <item quantity="other">In trash · %1$d days left</item>
@@ -1581,9 +1598,7 @@
     <!-- Trash -->
     <string name="trash_title">Trash</string>
     <string name="more_trash_subtitle">Restore deleted items or delete them for good.</string>
-    <string name="trash_intro">Deleted items stay here for %1$d days. Restore them, or delete them for good.</string>
     <string name="trash_empty_title">The trash is empty.</string>
-    <string name="trash_empty_subtitle">Deleted projects, yarns and more show up here for %1$d days.</string>
     <string name="trash_kind_project">Project</string>
     <string name="trash_kind_yarn">Yarn</string>
     <string name="trash_kind_category">Category</string>

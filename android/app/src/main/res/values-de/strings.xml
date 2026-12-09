@@ -473,9 +473,13 @@
     <string name="sync_issue_trash_restore">Aus dem Papierkorb wiederherstellen</string>
     <string name="sync_issue_unknown_change">Eine Änderung</string>
     <string name="sync_issue_conflict_headline">Woanders geändert</string>
-    <string name="sync_issue_conflict_detail">Das wurde inzwischen auf einem anderen Gerät bearbeitet, deshalb bleibt die neuere Version.</string>
+    <string name="sync_issue_conflict_detail">Das wurde inzwischen auf einem anderen Gerät bearbeitet, deshalb bleibt die neuere Version und deine Änderung wurde nicht übernommen. Du kannst sie erneut anwenden oder den Text kopieren.</string>
     <string name="sync_issue_failure_headline">Noch nicht in deinem Konto gespeichert</string>
-    <string name="sync_issue_failure_detail">Es ist auf diesem Gerät sicher, und die App versucht es von selbst weiter.</string>
+    <string name="sync_issue_failure_detail">Es ist auf diesem Gerät sicher. Die App versucht es von selbst erneut, sobald Verbindung oder Server wieder da sind.</string>
+    <string name="sync_issue_refused_headline">Der Server hat diese Änderung abgelehnt</string>
+    <string name="sync_issue_refused_detail">Sie wird nicht automatisch erneut versucht. Deine Änderung bleibt auf diesem Gerät, bis du sie erneut versuchst oder ausblendest.</string>
+    <string name="sync_issue_reapply">Meine Änderung erneut anwenden</string>
+    <string name="sync_issue_copy_text">Text kopieren</string>
     <string name="settings_sign_out">Abmelden</string>
     <string name="settings_sign_out_description">Entfernt die gespeicherte Server-URL und das API-Token von diesem Gerät.</string>
 
@@ -499,6 +503,14 @@
     <string name="account_settings_server_url_label">Server-URL</string>
     <string name="account_settings_not_connected">Nicht verbunden</string>
     <string name="account_settings_sign_out_dialog_title">Abmelden?</string>
+    <string name="onboarding_error_cleartext_public">http:// ist nur für Server in deinem Heimnetz erlaubt. Verwende https:// für Server im Internet.</string>
+    <string name="onboarding_cleartext_title">Unverschlüsselte Verbindung</string>
+    <string name="onboarding_cleartext_text">%1$s verwendet unverschlüsseltes http://. Dein Passwort und deine Daten würden unverschlüsselt übertragen. Fahre nur in einem Netzwerk fort, dem du vertraust.</string>
+    <string name="onboarding_cleartext_continue">Trotzdem fortfahren</string>
+    <string name="onboarding_setup_confirm_title">Mit %1$s verbinden?</string>
+    <string name="onboarding_setup_confirm_text">Ein Link oder eine andere App möchte diese App bei diesem Server anmelden. Fahre nur fort, wenn du das selbst ausgelöst hast.</string>
+    <string name="onboarding_setup_confirm_cleartext">Dieser Server verwendet unverschlüsseltes http://, deine Daten würden also unverschlüsselt übertragen.</string>
+    <string name="onboarding_setup_confirm_connect">Verbinden</string>
     <!-- Account: picture, password, apps and devices -->
     <string name="account_avatar_change">Profilbild ändern</string>
     <string name="account_use_gravatar">Gravatar verwenden</string>
@@ -1449,6 +1461,11 @@
     <string name="owner_filter_mine">Meine</string>
     <string name="owner_filter_shared">Mit mir geteilt</string>
     <string name="list_filter_trash">Papierkorb</string>
+    <string name="list_filters">Filter</string>
+    <string name="list_filters_with_count">Filter · %1$d</string>
+    <string name="list_filters_owner">Eigentümer</string>
+    <string name="list_filters_category">Kategorie</string>
+    <string name="list_filters_clear">Filter löschen</string>
     <plurals name="library_card_in_trash">
         <item quantity="one">Im Papierkorb · noch %1$d Tag</item>
         <item quantity="other">Im Papierkorb · noch %1$d Tage</item>
@@ -1578,9 +1595,7 @@
     <!-- Papierkorb -->
     <string name="trash_title">Papierkorb</string>
     <string name="more_trash_subtitle">Gelöschte Elemente wiederherstellen oder endgültig löschen.</string>
-    <string name="trash_intro">Gelöschte Elemente bleiben hier %1$d Tage lang erhalten. Stelle sie wieder her oder lösche sie endgültig.</string>
     <string name="trash_empty_title">Der Papierkorb ist leer.</string>
-    <string name="trash_empty_subtitle">Gelöschte Projekte, Garne und mehr erscheinen hier %1$d Tage lang.</string>
     <string name="trash_kind_project">Projekt</string>
     <string name="trash_kind_yarn">Garn</string>
     <string name="trash_kind_category">Kategorie</string>

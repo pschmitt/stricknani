@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import blue.anika.wolle.IntentGuard.withIntentNonce
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.R
 import blue.anika.wolle.sync.SyncChanges
@@ -107,22 +108,32 @@ constructor(
         PendingIntent.getActivity(
             context,
             REQUEST_BACKUPS,
-            Intent(context, MainActivity::class.java)
-                .setAction(DataExportNotifier.ACTION_OPEN_BACKUPS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            backupsIntent(),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /** What tapping a failed or progress restore notification sends to [MainActivity]. */
+    internal fun backupsIntent(): Intent =
+        Intent(context, MainActivity::class.java)
+            .setAction(DataExportNotifier.ACTION_OPEN_BACKUPS)
+            .withIntentNonce(context)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     private fun openProjects(): PendingIntent =
         PendingIntent.getActivity(
             context,
             REQUEST_PROJECTS,
-            Intent(context, MainActivity::class.java)
-                .setAction(SyncNotifier.ACTION_OPEN_SYNCED)
-                .putExtra(SyncNotifier.EXTRA_SYNCED, SyncChanges.Projects.name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            projectsIntent(),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+
+    /** What tapping "restored" sends to [MainActivity]: the projects list. */
+    internal fun projectsIntent(): Intent =
+        Intent(context, MainActivity::class.java)
+            .setAction(SyncNotifier.ACTION_OPEN_SYNCED)
+            .withIntentNonce(context)
+            .putExtra(SyncNotifier.EXTRA_SYNCED, SyncChanges.Projects.name)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     companion object {
         /** The id of the restore's notification, also the one a job hands to the system. */

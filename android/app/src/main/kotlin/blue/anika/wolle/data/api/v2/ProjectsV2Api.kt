@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -54,7 +55,10 @@ interface ProjectsV2Api {
     ): V2Envelope<ProjectTimerDto>
 
     @POST("api/v2/projects")
-    suspend fun createProject(@Body request: ProjectWriteRequest): V2Envelope<ProjectV2Dto>
+    suspend fun createProject(
+        @Body request: ProjectWriteRequest,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
+    ): V2Envelope<ProjectV2Dto>
 
     @PUT("api/v2/projects/{projectId}")
     suspend fun updateProject(

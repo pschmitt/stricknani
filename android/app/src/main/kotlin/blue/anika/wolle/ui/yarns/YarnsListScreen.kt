@@ -29,6 +29,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,7 +44,10 @@ import blue.anika.wolle.data.imports.ImportTarget
 import blue.anika.wolle.ui.common.AllFilterChip
 import blue.anika.wolle.ui.common.EmptyState
 import blue.anika.wolle.ui.common.FilterSearchField
+import blue.anika.wolle.ui.common.FiltersChip
 import blue.anika.wolle.ui.common.LibraryCardData
+import blue.anika.wolle.ui.common.ListFiltersSheet
+import blue.anika.wolle.ui.common.activeListFilterCount
 import blue.anika.wolle.ui.common.LibraryCollection
 import blue.anika.wolle.ui.common.LibraryDomain
 import blue.anika.wolle.ui.common.LocalOwnerContext
@@ -55,7 +59,6 @@ import blue.anika.wolle.ui.common.buildFilterSuggestions
 import blue.anika.wolle.ui.common.isWideLibraryLayout
 import blue.anika.wolle.ui.common.ownerBadge
 import blue.anika.wolle.ui.common.ownerBadgeOf
-import blue.anika.wolle.ui.common.ownerFilterItems
 import blue.anika.wolle.ui.common.rememberEveryoneFilter
 import blue.anika.wolle.ui.common.rememberFixedFilterLabels
 import blue.anika.wolle.ui.common.rememberIsAdmin
@@ -163,6 +166,17 @@ fun YarnsListScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 val (everyoneFilter, selectEveryone) = rememberEveryoneFilter()
+                var showFilters by remember { mutableStateOf(false) }
+                if (showFilters) {
+                    ListFiltersSheet(
+                        onDismiss = { showFilters = false },
+                        ownerChoice = ownerChoice,
+                        owners = owners,
+                        onOwnerSelect = viewModel::onOwnerSelected,
+                        onClear = { viewModel.onOwnerSelected(null) },
+                        testTagPrefix = "yarns-list",
+                    )
+                }
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp),
@@ -188,14 +202,14 @@ fun YarnsListScreen(
                             label = { Text(stringResource(R.string.yarns_list_favorites_only)) },
                         )
                     }
-                    ownerFilterItems(
-                        choice = ownerChoice,
-                        owners = owners,
-                        onSelect = viewModel::onOwnerSelected,
-                        testTagPrefix = "yarns-list",
-                        trashedOnly = trashedOnly,
-                        onTrashToggle = { viewModel.onTrashedOnlyChange(!trashedOnly) },
-                    )
+                    // The owner filter lives behind one button, as on the project list.
+                    item(key = "filters") {
+                        FiltersChip(
+                            activeCount = activeListFilterCount(ownerChoice, null),
+                            onClick = { showFilters = true },
+                            modifier = Modifier.testTag("yarns-list-filters"),
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
 

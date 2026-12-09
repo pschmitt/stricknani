@@ -32,6 +32,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -60,6 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import blue.anika.wolle.R
+import blue.anika.wolle.data.onboarding.QrConfigCodec
+import blue.anika.wolle.data.onboarding.ServerUrlPolicy
+import blue.anika.wolle.data.onboarding.ServerUrlSecurity
 import blue.anika.wolle.data.oidc.OidcProvider
 import blue.anika.wolle.ui.common.DEFAULT_PRIVACY_POLICY_URL
 import blue.anika.wolle.ui.common.Mascot
@@ -155,12 +159,19 @@ fun OnboardingScreen(
 
     // SNA-61: a stricknani://setup URI delivered by the OS (not the in-app scanner) goes through
     // the exact same connectFromScannedText path a real scan result does.
+    //
+    // An OS-delivered link can come from any app or web page, so it never connects silently: the
+    // user confirms which server it is about to sign in to first (the in-app scanner is the user's
+    // own act and needs no extra step).
+    var confirmSetupText by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingScannedText) {
         pendingScannedText?.let { text ->
-            viewModel.connectFromScannedText(text)
+            confirmSetupText = text
             onScannedTextConsumed()
         }
     }
+    // http:// to a home-network address: connect only after the user accepted the warning.
+    var showCleartextWarning by remember { mutableStateOf(false) }
 
     val error = (uiState as? OnboardingUiState.Error)?.message
 
@@ -189,7 +200,14 @@ fun OnboardingScreen(
                             onContinue = {
                                 serverUrl = withDefaultScheme(serverUrl)
                                 if (viewModel.checkServerUrl(serverUrl)) {
-                                    step = OnboardingStep.SIGN_IN
+                                    if (
+                                        ServerUrlPolicy.classify(serverUrl) ==
+                                            ServerUrlSecurity.LocalCleartext
+                                    ) {
+                                        showCleartextWarning = true
+                                    } else {
+                                        step = OnboardingStep.SIGN_IN
+                                    }
                                 }
                             },
                             onScan = { showScanner = true },
@@ -262,6 +280,38 @@ fun OnboardingScreen(
         }
     }
 
+    if (showCleartextWarning) {
+        CleartextWarningDialog(
+            host = displayHost(serverUrl),
+            onContinue = {
+                showCleartextWarning = false
+                step = OnboardingStep.SIGN_IN
+            },
+            onDismiss = { showCleartextWarning = false },
+        )
+    }
+
+    confirmSetupText?.let { text ->
+        val payload = QrConfigCodec.decode(text)
+        if (payload == null) {
+            // Not a usable setup link: the normal path shows its "invalid QR" message.
+            LaunchedEffect(text) {
+                confirmSetupText = null
+                viewModel.connectFromScannedText(text)
+            }
+        } else {
+            ExternalSetupDialog(
+                host = displayHost(payload.baseUrl),
+                cleartext = payload.baseUrl.trim().startsWith("http://", ignoreCase = true),
+                onConnect = {
+                    confirmSetupText = null
+                    viewModel.connectFromScannedText(text)
+                },
+                onDismiss = { confirmSetupText = null },
+            )
+        }
+    }
+
     if (showScanner) {
         QrScannerDialog(
             onResult = { text ->
@@ -271,6 +321,57 @@ fun OnboardingScreen(
             onDismiss = { showScanner = false },
         )
     }
+}
+
+/** Plain http:// to a home-network address: allowed, but only after this warning. */
+@Composable
+private fun CleartextWarningDialog(host: String, onContinue: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.onboarding_cleartext_title)) },
+        text = { Text(stringResource(R.string.onboarding_cleartext_text, host)) },
+        confirmButton = {
+            TextButton(onClick = onContinue) {
+                Text(stringResource(R.string.onboarding_cleartext_continue))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}
+
+/** A `stricknani://setup` link that arrived from outside the app: confirm before connecting. */
+@Composable
+private fun ExternalSetupDialog(
+    host: String,
+    cleartext: Boolean,
+    onConnect: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.onboarding_setup_confirm_title, host)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.onboarding_setup_confirm_text))
+                if (cleartext) {
+                    Text(
+                        stringResource(R.string.onboarding_setup_confirm_cleartext),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConnect) {
+                Text(stringResource(R.string.onboarding_setup_confirm_connect))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
 }
 
 /** The stitched patch the forms sit on, like the Continue card on Home. */

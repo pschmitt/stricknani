@@ -1,5 +1,6 @@
 package blue.anika.wolle.data.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -58,4 +59,19 @@ data class PendingMutationEntity(
      * `PendingMutationDao.observeFailed()`/`HomeViewModel.failedMutations`.
      */
     val isConflict: Boolean = false,
+    /**
+     * Client-generated key sent as the `Idempotency-Key` header of a queued CREATE, created when
+     * the mutation is enqueued and reused on every retry, so a resend after a cancelled or lost
+     * response returns the already-created resource instead of a duplicate. `null` for other
+     * operations (and for creates queued by app versions before the key existed).
+     */
+    val idempotencyKey: String? = null,
+    /** How many replay attempts have failed so far (transient or terminal). */
+    @ColumnInfo(defaultValue = "0") val attemptCount: Int = 0,
+    /**
+     * Set when the server definitively rejected the write (a 4xx other than 408/429, or a response
+     * the app cannot process): replay skips the row and carries on with the rest of the queue
+     * instead of retrying it forever. The user can Retry or Dismiss it.
+     */
+    @ColumnInfo(defaultValue = "0") val isFailed: Boolean = false,
 )

@@ -28,4 +28,24 @@
         <item quantity="one">%d item restored</item>
         <item quantity="other">%d items restored</item>
     </plurals>
+    <plurals name="sync_issue_attempts">
+        <item quantity="one">%d attempt so far</item>
+        <item quantity="other">%d attempts so far</item>
+    </plurals>
+    <plurals name="sign_out_unsynced_warning">
+        <item quantity="one">%d change has not reached the server yet and will be lost.</item>
+        <item quantity="other">%d changes have not reached the server yet and will be lost.</item>
+    </plurals>
+    <plurals name="list_filters_category_count">
+        <item quantity="one">%d category</item>
+        <item quantity="other">%d categories</item>
+    </plurals>
+    <plurals name="trash_intro">
+        <item quantity="one">Deleted items stay here for %d day. Restore them, or delete them for good.</item>
+        <item quantity="other">Deleted items stay here for %d days. Restore them, or delete them for good.</item>
+    </plurals>
+    <plurals name="trash_empty_subtitle">
+        <item quantity="one">Deleted projects, yarns and more show up here for %d day.</item>
+        <item quantity="other">Deleted projects, yarns and more show up here for %d days.</item>
+    </plurals>
 </resources>

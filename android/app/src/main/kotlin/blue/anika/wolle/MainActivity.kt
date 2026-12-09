@@ -91,6 +91,16 @@ class MainActivity : FragmentActivity() {
     companion object {
         /** Set on the launcher intent that restarts the app after an impersonation ended. */
         const val EXTRA_AFTER_IMPERSONATION = "after_impersonation"
+
+        /** The intent actions only the app's own notifications may use; see [IntentGuard]. */
+        private val NOTIFICATION_ACTIONS =
+            setOf(
+                UpdateAvailableNotifier.ACTION_OPEN_UPDATE,
+                SyncNotifier.ACTION_OPEN_SYNCED,
+                ImportNotifier.ACTION_OPEN_DRAFT,
+                DataExportNotifier.ACTION_OPEN_BACKUPS,
+                DataExportNotifier.ACTION_OPEN_EXPORT,
+            )
     }
 
     @Inject lateinit var settingsRepository: SettingsRepository
@@ -334,7 +344,18 @@ class MainActivity : FragmentActivity() {
         return routeForAction(intent)
     }
 
-    private fun routeForAction(intent: Intent?): Route? =
+    private fun routeForAction(intent: Intent?): Route? {
+        // The actions below belong to the app's own notifications. This activity is exported, so
+        // another app can send them too (with an export URI to be granted read access to, or ids
+        // of its choosing): without this installation's nonce they are dropped.
+        if (intent?.action in NOTIFICATION_ACTIONS && !IntentGuard.isTrusted(this, intent)) {
+            intent?.action = null
+            return null
+        }
+        return routeForTrustedAction(intent)
+    }
+
+    private fun routeForTrustedAction(intent: Intent?): Route? =
         when (intent?.action) {
             UpdateAvailableNotifier.ACTION_OPEN_UPDATE ->
                 Route.SettingsCategoryRoute(SettingsCategory.About.name)

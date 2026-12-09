@@ -5,6 +5,7 @@ import blue.anika.wolle.data.api.dto.YarnPhotoDto
 import blue.anika.wolle.data.api.dto.YarnWriteRequest
 import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -33,7 +34,10 @@ interface YarnsV2Api {
     suspend fun getYarn(@Path("yarnId") yarnId: Int): V2Envelope<YarnV2Dto>
 
     @POST("api/v2/yarns")
-    suspend fun createYarn(@Body request: YarnWriteRequest): V2Envelope<YarnV2Dto>
+    suspend fun createYarn(
+        @Body request: YarnWriteRequest,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
+    ): V2Envelope<YarnV2Dto>
 
     @PUT("api/v2/yarns/{yarnId}")
     suspend fun updateYarn(

@@ -15,6 +15,8 @@ import blue.anika.wolle.BuildConfig
 import blue.anika.wolle.R
 import blue.anika.wolle.data.api.ApiCapabilities
 import blue.anika.wolle.data.api.ApiCapabilitiesState
+import blue.anika.wolle.data.api.dto.ProjectWriteRequest
+import blue.anika.wolle.data.api.dto.YarnWriteRequest
 import blue.anika.wolle.data.api.v2.MetaV2Api
 import blue.anika.wolle.data.api.v2.MetaV2Dto
 import blue.anika.wolle.data.backup.BackupFrequency
@@ -24,11 +26,15 @@ import blue.anika.wolle.data.backup.BackupScheduler
 import blue.anika.wolle.data.db.AppDatabase
 import blue.anika.wolle.data.db.dao.PendingMutationDao
 import blue.anika.wolle.data.db.dao.SyncStateDao
+import blue.anika.wolle.data.db.entity.MutationEntityType
+import blue.anika.wolle.data.db.entity.MutationOperation
 import blue.anika.wolle.data.db.entity.PendingMutationEntity
 import blue.anika.wolle.data.export.LocalMoveCoordinator
 import blue.anika.wolle.data.impersonation.ImpersonationController
 import blue.anika.wolle.data.impersonation.SessionMode
 import blue.anika.wolle.data.repository.EVERYONE_FILTER_KEY
+import blue.anika.wolle.data.repository.ProjectRepository
+import blue.anika.wolle.data.repository.YarnRepository
 import blue.anika.wolle.data.settings.AppLanguage
 import blue.anika.wolle.data.settings.AppPreferencesRepository
 import blue.anika.wolle.data.settings.NavbarItemPreference
@@ -42,8 +48,11 @@ import blue.anika.wolle.data.update.UpdateChecker
 import blue.anika.wolle.data.update.checkCurrentBuild
 import blue.anika.wolle.data.util.DateTimeUtils
 import blue.anika.wolle.sync.SyncScheduler
+import blue.anika.wolle.sync.WriteReplayEngine
 import blue.anika.wolle.ui.common.ReadingTextSize
 import blue.anika.wolle.ui.common.RefreshController
+import blue.anika.wolle.ui.common.canReapplyConflict
+import blue.anika.wolle.ui.common.conflictDraftText
 import blue.anika.wolle.ui.common.isUserInitiatedRefresh
 import blue.anika.wolle.ui.navigation.NavbarCustomization
 import coil3.SingletonImageLoader
@@ -51,6 +60,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -68,6 +78,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 /** State of the export that "Use a server instead" runs before it signs out. */
 enum class LocalMoveExport {
@@ -89,6 +100,10 @@ constructor(
     private val backupManager: BackupManager,
     private val backupScheduler: BackupScheduler,
     private val syncScheduler: SyncScheduler,
+    private val writeReplayEngine: WriteReplayEngine,
+    private val projectRepository: ProjectRepository,
+    private val yarnRepository: YarnRepository,
+    private val json: Json,
     private val capabilities: ApiCapabilities,
     private val updateChecker: UpdateChecker,
     private val timerReminderScheduler: ProjectTimerReminderScheduler,
@@ -320,11 +335,81 @@ constructor(
             .observeCount()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
 
-    fun retryFailedMutations() = syncScheduler.replayThenSyncNow()
+    /** Puts writes the server refused back in the queue, then sends everything once more. */
+    fun retryFailedMutations() {
+        viewModelScope.launch {
+            pendingMutationDao.retryFailed()
+            syncScheduler.replayThenSyncNow()
+        }
+    }
 
-    /** Removes a conflict notice after the replay worker has already adopted the server version. */
+    /** Retries one write the server refused. */
+    fun retrySyncIssue(id: Long) {
+        viewModelScope.launch {
+            pendingMutationDao.retryFailed(id)
+            syncScheduler.replayThenSyncNow()
+        }
+    }
+
+    /**
+     * Removes a conflict or refused-write notice. Dismissing a create that never reached the
+     * server also removes its placeholder and whatever was queued against it.
+     */
     fun dismissSyncIssue(id: Long) {
-        viewModelScope.launch { pendingMutationDao.dismissConflict(id) }
+        viewModelScope.launch {
+            val issue = pendingMutationDao.getById(id)
+            pendingMutationDao.dismissConflict(id)
+            if (
+                issue != null &&
+                    issue.operation == MutationOperation.CREATE &&
+                    issue.localId < 0 &&
+                    pendingMutationDao.getById(id) == null
+            ) {
+                pendingMutationDao.deleteForLocalId(issue.entityType, issue.localId)
+                when (issue.entityType) {
+                    MutationEntityType.PROJECT -> projectRepository.dropDeletedProject(issue.localId)
+                    MutationEntityType.YARN -> yarnRepository.dropDeletedYarn(issue.localId)
+                }
+            }
+        }
+    }
+
+    /** The text of a conflicted edit, for the user to copy; null when there is nothing to copy. */
+    fun conflictDraftText(issue: PendingMutationEntity): String? =
+        conflictDraftText(json, issue.payloadJson)
+
+    /** Whether "Re-apply my change" makes sense for this conflict. */
+    fun canReapply(issue: PendingMutationEntity): Boolean = issue.canReapplyConflict()
+
+    /**
+     * Queues the conflicted edit again, against the server version the cache holds now: the edit
+     * is applied to that copy and sent with a fresh `expected_updated_at`.
+     */
+    fun reapplyConflict(issue: PendingMutationEntity) {
+        if (!issue.canReapplyConflict()) return
+        viewModelScope.launch {
+            val queued =
+                try {
+                    when (issue.entityType) {
+                        MutationEntityType.PROJECT ->
+                            projectRepository.updateProject(
+                                issue.localId,
+                                json.decodeFromString<ProjectWriteRequest>(issue.payloadJson!!),
+                            )
+                        else ->
+                            yarnRepository.updateYarn(
+                                issue.localId,
+                                json.decodeFromString<YarnWriteRequest>(issue.payloadJson!!),
+                            )
+                    }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (failure: Exception) {
+                    false
+                }
+            // The item is gone (deleted elsewhere): nothing to apply the edit to.
+            if (queued) syncScheduler.replayThenSyncNow()
+        }
     }
 
     // --- SNA-37: in-app language picker -----------------------------------------------------
@@ -518,15 +603,21 @@ constructor(
             timerReminderScheduler.clearSavedDeadlines()
             runningTimers.clearAll()
         }
-        settingsRepository.signOut()
+        // Stop replay and sync first, then wipe the queue and the cache while no replay pass can
+        // be mid-request, and only then drop the credentials: a write of this account must never
+        // reach the server after the sign-out, nor a write of the next one find stale rows.
+        syncScheduler.cancelAll()
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                database.clearAllTables()
-                // The queued upload files belong to the account that picked them; their rows are
-                // gone now, so the files must not outlive the sign-out either.
-                runCatching {
-                    File(context.filesDir, SessionMode.uploadsDirectory).deleteRecursively()
+            writeReplayEngine.whileIdle {
+                withContext(Dispatchers.IO) {
+                    database.clearAllTables()
+                    // The queued upload files belong to the account that picked them; their rows
+                    // are gone now, so the files must not outlive the sign-out either.
+                    runCatching {
+                        File(context.filesDir, SessionMode.uploadsDirectory).deleteRecursively()
+                    }
                 }
+                settingsRepository.signOut()
             }
         }
     }
