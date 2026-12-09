@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import NavIcon, { type NavIconName } from "#lib/components/NavIcon.svelte";
+  import PageHeader from "#lib/components/PageHeader.svelte";
   import KnittingBasket from "#lib/components/KnittingBasket.svelte";
   import { t } from "#lib/i18n.svelte.ts";
   import { session } from "#lib/session.svelte.ts";
@@ -41,21 +42,25 @@
 <svelte:head><title>Stricknani · {t("Create", locale)}</title></svelte:head>
 
 <section
-  class="create-page page-container page-container--compact"
+  class="create-page page-container page-container--narrow"
   aria-labelledby="create-title"
 >
-  <header class="create-hero">
-    <KnittingBasket size={132} />
-    <div class="create-hero__copy">
-      <h1 id="create-title">{t("What would you like to add?", locale)}</h1>
+  <PageHeader
+    title={t("What would you like to add?", locale)}
+    titleId="create-title"
+  >
+    {#snippet context()}
       <p>
         {t(
           "Start something new, or bring in a pattern you already have.",
           locale,
         )}
       </p>
-    </div>
-  </header>
+    {/snippet}
+    {#snippet actions()}
+      <KnittingBasket size={72} />
+    {/snippet}
+  </PageHeader>
   <div class="create-options">
     {#each options as option (option.href)}
       <a
@@ -80,32 +85,6 @@
 </section>
 
 <style>
-  .create-hero {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    margin: 0.5rem 0 1.25rem;
-  }
-
-  .create-hero__copy {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .create-hero h1 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4vw, 2.3rem);
-    line-height: 1.1;
-  }
-
-  .create-hero p {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: 1.05rem;
-  }
-
   .create-options {
     display: grid;
     gap: 0.9rem;
@@ -190,10 +169,6 @@
   }
 
   @media (max-width: 30rem) {
-    .create-hero {
-      gap: 0.9rem;
-    }
-
     .create-card {
       gap: 0.9rem;
       padding: 1rem;

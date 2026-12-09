@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import { installAutogrow } from "#lib/autogrow.ts";
   import { installFileDropGuard } from "#lib/components/file-drop.ts";
   import { goto } from "$app/navigation";
@@ -54,8 +55,16 @@
 
   const locale = $derived(session.data?.locale ?? "en");
   const pathname = $derived(page.url.pathname);
+  // Same breakpoint as the rail: where the phone bar is shown, More is the parent of the pages
+  // reached from it.
+  const phone = new MediaQuery("max-width: 760px");
   const parentHref = $derived(
-    routeParent(pathname, resolve("/"), page.url.searchParams.get("from")),
+    routeParent(
+      pathname,
+      resolve("/"),
+      page.url.searchParams.get("from"),
+      phone.current,
+    ),
   );
   const signupRoute = $derived(pathname === linkTo("/signup"));
   const user = $derived(session.data?.user ?? null);

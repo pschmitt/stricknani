@@ -104,37 +104,38 @@
     text-anchor: middle;
     dominant-baseline: central;
   }
+  /* A real control, not a caption: an outlined pill with its pencil, in the swatch's colour. */
   .size-button {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    min-height: 44px;
-    border: 0;
-    border-radius: var(--radius-xs);
-    padding: 0 0.5rem;
+    gap: 0.4rem;
+    min-height: var(--tap-min, 44px);
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: 999px;
+    padding: 0 0.85rem;
     color: inherit;
-    background: transparent;
+    background: color-mix(in srgb, currentColor 8%, transparent);
     font: inherit;
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.875rem;
+    font-weight: 650;
     cursor: pointer;
   }
   .size-button:hover {
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 16%, transparent);
   }
   .size-button:focus-visible {
-    outline: 2px solid currentColor;
+    outline: 3px solid currentColor;
     outline-offset: 2px;
   }
   .size-button :global(svg) {
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 1rem;
+    height: 1rem;
     padding: 0;
     margin: 0;
     background: none;
   }
   figcaption {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.875rem;
+    font-weight: 650;
   }
 </style>

@@ -682,6 +682,7 @@ async function assertNoScopeFilter(page: Page, origin: string): Promise<void> {
   await page
     .getByRole("heading", { name: "Projects", exact: true })
     .waitFor({ state: "visible" });
+  // Owner choices live in the Filters dialog (rendered closed, so they are in the DOM).
   check(
     (await page.getByTestId("project-filter-mine").count()) === 1 &&
       (await page.getByTestId("project-filter-shared").count()) === 1,
@@ -721,9 +722,13 @@ async function assertAdminEditsForeignProject(
     "the foreign project card has no owner badge",
   );
   mark("administrator narrows the library to Mine and back");
+  await page.getByTestId("project-filters-open").click();
   await mine.click();
-  await expect(card).toHaveCount(0);
   await expect(mine).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("project-filters-open")).toContainText("· 1");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("project-filters")).toBeHidden();
+  await expect(card).toHaveCount(0);
   await all.click();
   await card.waitFor({ state: "visible" });
   await expect(all).toHaveAttribute("aria-pressed", "true");
@@ -736,9 +741,7 @@ async function assertAdminEditsForeignProject(
   await banner.waitFor({ state: "visible" });
   check(
     bannerText.test(
-      ((await banner.locator(".foreign-banner__copy").textContent()) ?? "")
-        .replace(/\s+/g, " ")
-        .trim(),
+      ((await banner.textContent()) ?? "").replace(/\s+/g, " ").trim(),
     ),
     "the foreign project banner text is wrong",
   );

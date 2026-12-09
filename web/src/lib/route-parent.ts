@@ -7,6 +7,7 @@ export function routeParent(
   pathname: string,
   basePath: string,
   activitySource: string | null = null,
+  phone = false,
 ): string | null {
   const currentPath = normalizePath(pathname);
   const normalizedBase =
@@ -62,6 +63,22 @@ export function routeParent(
     }
   }
 
+  // Phones reach these pages from the More tab, so More is their parent there. On a wide screen
+  // they sit in the rail and have no parent.
+  if (
+    parent === null &&
+    phone &&
+    (route === "/create" ||
+      route === "/categories" ||
+      route === "/gauge" ||
+      route === "/account" ||
+      route === "/delete-account" ||
+      route === "/admin/users" ||
+      route === "/admin/audit" ||
+      route === "/admin/backups")
+  ) {
+    parent = "/more";
+  }
   if (parent === null && /^\/admin\/audit\/[^/]+$/.test(route)) {
     parent = "/admin/audit";
   }

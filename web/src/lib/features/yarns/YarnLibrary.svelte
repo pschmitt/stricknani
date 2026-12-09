@@ -14,6 +14,14 @@
   import FilterChip from "#lib/components/FilterChip.svelte";
   import FilterChipRow from "#lib/components/FilterChipRow.svelte";
   import OwnerFilterChips from "#lib/components/OwnerFilterChips.svelte";
+  import FiltersDialog from "#lib/components/FiltersDialog.svelte";
+  import FilterSection from "#lib/components/FilterSection.svelte";
+  import { formatDate } from "#lib/format.ts";
+  import {
+    createLibraryLoader,
+    createScopedOptions,
+  } from "#lib/library-loader.svelte.ts";
+  import type { LibraryScope } from "#lib/library-scope.svelte.ts";
   import { listOwners } from "#lib/owner-filter.ts";
   import { trashDaysLeft } from "#lib/trash-filter.ts";
   import {
@@ -34,11 +42,6 @@
     type YarnSummary,
   } from "./yarn-api";
 
-  type LoadState = "loading" | "ready" | "error";
-
-  let loadState = $state<LoadState>("loading");
-  let items = $state<YarnSummary[]>([]);
-  let meta = $state({ page: 1, per_page: 50, has_more: false });
   let filters = $state<YarnFilters>({
     query: "",
     favorite: false,
@@ -47,14 +50,31 @@
     page: 1,
   });
   let searchText = $state("");
-  let errorMessage = $state("");
-  let reload = $state(0);
 
   const locale = $derived(session.data?.locale ?? "en");
   const userId = $derived(session.data?.user?.id ?? null);
   // Administrators always list everybody's yarn; the owner filter narrows it.
   const scope = $derived(session.data?.user?.is_admin ? "all" : "mine");
-  let owners = $state<ResourceOwner[]>([]);
+
+  // The page: refetched on every query change, previous cards stay while it loads.
+  const library = createLibraryLoader<YarnSummary>({
+    userId: () => userId,
+    scope: () => scope,
+    search: () => page.url.search.slice(1),
+    list: (search, signal, currentScope) =>
+      listYarns(search, signal, { scope: currentScope as LibraryScope }),
+    signedOutMessage: () => t("Sign in to view your yarn.", locale),
+    failedMessage: () => t("The yarn list could not be loaded.", locale),
+  });
+  const items = $derived(library.items);
+
+  // The owner options: loaded once per user and scope, not per query.
+  const ownerOptions = createScopedOptions(
+    () => (userId === null ? null : `${userId}:${scope}`),
+    (signal) => listOwners("yarns", signal, scope as LibraryScope),
+    [] as ResourceOwner[],
+  );
+  const owners = $derived(ownerOptions.value);
   const hasFilters = $derived(
     Boolean(
       filters.query || filters.favorite || filters.owner || filters.trashed,
@@ -64,49 +84,6 @@
   $effect(() => {
     const nextFilters = yarnFiltersFromSearch(page.url.search);
     filters = nextFilters;
-  });
-
-  $effect(() => {
-    const search = page.url.search;
-    const currentUserId = userId;
-    const currentScope = scope;
-    reload;
-    const controller = new AbortController();
-    items = [];
-    owners = [];
-    if (currentUserId === null) {
-      loadState = "error";
-      errorMessage = t("Sign in to view your yarn.", locale);
-      return () => controller.abort();
-    }
-    loadState = "loading";
-    errorMessage = "";
-    void listYarns(search.slice(1), controller.signal, {
-      scope: currentScope,
-    })
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        items = result.data;
-        meta = result.meta;
-        loadState = "ready";
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        loadState = "error";
-        errorMessage =
-          error instanceof Error
-            ? error.message
-            : t("The yarn list could not be loaded.", locale);
-      });
-    void listOwners("yarns", controller.signal, currentScope)
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        owners = result;
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) owners = [];
-      });
-    return () => controller.abort();
   });
 
   function applyFilters(next: YarnFilters, replaceState = false) {
@@ -183,29 +160,32 @@
   async function toggleFavorite(item: YarnSummary) {
     const currentSession = session.data;
     if (!currentSession?.user || favoriteBusyIds.includes(item.id)) return;
+    const ownerId = currentSession.user.id;
+    const generation = library.generation;
     const favorite = !item.is_favorite;
     favoriteBusyIds = [...favoriteBusyIds, item.id];
     try {
       await setYarnFavorite(item.id, favorite, currentSession);
-      items = items.map((entry) =>
-        entry.id === item.id ? { ...entry, is_favorite: favorite } : entry,
+      library.update(generation, (current) =>
+        current.map((entry) =>
+          entry.id === item.id ? { ...entry, is_favorite: favorite } : entry,
+        ),
       );
     } catch (error) {
-      errorMessage =
+      // The user or scope changed meanwhile: the failure belongs to a list that is gone.
+      if (
+        session.data?.user?.id !== ownerId ||
+        generation !== library.generation
+      )
+        return;
+      library.setError(
         error instanceof Error
           ? error.message
-          : t("The favorite could not be updated.", locale);
+          : t("The favorite could not be updated.", locale),
+      );
     } finally {
       favoriteBusyIds = favoriteBusyIds.filter((id) => id !== item.id);
     }
-  }
-
-  function formatDate(value: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.valueOf())) return "";
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-      date,
-    );
   }
 </script>
 
@@ -245,6 +225,22 @@
   />
 
   <FilterChipRow label={t("Filter", locale)} testid="yarn-filter-pills">
+    <FiltersDialog
+      {locale}
+      count={filters.owner ? 1 : 0}
+      testid="yarn-filters"
+      onclear={() => applyFilters({ ...filters, owner: "" })}
+    >
+      <FilterSection title={t("Owner", locale)} testid="yarn-filters-owner">
+        <OwnerFilterChips
+          choice={filters.owner}
+          {owners}
+          {locale}
+          kind="yarn"
+          onselect={(owner) => applyFilters({ ...filters, owner })}
+        />
+      </FilterSection>
+    </FiltersDialog>
     <FilterChip
       label={t("All", locale)}
       selected={!filters.favorite && !filters.owner && !filters.trashed}
@@ -258,33 +254,28 @@
       testid="yarn-filter-favorites"
       onclick={() => applyFilters({ ...filters, favorite: !filters.favorite })}
     />
-    <OwnerFilterChips
-      choice={filters.owner}
-      {owners}
-      {locale}
-      kind="yarn"
-      trash={{
-        selected: filters.trashed === "only",
-        ontoggle: () =>
-          applyFilters({
-            ...filters,
-            trashed: filters.trashed === "only" ? "" : "only",
-          }),
-      }}
-      onselect={(owner) => applyFilters({ ...filters, owner })}
+    <FilterChip
+      label={t("Trash", locale)}
+      selected={filters.trashed === "only"}
+      testid="yarn-filter-trash"
+      onclick={() =>
+        applyFilters({
+          ...filters,
+          trashed: filters.trashed === "only" ? "" : "only",
+        })}
     />
   </FilterChipRow>
 
-  {#if errorMessage}
+  {#if library.error}
     <div class="notice-error" role="alert">
-      <p>{errorMessage}</p>
-      <Button icon="reset" onclick={() => (reload += 1)}>
+      <p>{library.error}</p>
+      <Button icon="reset" onclick={() => library.reload()}>
         {t("Try again", locale)}
       </Button>
     </div>
   {/if}
 
-  {#if loadState === "loading"}
+  {#if library.status === "loading"}
     <LibraryGrid busy>
       {#each [1, 2, 3] as skeleton (skeleton)}
         <div class="library-skeleton" aria-hidden="true">
@@ -292,7 +283,7 @@
         </div>
       {/each}
     </LibraryGrid>
-  {:else if loadState === "ready" && items.length === 0}
+  {:else if library.status === "ready" && items.length === 0}
     <section class="empty-state" aria-live="polite">
       <EmptyArt icon="yarns" tone="yarns" />
       {#if hasFilters}
@@ -311,8 +302,8 @@
         </p>
       {/if}
     </section>
-  {:else if loadState === "ready"}
-    <LibraryGrid>
+  {:else if library.status === "ready"}
+    <LibraryGrid refreshing={library.refreshing}>
       {#each items as item (item.id)}
         <LibraryCard
           class="yarn-card"
@@ -322,7 +313,7 @@
           name={item.name}
           meta={[item.brand, item.colorway].filter(Boolean).join(" · ") ||
             t("Details to add", locale)}
-          updated={`${t("Updated", locale)} ${formatDate(item.updated_at)}`}
+          updated={`${t("Updated", locale)} ${formatDate(item.updated_at, locale, "short")}`}
           chips={item.weight_category ? [item.weight_category] : []}
           trashDaysLeft={trashDaysLeft(item)}
           owner={foreignOwner(item.owner, userId)}
@@ -333,22 +324,22 @@
         />
       {/each}
     </LibraryGrid>
-    {#if meta.page > 1 || meta.has_more}
+    {#if library.meta.page > 1 || library.meta.has_more}
       <nav class="pagination" aria-label={t("Yarn pages", locale)}>
         <Button
           variant="secondary"
           icon="previous"
-          disabled={meta.page <= 1}
-          onclick={() => changePage(meta.page - 1)}
+          disabled={library.meta.page <= 1}
+          onclick={() => changePage(library.meta.page - 1)}
         >
           {t("Previous", locale)}
         </Button>
-        <span>{t("Page", locale)} {meta.page}</span>
+        <span>{t("Page", locale)} {library.meta.page}</span>
         <Button
           variant="secondary"
           icon="next"
-          disabled={!meta.has_more}
-          onclick={() => changePage(meta.page + 1)}
+          disabled={!library.meta.has_more}
+          onclick={() => changePage(library.meta.page + 1)}
         >
           {t("Next", locale)}
         </Button>

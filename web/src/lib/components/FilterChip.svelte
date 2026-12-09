@@ -42,7 +42,7 @@
     position: relative;
     display: inline-flex;
     box-sizing: border-box;
-    min-height: 36px;
+    min-height: var(--tap-min, 44px);
     max-width: 18rem;
     flex: 0 0 auto;
     align-items: center;
@@ -61,11 +61,18 @@
     transition: background-color 120ms ease;
   }
 
-  /* The visible chip is 36px; the hit area (padding box plus 5px each side) reaches 44px without moving the layout. */
-  .filter-chip::after {
-    position: absolute;
-    inset: -5px -2px;
-    content: "";
+  /* Touch and phone: the chip is the full 44px tap target. A desktop pointer gets the compact
+     36px chip, with the hit area (padding box plus 5px each side) still reaching 44px. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+    .filter-chip {
+      min-height: 36px;
+    }
+
+    .filter-chip::after {
+      position: absolute;
+      inset: -5px -2px;
+      content: "";
+    }
   }
 
   .filter-chip:hover:not(.filter-chip--selected) {

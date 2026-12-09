@@ -37,37 +37,37 @@ msgstr "Prüfen"
 msgid "Import a pattern"
 msgstr "Anleitung importieren"
 
-#: src/import_service.rs:703 web/src/routes/+layout.svelte:331
-#: web/src/routes/+layout.svelte:432
+#: src/import_service.rs:703 web/src/routes/+layout.svelte:341
+#: web/src/routes/+layout.svelte:442
 msgid "Main navigation"
 msgstr "Hauptnavigation"
 
-#: src/import_service.rs:704 web/src/lib/components/CommandPalette.svelte:109
+#: src/import_service.rs:704 web/src/lib/components/CommandPalette.svelte:112
 #: web/src/lib/features/account/BackupsSection.svelte:450
 #: web/src/lib/features/account/BackupsSection.svelte:466
-#: web/src/lib/features/admin/AdminUsers.svelte:803
+#: web/src/lib/features/admin/AdminUsers.svelte:801
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:297
-#: web/src/lib/features/projects/ProjectLibrary.svelte:291
-#: web/src/lib/features/projects/ProjectLibrary.svelte:302
+#: web/src/lib/features/projects/ProjectLibrary.svelte:272
+#: web/src/lib/features/projects/ProjectLibrary.svelte:283
 #: web/src/lib/nav-items.ts:21
 msgid "Projects"
 msgstr "Projekte"
 
-#: src/import_service.rs:705 web/src/lib/components/CommandPalette.svelte:111
+#: src/import_service.rs:705 web/src/lib/components/CommandPalette.svelte:114
 #: web/src/lib/features/account/BackupsSection.svelte:452
 #: web/src/lib/features/account/BackupsSection.svelte:472
-#: web/src/lib/features/admin/AdminUsers.svelte:812
+#: web/src/lib/features/admin/AdminUsers.svelte:810
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:298
-#: web/src/lib/features/yarns/YarnDetail.svelte:360
-#: web/src/lib/features/yarns/YarnLibrary.svelte:213
-#: web/src/lib/features/yarns/YarnLibrary.svelte:224
+#: web/src/lib/features/yarns/YarnDetail.svelte:383
+#: web/src/lib/features/yarns/YarnLibrary.svelte:193
+#: web/src/lib/features/yarns/YarnLibrary.svelte:204
 #: web/src/lib/nav-items.ts:22
 msgid "Yarns"
 msgstr "Garne"
 
 #: src/import_service.rs:706
-#: web/src/lib/features/account/AccountSettings.svelte:1636
-#: web/src/lib/features/account/AccountSettings.svelte:1650
+#: web/src/lib/features/account/AccountSettings.svelte:1640
+#: web/src/lib/features/account/AccountSettings.svelte:1654
 msgid "Sign out"
 msgstr "Abmelden"
 
@@ -96,7 +96,7 @@ msgid "Review the extracted details"
 msgstr "Extrahierte Angaben prüfen"
 
 #: src/import_service.rs:713
-#: web/src/lib/features/projects/ProjectEditor.svelte:2490
+#: web/src/lib/features/projects/ProjectEditor.svelte:2478
 msgid "Create project"
 msgstr "Projekt erstellen"
 
@@ -109,52 +109,53 @@ msgid "Content fingerprint"
 msgstr "Inhaltsfingerabdruck"
 
 #: src/import_service.rs:716 web/src/lib/features/admin/AdminAudit.svelte:284
-#: web/src/lib/features/admin/AdminAudit.svelte:375
-#: web/src/lib/features/admin/AdminResource.svelte:240
-#: web/src/lib/features/admin/AdminResource.svelte:438
+#: web/src/lib/features/admin/AdminAudit.svelte:374
+#: web/src/lib/features/admin/AdminResource.svelte:241
+#: web/src/lib/features/admin/AdminResource.svelte:435
 #: web/src/lib/features/admin/DiffPanel.svelte:98
 #: web/src/lib/features/history/change-format.ts:122
-#: web/src/lib/features/projects/ProjectEditor.svelte:2063
+#: web/src/lib/features/projects/ProjectEditor.svelte:2057
+#: web/src/lib/features/projects/ProjectLibrary.svelte:325
 #: web/src/lib/features/trash/trash-kinds.ts:45
 msgid "Category"
 msgstr "Kategorie"
 
 #: src/import_service.rs:717
-#: web/src/lib/features/admin/AdminResource.svelte:446
+#: web/src/lib/features/admin/AdminResource.svelte:443
 #: web/src/lib/features/history/change-format.ts:125
-#: web/src/lib/features/projects/ProjectEditor.svelte:2081
-#: web/src/lib/features/projects/ProjectReader.svelte:870
+#: web/src/lib/features/projects/ProjectEditor.svelte:2075
+#: web/src/lib/features/projects/ProjectReader.svelte:119
 msgid "Needles"
 msgstr "Nadeln"
 
 #: src/import_service.rs:718
-#: web/src/lib/features/admin/AdminResource.svelte:450
+#: web/src/lib/features/admin/AdminResource.svelte:447
 #: web/src/lib/features/history/change-format.ts:126
-#: web/src/lib/features/projects/ProjectEditor.svelte:1942
-#: web/src/lib/features/projects/ProjectEditor.svelte:1964
-#: web/src/lib/features/projects/ProjectEditor.svelte:2089
-#: web/src/lib/features/projects/ProjectReader.svelte:876
+#: web/src/lib/features/projects/ProjectEditor.svelte:1940
+#: web/src/lib/features/projects/ProjectEditor.svelte:1962
+#: web/src/lib/features/projects/ProjectEditor.svelte:2084
+#: web/src/lib/features/projects/ProjectReader.svelte:124
 msgid "Stitch sample"
 msgstr "Maschenprobe"
 
 #: src/import_service.rs:719
-#: web/src/lib/features/admin/AdminResource.svelte:501
+#: web/src/lib/features/admin/AdminResource.svelte:498
 #: web/src/lib/features/history/change-format.ts:129
-#: web/src/lib/features/projects/ProjectEditor.svelte:2195
-#: web/src/lib/features/projects/ProjectReader.svelte:998
+#: web/src/lib/features/projects/ProjectEditor.svelte:2187
+#: web/src/lib/features/projects/ProjectReader.svelte:983
 msgid "Other materials"
 msgstr "Weitere Materialien"
 
 #: src/import_service.rs:720 web/src/lib/features/admin/AdminAudit.svelte:282
-#: web/src/lib/features/admin/AdminAudit.svelte:374
-#: web/src/lib/features/admin/AdminResource.svelte:238
-#: web/src/lib/features/admin/AdminResource.svelte:442
+#: web/src/lib/features/admin/AdminAudit.svelte:373
+#: web/src/lib/features/admin/AdminResource.svelte:239
+#: web/src/lib/features/admin/AdminResource.svelte:439
 #: web/src/lib/features/admin/DiffPanel.svelte:96
 #: web/src/lib/features/history/change-format.ts:123
-#: web/src/lib/features/projects/ProjectReader.svelte:931
-#: web/src/lib/features/projects/ProjectReader.svelte:965
-#: web/src/lib/features/projects/ProjectReader.svelte:970
-#: web/src/lib/features/projects/ProjectReader.svelte:977
+#: web/src/lib/features/projects/ProjectReader.svelte:916
+#: web/src/lib/features/projects/ProjectReader.svelte:950
+#: web/src/lib/features/projects/ProjectReader.svelte:955
+#: web/src/lib/features/projects/ProjectReader.svelte:962
 #: web/src/lib/features/trash/trash-kinds.ts:44
 #: web/src/routes/share/+page.svelte:82
 msgid "Yarn"
@@ -162,13 +163,13 @@ msgstr "Garn"
 
 #: src/import_service.rs:721
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:46
-#: web/src/lib/features/admin/AdminResource.svelte:489
-#: web/src/lib/features/admin/AdminResource.svelte:686
+#: web/src/lib/features/admin/AdminResource.svelte:486
+#: web/src/lib/features/admin/AdminResource.svelte:687
 #: web/src/lib/features/history/change-format.ts:127
 #: web/src/lib/features/history/change-format.ts:144
-#: web/src/lib/features/media/PhotoEditor.svelte:415
-#: web/src/lib/features/yarns/YarnDetail.svelte:490
-#: web/src/lib/features/yarns/YarnForm.svelte:1263
+#: web/src/lib/features/media/PhotoEditor.svelte:421
+#: web/src/lib/features/yarns/YarnDetail.svelte:472
+#: web/src/lib/features/yarns/YarnForm.svelte:1264
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -181,48 +182,48 @@ msgid "Link"
 msgstr "Link"
 
 #: src/import_service.rs:724
-#: web/src/lib/features/admin/AdminResource.svelte:613
+#: web/src/lib/features/admin/AdminResource.svelte:614
 #: web/src/lib/features/history/change-format.ts:145
 #: web/src/lib/features/imports/ImportedYarns.svelte:197
-#: web/src/lib/features/yarns/YarnDetail.svelte:409
-#: web/src/lib/features/yarns/YarnForm.svelte:1036
+#: web/src/lib/features/yarns/YarnDetail.svelte:115
+#: web/src/lib/features/yarns/YarnForm.svelte:1042
 msgid "Brand"
 msgstr "Marke"
 
 #: src/import_service.rs:725
-#: web/src/lib/features/admin/AdminResource.svelte:617
+#: web/src/lib/features/admin/AdminResource.svelte:618
 #: web/src/lib/features/history/change-format.ts:146
 #: web/src/lib/features/imports/ImportedYarns.svelte:203
-#: web/src/lib/features/yarns/YarnDetail.svelte:413
-#: web/src/lib/features/yarns/YarnForm.svelte:1045
+#: web/src/lib/features/yarns/YarnDetail.svelte:120
+#: web/src/lib/features/yarns/YarnForm.svelte:1051
 msgid "Colorway"
 msgstr "Farbe"
 
 #: src/import_service.rs:726
-#: web/src/lib/features/admin/AdminResource.svelte:637
+#: web/src/lib/features/admin/AdminResource.svelte:638
 #: web/src/lib/features/history/change-format.ts:151
 msgid "Weight"
 msgstr "Gewicht"
 
 #: src/import_service.rs:727
-#: web/src/lib/features/admin/AdminResource.svelte:646
+#: web/src/lib/features/admin/AdminResource.svelte:647
 #: web/src/lib/features/history/change-format.ts:152
 msgid "Length"
 msgstr "Länge"
 
 #: src/import_service.rs:728
-#: web/src/lib/features/admin/AdminResource.svelte:629
+#: web/src/lib/features/admin/AdminResource.svelte:630
 #: web/src/lib/features/history/change-format.ts:149
 #: web/src/lib/features/imports/ImportedYarns.svelte:215
 msgid "Weight category"
 msgstr "Garnstärke"
 
 #: src/import_service.rs:729
-#: web/src/lib/features/admin/AdminResource.svelte:625
+#: web/src/lib/features/admin/AdminResource.svelte:626
 #: web/src/lib/features/history/change-format.ts:148
 #: web/src/lib/features/imports/ImportedYarns.svelte:209
-#: web/src/lib/features/yarns/YarnDetail.svelte:421
-#: web/src/lib/features/yarns/YarnForm.svelte:1161
+#: web/src/lib/features/yarns/YarnDetail.svelte:126
+#: web/src/lib/features/yarns/YarnForm.svelte:1167
 msgid "Fiber content"
 msgstr "Faseranteil"
 
@@ -241,6 +242,10 @@ msgstr "Projekt öffnen"
 msgid "(opens in a new tab)"
 msgstr "(öffnet in neuem Tab)"
 
+#: web/src/lib/features/categories/CategoryManager.svelte:229
+msgid "1 category"
+msgstr "1 Kategorie"
+
 #: web/src/lib/features/trash/TrashedBanner.svelte:51
 msgid "1 day"
 msgstr "1 Tag"
@@ -249,12 +254,12 @@ msgstr "1 Tag"
 msgid "1 day left"
 msgstr "noch 1 Tag"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:209
-#: web/src/lib/features/yarns/YarnLibrary.svelte:146
+#: web/src/lib/features/projects/ProjectLibrary.svelte:187
+#: web/src/lib/features/yarns/YarnLibrary.svelte:123
 msgid "1 filter suggestion"
 msgstr "1 Filtervorschlag"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:805
+#: web/src/lib/features/projects/ProjectTimer.svelte:819
 msgid "1 hour"
 msgstr "1 Stunde"
 
@@ -262,11 +267,11 @@ msgstr "1 Stunde"
 msgid "1 linked yarn"
 msgstr "1 verknüpftes Garn"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:806
+#: web/src/lib/features/projects/ProjectTimer.svelte:820
 msgid "2 hours"
 msgstr "2 Stunden"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:804
+#: web/src/lib/features/projects/ProjectTimer.svelte:818
 msgid "30 minutes"
 msgstr "30 Minuten"
 
@@ -322,7 +327,7 @@ msgstr ""
 msgid "A download is already running."
 msgstr "Ein Download läuft bereits."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:945
+#: web/src/lib/features/yarns/YarnForm.svelte:949
 msgid "A newer version was saved"
 msgstr "Eine neuere Version wurde gespeichert"
 
@@ -330,13 +335,13 @@ msgstr "Eine neuere Version wurde gespeichert"
 msgid "A place for your projects and yarn."
 msgstr "Ein Ort für deine Projekte und deine Garn."
 
-#: web/src/routes/+layout.svelte:246
+#: web/src/routes/+layout.svelte:255
 msgid "A quiet place to keep your knitting projects and yarn close."
 msgstr "Ein ruhiger Ort für deine Strickprojekte und dein Garn."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:643
-#: web/src/lib/features/projects/ProjectReader.svelte:670
-#: web/src/lib/features/projects/ProjectReader.svelte:735
+#: web/src/lib/features/projects/ProjectReader.svelte:634
+#: web/src/lib/features/projects/ProjectReader.svelte:661
+#: web/src/lib/features/projects/ProjectReader.svelte:726
 msgid "A reference photo could not be prepared for printing. Try again."
 msgstr ""
 "Ein Referenzfoto konnte nicht zum Drucken vorbereitet werden. Bitte "
@@ -350,7 +355,7 @@ msgstr "Eine Wiederherstellung läuft bereits."
 msgid "A restore is already running."
 msgstr "Eine Wiederherstellung läuft bereits."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:162
+#: web/src/lib/features/admin/AdminBackups.svelte:161
 #, python-brace-format
 msgid "A restore of {name} is waiting for the server to restart."
 msgstr "Die Wiederherstellung von {name} wartet auf den Neustart des Servers."
@@ -381,7 +386,7 @@ msgstr ""
 "KI-Unterstützung war nicht verfügbar. Diese Vorschau basiert daher auf "
 "der ursprünglichen Extraktion."
 
-#: web/src/lib/features/imports/ImportCard.svelte:546
+#: web/src/lib/features/imports/ImportCard.svelte:545
 msgid "AI import is turned off on this server."
 msgstr "KI-Import ist auf diesem Server ausgeschaltet."
 
@@ -389,7 +394,7 @@ msgstr "KI-Import ist auf diesem Server ausgeschaltet."
 msgid "API"
 msgstr "API"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1751
+#: web/src/lib/features/account/AccountSettings.svelte:1755
 msgid "API access"
 msgstr "API-Zugriff"
 
@@ -397,7 +402,7 @@ msgstr "API-Zugriff"
 msgid "API token revoked."
 msgstr "API-Token widerrufen."
 
-#: web/src/lib/palette/entries.ts:204 web/src/routes/+layout.svelte:406
+#: web/src/lib/palette/entries.ts:204 web/src/routes/+layout.svelte:416
 #: web/src/routes/about/+page.svelte:201 web/src/routes/more/+page.svelte:88
 msgid "About"
 msgstr "Über Stricknani"
@@ -409,12 +414,12 @@ msgstr "Über diese Richtlinie"
 #: web/src/lib/features/account/AccountSettings.svelte:889
 #: web/src/lib/features/account/AccountSettings.svelte:897
 #: web/src/lib/palette/entries.ts:186 web/src/lib/palette/entries.ts:215
-#: web/src/routes/+layout.svelte:365 web/src/routes/+layout.svelte:368
-#: web/src/routes/+layout.svelte:376 web/src/routes/more/+page.svelte:60
+#: web/src/routes/+layout.svelte:375 web/src/routes/+layout.svelte:378
+#: web/src/routes/+layout.svelte:386 web/src/routes/more/+page.svelte:60
 msgid "Account"
 msgstr "Konto"
 
-#: web/src/routes/+layout.svelte:416
+#: web/src/routes/+layout.svelte:426
 msgid "Account access"
 msgstr "Kontozugriff"
 
@@ -451,7 +456,7 @@ msgstr ""
 "Konten, Anmeldungen und Einstellungen gehen ebenfalls auf diesen "
 "Zeitpunkt zurück. Wer sich später angemeldet hat, muss sich neu anmelden."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1693
+#: web/src/lib/features/account/AccountSettings.svelte:1697
 msgid "Acknowledge that you saved the token before closing this dialog."
 msgstr ""
 "Bestätige, dass du das Token gespeichert hast, bevor du diesen Dialog "
@@ -464,33 +469,33 @@ msgstr ""
 "Als {name} handeln? Alles, was du tust, wird als von dieser Person getan "
 "aufgezeichnet und protokolliert."
 
-#: web/src/lib/features/admin/AdminAudit.svelte:380
+#: web/src/lib/features/admin/AdminAudit.svelte:379
 msgid "Action"
 msgstr "Aktion"
 
-#: web/src/lib/components/CommandPalette.svelte:107
+#: web/src/lib/components/CommandPalette.svelte:110
 #: web/src/lib/features/admin/AdminUsers.svelte:702
 msgid "Actions"
 msgstr "Aktionen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:729
+#: web/src/lib/features/admin/AdminUsers.svelte:727
 msgid "Active"
 msgstr "Aktiv"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1562
+#: web/src/lib/features/account/AccountSettings.svelte:1565
 msgid "Active API tokens"
 msgstr "Aktive API-Tokens"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:821
+#: web/src/lib/features/admin/AdminUsers.svelte:819
 msgid "Activity"
 msgstr "Aktivität"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:292
+#: web/src/lib/features/categories/CategoryManager.svelte:299
 msgid "Add a category above to make your project library easier to browse."
 msgstr "Füge oben eine Kategorie hinzu, damit du deine Projekte leichter findest."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1060
-#: web/src/lib/features/yarns/YarnDetail.svelte:521
+#: web/src/lib/features/projects/ProjectReader.svelte:1045
+#: web/src/lib/features/yarns/YarnDetail.svelte:503
 msgid "Add a note"
 msgstr "Notiz hinzufügen"
 
@@ -498,40 +503,40 @@ msgstr "Notiz hinzufügen"
 msgid "Add a passkey"
 msgstr "Passkey hinzufügen"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:307
+#: web/src/lib/features/yarns/YarnLibrary.svelte:298
 msgid "Add a skein to keep its details and project links together."
 msgstr ""
 "Füge ein Knäuel hinzu, um seine Angaben und Projektverknüpfungen "
 "zusammenzuhalten."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:913
+#: web/src/lib/features/yarns/YarnForm.svelte:916
 msgid "Add a yarn to your stash"
 msgstr "Neues Garn für deinen Vorrat"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2026
+#: web/src/lib/features/projects/ProjectEditor.svelte:2020
 msgid "Add attachment"
 msgstr "Anhang hinzufügen"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:273
+#: web/src/lib/features/categories/CategoryManager.svelte:280
 msgid "Add category"
 msgstr "Kategorie hinzufügen"
 
-#: web/src/lib/features/sharing/ShareDialog.svelte:311
+#: web/src/lib/features/sharing/ShareDialog.svelte:309
 msgid "Add people"
 msgstr "Personen hinzufügen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1784
-#: web/src/lib/features/projects/ProjectEditor.svelte:1909
-#: web/src/lib/features/projects/ProjectEditor.svelte:1921
-#: web/src/lib/features/projects/ProjectEditor.svelte:2390
-#: web/src/lib/features/projects/ProjectEditor.svelte:2424
-#: web/src/lib/features/yarns/YarnForm.svelte:1075
-#: web/src/lib/features/yarns/YarnForm.svelte:1126
+#: web/src/lib/features/projects/ProjectEditor.svelte:1782
+#: web/src/lib/features/projects/ProjectEditor.svelte:1907
+#: web/src/lib/features/projects/ProjectEditor.svelte:1919
+#: web/src/lib/features/projects/ProjectEditor.svelte:2378
+#: web/src/lib/features/projects/ProjectEditor.svelte:2412
+#: web/src/lib/features/yarns/YarnForm.svelte:1081
+#: web/src/lib/features/yarns/YarnForm.svelte:1132
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:274
 msgid "Add photos"
 msgstr "Fotos hinzufügen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2272
+#: web/src/lib/features/projects/ProjectEditor.svelte:2259
 msgid "Add step"
 msgstr "Schritt hinzufügen"
 
@@ -540,14 +545,14 @@ msgid "Add tags…"
 msgstr "Schlagwörter hinzufügen…"
 
 #: web/src/lib/components/FavoriteButton.svelte:21
-#: web/src/lib/features/projects/ProjectReader.svelte:1278
-#: web/src/lib/features/yarns/YarnDetail.svelte:658
+#: web/src/lib/features/projects/ProjectReader.svelte:1231
+#: web/src/lib/features/yarns/YarnDetail.svelte:602
 msgid "Add to favorites"
 msgstr "Zu Favoriten hinzufügen"
 
 #: web/src/lib/features/projects/YarnPicker.svelte:126
-#: web/src/lib/features/yarns/YarnForm.svelte:893
-#: web/src/lib/features/yarns/YarnLibrary.svelte:230
+#: web/src/lib/features/yarns/YarnForm.svelte:896
+#: web/src/lib/features/yarns/YarnLibrary.svelte:210
 msgid "Add yarn"
 msgstr "Garn hinzufügen"
 
@@ -600,7 +605,7 @@ msgstr ""
 "Fügt die Projekte, Garne und Fotos aus einem Stricknani-Download als neue"
 " Einträge hinzu. Bestehendes bleibt unverändert."
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:718
+#: web/src/lib/features/projects/ProjectTimer.svelte:724
 msgid "Adjust total time"
 msgstr "Gesamtzeit anpassen"
 
@@ -613,12 +618,12 @@ msgid "Adjusted stitches"
 msgstr "Anzahl Maschen"
 
 #: web/src/lib/features/admin/AdminAudit.svelte:351
-#: web/src/lib/features/admin/AdminAudit.svelte:360
+#: web/src/lib/features/admin/AdminAudit.svelte:359
 #: web/src/lib/features/admin/AdminBackups.svelte:129
-#: web/src/lib/features/admin/AdminBackups.svelte:137
+#: web/src/lib/features/admin/AdminBackups.svelte:136
 #: web/src/lib/features/admin/AdminUsers.svelte:652
 #: web/src/lib/features/admin/AdminUsers.svelte:659
-#: web/src/lib/palette/entries.ts:195 web/src/routes/+layout.svelte:396
+#: web/src/lib/palette/entries.ts:195 web/src/routes/+layout.svelte:406
 #: web/src/routes/more/+page.svelte:75 web/src/routes/more/+page.svelte:79
 msgid "Admin"
 msgstr "Admin"
@@ -628,11 +633,11 @@ msgid "Admin sections"
 msgstr "Admin-Bereiche"
 
 #: web/src/lib/features/account/AccountSettings.svelte:1005
-#: web/src/lib/features/admin/AdminUsers.svelte:724
+#: web/src/lib/features/admin/AdminUsers.svelte:723
 msgid "Administrator"
 msgstr "Administrator"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:955
+#: web/src/lib/features/admin/AdminUsers.svelte:953
 msgid "Administrator access"
 msgstr "Administratorzugriff"
 
@@ -640,15 +645,15 @@ msgstr "Administratorzugriff"
 #: web/src/lib/features/admin/AdminAudit.svelte:203
 #: web/src/lib/features/admin/AdminBackups.svelte:57
 #: web/src/lib/features/admin/AdminBackups.svelte:73
-#: web/src/lib/features/admin/AdminResource.svelte:126
-#: web/src/lib/features/admin/AdminResource.svelte:154
+#: web/src/lib/features/admin/AdminResource.svelte:127
+#: web/src/lib/features/admin/AdminResource.svelte:155
 #: web/src/lib/features/admin/AdminUsers.svelte:162
 #: web/src/lib/features/admin/AdminUsers.svelte:192
 #: web/src/lib/features/admin/AdminUsers.svelte:231
 #: web/src/lib/features/admin/AdminUsers.svelte:263
 #: web/src/lib/features/admin/DiffPanel.svelte:51
 #: web/src/lib/features/admin/DiffPanel.svelte:79
-#: web/src/lib/features/projects/ProjectReader.svelte:302
+#: web/src/lib/features/projects/ProjectReader.svelte:308
 msgid "Administrator access is required."
 msgstr "Administratorrechte sind erforderlich."
 
@@ -680,17 +685,17 @@ msgstr ""
 " wende dich an den Betreiber der Instanz."
 
 #: web/src/lib/components/ScopeFilter.svelte:26
-#: web/src/lib/features/projects/ProjectLibrary.svelte:327
-#: web/src/lib/features/yarns/YarnLibrary.svelte:249
+#: web/src/lib/features/projects/ProjectLibrary.svelte:362
+#: web/src/lib/features/yarns/YarnLibrary.svelte:245
 msgid "All"
 msgstr "Alle"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2527
-#: web/src/lib/features/yarns/YarnForm.svelte:1358
+#: web/src/lib/features/projects/ProjectEditor.svelte:2519
+#: web/src/lib/features/yarns/YarnForm.svelte:1363
 msgid "All changes saved"
 msgstr "Alle Änderungen gespeichert"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:372
+#: web/src/lib/features/admin/AdminAudit.svelte:371
 msgid "All entities"
 msgstr "Alle Objekttypen"
 
@@ -734,7 +739,7 @@ msgstr "Android"
 msgid "Android app and offline data"
 msgstr "Android-App und Offline-Daten"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:387
+#: web/src/lib/features/admin/AdminAudit.svelte:386
 msgid "Any action"
 msgstr "Beliebige Aktion"
 
@@ -759,12 +764,12 @@ msgstr ""
 msgid "Apply"
 msgstr "Übernehmen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1454
+#: web/src/lib/features/account/AccountSettings.svelte:1457
 #: web/src/lib/palette/entries.ts:81
 msgid "Apps and devices"
 msgstr "Apps und Geräte"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1754
+#: web/src/lib/features/account/AccountSettings.svelte:1758
 msgid "Apps using this token will no longer be able to connect."
 msgstr "Apps mit diesem Token können sich nicht mehr verbinden."
 
@@ -790,9 +795,9 @@ msgstr "Diese Quelle archivieren"
 msgid "Archive type"
 msgstr "Archivtyp"
 
-#: web/src/lib/features/admin/AdminResource.svelte:521
-#: web/src/lib/features/admin/AdminResource.svelte:710
-#: web/src/lib/features/projects/ProjectEditor.svelte:2142
+#: web/src/lib/features/admin/AdminResource.svelte:522
+#: web/src/lib/features/admin/AdminResource.svelte:715
+#: web/src/lib/features/projects/ProjectEditor.svelte:2134
 msgid "Archived source"
 msgstr "Archivierte Quelle"
 
@@ -800,11 +805,11 @@ msgstr "Archivierte Quelle"
 msgid "Archiving is unavailable right now."
 msgstr "Archivierung ist derzeit nicht verfügbar."
 
-#: web/src/lib/features/imports/ImportCard.svelte:544
+#: web/src/lib/features/imports/ImportCard.svelte:542
 msgid "Ask AI to improve extraction"
 msgstr "KI bitten, die Extraktion zu verbessern"
 
-#: web/src/routes/+layout.svelte:420
+#: web/src/routes/+layout.svelte:430
 msgid "Ask an administrator if you need access."
 msgstr "Wende dich an die Administration, wenn du Zugriff benötigst."
 
@@ -812,7 +817,7 @@ msgstr "Wende dich an die Administration, wenn du Zugriff benötigst."
 msgid "Ask your server administrator if you need an account."
 msgstr "Wende dich an die Serververwaltung, wenn du ein Konto benötigst."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1389
+#: web/src/lib/features/account/AccountSettings.svelte:1391
 msgid "At least 12 characters. Avoid common passwords."
 msgstr "Mindestens 12 Zeichen. Vermeide häufig verwendete Passwörter."
 
@@ -852,13 +857,13 @@ msgstr "Anhang aus dem Papierkorb wiederhergestellt"
 msgid "Attachment uploaded"
 msgstr "Anhang hochgeladen"
 
-#: web/src/lib/features/admin/AdminResource.svelte:582
-#: web/src/lib/features/projects/ProjectEditor.svelte:1991
-#: web/src/lib/features/projects/ProjectReader.svelte:1444
+#: web/src/lib/features/admin/AdminResource.svelte:583
+#: web/src/lib/features/projects/ProjectEditor.svelte:1989
+#: web/src/lib/features/projects/ProjectReader.svelte:1397
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:455
+#: web/src/lib/features/admin/AdminAudit.svelte:454
 msgid "Audit events"
 msgstr "Audit-Protokoll"
 
@@ -868,11 +873,11 @@ msgid "Audit events could not be loaded."
 msgstr "Audit-Ereignisse konnten nicht geladen werden."
 
 #: web/src/lib/features/admin/AdminAudit.svelte:351
-#: web/src/lib/features/admin/AdminTabs.svelte:22
+#: web/src/lib/features/admin/AdminTabs.svelte:24
 msgid "Audit log"
 msgstr "Prüfprotokoll"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:625
+#: web/src/lib/features/admin/AdminAudit.svelte:623
 msgid "Audit pages"
 msgstr "Audit-Seiten"
 
@@ -889,7 +894,7 @@ msgstr ""
 " speichert für die spätere Überprüfung einen Hash."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:556
-#: web/src/routes/+layout.svelte:324
+#: web/src/routes/+layout.svelte:334
 msgid "Back"
 msgstr "Zurück"
 
@@ -901,7 +906,7 @@ msgstr "Zurück zu 10 × 10 cm"
 msgid "Back to Account"
 msgstr "Zurück zum Konto"
 
-#: web/src/lib/components/ErrorPanel.svelte:68
+#: web/src/lib/components/ErrorPanel.svelte:70
 msgid "Back to Home"
 msgstr "Zurück zur Startseite"
 
@@ -911,14 +916,14 @@ msgstr "Zurück zu Mehr"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1636
 #: web/src/lib/features/projects/ProjectEditor.svelte:1641
-#: web/src/lib/features/projects/ProjectReader.svelte:823
-#: web/src/lib/features/projects/ProjectReader.svelte:834
-#: web/src/lib/features/projects/ProjectReader.svelte:840
-#: web/src/routes/+layout.svelte:422
+#: web/src/lib/features/projects/ProjectReader.svelte:826
+#: web/src/lib/features/projects/ProjectReader.svelte:837
+#: web/src/lib/features/projects/ProjectReader.svelte:843
+#: web/src/routes/+layout.svelte:432
 msgid "Back to projects"
 msgstr "Zurück zu Projekten"
 
-#: web/src/lib/features/auth/SignupForm.svelte:178
+#: web/src/lib/features/auth/SignupForm.svelte:179
 #: web/src/routes/about/+page.svelte:207
 #: web/src/routes/delete-account/+page.svelte:22
 #: web/src/routes/privacy/+page.svelte:20
@@ -929,14 +934,14 @@ msgstr "Zurück zur Anmeldung"
 msgid "Back to the project"
 msgstr "Zurück zum Projekt"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:883
+#: web/src/lib/features/yarns/YarnForm.svelte:886
 msgid "Back to the yarn"
 msgstr "Zurück zum Garn"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:375
-#: web/src/lib/features/yarns/YarnDetail.svelte:396
+#: web/src/lib/features/yarns/YarnDetail.svelte:398
+#: web/src/lib/features/yarns/YarnDetail.svelte:421
 #: web/src/lib/features/yarns/YarnForm.svelte:852
-#: web/src/lib/features/yarns/YarnForm.svelte:870
+#: web/src/lib/features/yarns/YarnForm.svelte:872
 msgid "Back to yarns"
 msgstr "Zurück zu den Garnen"
 
@@ -947,11 +952,11 @@ msgstr "Backup wiederhergestellt"
 
 #: web/src/lib/features/admin/AdminBackups.svelte:129
 #: web/src/lib/features/admin/AdminBackups.svelte:251
-#: web/src/lib/features/admin/AdminTabs.svelte:28
+#: web/src/lib/features/admin/AdminTabs.svelte:31
 msgid "Backups"
 msgstr "Backups"
 
-#: web/src/lib/features/admin/AdminBackups.svelte:157
+#: web/src/lib/features/admin/AdminBackups.svelte:156
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:188
 msgid "Backups are not available on this server."
 msgstr "Backups sind auf diesem Server nicht verfügbar."
@@ -988,15 +993,15 @@ msgstr "Ecke unten links"
 msgid "Bottom right corner"
 msgstr "Ecke unten rechts"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:294
+#: web/src/lib/features/projects/ProjectLibrary.svelte:275
 msgid "Browse and find your knitting projects."
 msgstr "Durchsuche deine Strickprojekte."
 
-#: web/src/lib/features/home/ContinueCarousel.svelte:228
+#: web/src/lib/features/home/ContinueCarousel.svelte:231
 msgid "Browse projects"
 msgstr "Projekte ansehen"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:216
+#: web/src/lib/features/yarns/YarnLibrary.svelte:196
 msgid "Browse the yarns connected to your projects."
 msgstr "Sieh dir die Garne an, die mit deinen Projekten verknüpft sind."
 
@@ -1015,7 +1020,7 @@ msgstr ""
 msgid "Bulleted list"
 msgstr "Aufzählung"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:563
+#: web/src/lib/features/admin/AdminAudit.svelte:560
 msgid "By"
 msgstr "Von"
 
@@ -1046,47 +1051,47 @@ msgstr "Berechnungsergebnisse"
 #: web/src/lib/features/history/history-summary.ts:206
 #: web/src/lib/features/sharing/AccessNotice.svelte:38
 #: web/src/lib/features/sharing/ShareDialog.svelte:87
-#: web/src/lib/features/sharing/ShareDialog.svelte:294
-#: web/src/lib/features/sharing/ShareDialog.svelte:327
+#: web/src/lib/features/sharing/ShareDialog.svelte:292
+#: web/src/lib/features/sharing/ShareDialog.svelte:325
 msgid "Can edit"
 msgstr "Kann bearbeiten"
 
 #: web/src/lib/features/history/history-summary.ts:206
 #: web/src/lib/features/sharing/AccessNotice.svelte:38
 #: web/src/lib/features/sharing/ShareDialog.svelte:87
-#: web/src/lib/features/sharing/ShareDialog.svelte:293
-#: web/src/lib/features/sharing/ShareDialog.svelte:326
+#: web/src/lib/features/sharing/ShareDialog.svelte:291
+#: web/src/lib/features/sharing/ShareDialog.svelte:324
 msgid "Can view"
 msgstr "Kann ansehen"
 
 #: web/src/lib/components/MarkdownEditor.svelte:337
 #: web/src/lib/features/account/AccountSettings.svelte:1061
-#: web/src/lib/features/account/AccountSettings.svelte:1437
-#: web/src/lib/features/account/AccountSettings.svelte:1526
+#: web/src/lib/features/account/AccountSettings.svelte:1440
+#: web/src/lib/features/account/AccountSettings.svelte:1529
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:207
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:293
 #: web/src/lib/features/account/BackupsSection.svelte:495
 #: web/src/lib/features/account/BackupsSection.svelte:531
 #: web/src/lib/features/admin/AdminUsers.svelte:963
-#: web/src/lib/features/admin/AdminUsers.svelte:1020
-#: web/src/lib/features/admin/AdminUsers.svelte:1078
-#: web/src/lib/features/admin/AdminUsers.svelte:1152
+#: web/src/lib/features/admin/AdminUsers.svelte:1022
+#: web/src/lib/features/admin/AdminUsers.svelte:1082
+#: web/src/lib/features/admin/AdminUsers.svelte:1158
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:544
 #: web/src/lib/features/auth/PasskeysSection.svelte:342
 #: web/src/lib/features/auth/ReauthDialog.svelte:210
-#: web/src/lib/features/categories/CategoryManager.svelte:341
+#: web/src/lib/features/categories/CategoryManager.svelte:348
 #: web/src/lib/features/gauge/SwatchSizeDialog.svelte:114
-#: web/src/lib/features/media/PhotoEditor.svelte:449
-#: web/src/lib/features/projects/ProjectEditor.svelte:2500
-#: web/src/lib/features/projects/ProjectEditor.svelte:2583
-#: web/src/lib/features/projects/ProjectEditor.svelte:2665
-#: web/src/lib/features/projects/ProjectReader.svelte:1545
-#: web/src/lib/features/projects/ProjectTimer.svelte:699
-#: web/src/lib/features/projects/ProjectTimer.svelte:754
+#: web/src/lib/features/media/PhotoEditor.svelte:457
+#: web/src/lib/features/projects/ProjectEditor.svelte:2489
+#: web/src/lib/features/projects/ProjectEditor.svelte:2575
+#: web/src/lib/features/projects/ProjectEditor.svelte:2657
+#: web/src/lib/features/projects/ProjectReader.svelte:1500
+#: web/src/lib/features/projects/ProjectTimer.svelte:703
+#: web/src/lib/features/projects/ProjectTimer.svelte:762
 #: web/src/lib/features/sharing/AccessNotice.svelte:135
 #: web/src/lib/features/sharing/TransferDialog.svelte:135
-#: web/src/lib/features/yarns/YarnForm.svelte:1336
-#: web/src/lib/features/yarns/YarnForm.svelte:1413
+#: web/src/lib/features/yarns/YarnForm.svelte:1340
+#: web/src/lib/features/yarns/YarnForm.svelte:1418
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1102,11 +1107,11 @@ msgstr "Kommst du nicht mehr rein?"
 msgid "Care instructions"
 msgstr "Pflegehinweise"
 
-#: web/src/lib/components/CommandPalette.svelte:113
+#: web/src/lib/components/CommandPalette.svelte:116
 #: web/src/lib/features/categories/CategoryManager.svelte:214
 #: web/src/lib/features/categories/CategoryManager.svelte:225
-#: web/src/lib/features/projects/ProjectLibrary.svelte:201
-#: web/src/lib/features/yarns/YarnLibrary.svelte:138
+#: web/src/lib/features/projects/ProjectLibrary.svelte:179
+#: web/src/lib/features/yarns/YarnLibrary.svelte:115
 #: web/src/lib/nav-items.ts:27 web/src/routes/more/+page.svelte:30
 msgid "Categories"
 msgstr "Kategorien"
@@ -1124,12 +1129,12 @@ msgstr "Kategorie hinzugefügt."
 msgid "Category deleted."
 msgstr "Kategorie gelöscht."
 
-#: web/src/lib/features/admin/AdminResource.svelte:746
+#: web/src/lib/features/admin/AdminResource.svelte:751
 msgid "Category details"
 msgstr "Kategoriedetails"
 
-#: web/src/lib/features/admin/AdminResource.svelte:749
-#: web/src/lib/features/categories/CategoryManager.svelte:311
+#: web/src/lib/features/admin/AdminResource.svelte:754
+#: web/src/lib/features/categories/CategoryManager.svelte:318
 #: web/src/lib/features/history/change-format.ts:157
 msgid "Category name"
 msgstr "Kategoriename"
@@ -1182,7 +1187,7 @@ msgstr "Änderungen seit {time} gehen verloren."
 msgid "Changes to this policy"
 msgstr "Änderungen an dieser Richtlinie"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1428
+#: web/src/lib/features/account/AccountSettings.svelte:1431
 msgid "Changing password…"
 msgstr "Passwort wird geändert …"
 
@@ -1230,7 +1235,7 @@ msgstr "Wähle ein anderes Passwort."
 msgid "Choose a document to preview."
 msgstr "Wähle ein Dokument für die Vorschau aus."
 
-#: web/src/lib/features/imports/ImportCard.svelte:521
+#: web/src/lib/features/imports/ImportCard.svelte:522
 msgid "Choose a file"
 msgstr "Datei auswählen"
 
@@ -1251,8 +1256,8 @@ msgstr "Profilbild auswählen"
 #: web/src/lib/features/account/AccountSettings.svelte:865
 #: web/src/lib/features/account/AccountSettings.svelte:955
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:68
-#: web/src/lib/features/projects/ProjectEditor.svelte:1898
-#: web/src/lib/features/projects/ProjectEditor.svelte:2379
+#: web/src/lib/features/projects/ProjectEditor.svelte:1896
+#: web/src/lib/features/projects/ProjectEditor.svelte:2367
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:256
 msgid "Choose a supported image file."
 msgstr "Wähle eine unterstützte Bilddatei aus."
@@ -1279,7 +1284,7 @@ msgstr "Wähle eine E-Mail-Adresse und ein sicheres Passwort."
 msgid "Choose an image smaller than 25 MiB."
 msgstr "Wähle ein Bild mit weniger als 25 MiB aus."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2027
+#: web/src/lib/features/projects/ProjectEditor.svelte:2021
 msgid "Choose attachments"
 msgstr "Anhänge auswählen"
 
@@ -1291,20 +1296,20 @@ msgstr "Datei auswählen"
 msgid "Choose how your profile picture should look."
 msgstr "Wähle aus, wie dein Profilbild aussehen soll."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1785
-#: web/src/lib/features/projects/ProjectEditor.svelte:1910
-#: web/src/lib/features/projects/ProjectEditor.svelte:1922
+#: web/src/lib/features/projects/ProjectEditor.svelte:1783
+#: web/src/lib/features/projects/ProjectEditor.svelte:1908
+#: web/src/lib/features/projects/ProjectEditor.svelte:1920
 msgid "Choose project photos"
 msgstr "Projektfotos auswählen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1830
+#: web/src/lib/features/projects/ProjectEditor.svelte:1828
 msgid "Choose the pictures and files to keep. They are saved with the project."
 msgstr ""
 "Wähle die Bilder und Dateien aus, die behalten werden sollen. Sie werden "
 "mit dem Projekt gespeichert."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1076
-#: web/src/lib/features/yarns/YarnForm.svelte:1127
+#: web/src/lib/features/yarns/YarnForm.svelte:1082
+#: web/src/lib/features/yarns/YarnForm.svelte:1133
 msgid "Choose yarn photos"
 msgstr "Garnfotos auswählen"
 
@@ -1312,8 +1317,9 @@ msgstr "Garnfotos auswählen"
 msgid "Clear"
 msgstr "Leeren"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:416
-#: web/src/lib/features/yarns/YarnLibrary.svelte:302
+#: web/src/lib/components/FiltersDialog.svelte:75
+#: web/src/lib/features/projects/ProjectLibrary.svelte:421
+#: web/src/lib/features/yarns/YarnLibrary.svelte:293
 msgid "Clear filters"
 msgstr "Filter löschen"
 
@@ -1321,7 +1327,7 @@ msgstr "Filter löschen"
 msgid "Clear link"
 msgstr "Link löschen"
 
-#: web/src/lib/features/admin/DiffPanel.svelte:197
+#: web/src/lib/features/admin/DiffPanel.svelte:198
 msgid "Client"
 msgstr "Client"
 
@@ -1345,8 +1351,8 @@ msgstr "Schließen"
 msgid "Close image viewer"
 msgstr "Bildansicht schließen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1042
-#: web/src/lib/features/yarns/YarnDetail.svelte:504
+#: web/src/lib/features/projects/ProjectReader.svelte:1027
+#: web/src/lib/features/yarns/YarnDetail.svelte:486
 msgid "Close notes"
 msgstr "Notizen schließen"
 
@@ -1382,7 +1388,7 @@ msgstr ""
 "Bestätige, dass du es bist: mit deinem Passwort oder, falls du dich so "
 "anmeldest, mit deinem Login-Anbieter."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1401
+#: web/src/lib/features/account/AccountSettings.svelte:1402
 msgid "Confirm new password"
 msgstr "Neues Passwort bestätigen"
 
@@ -1408,7 +1414,7 @@ msgid "Confirming…"
 msgstr "Wird bestätigt…"
 
 #: web/src/lib/components/GetAppCard.svelte:93
-#: web/src/lib/features/account/AccountSettings.svelte:1465
+#: web/src/lib/features/account/AccountSettings.svelte:1468
 #: web/src/lib/features/account/ConnectAppDialog.svelte:82
 msgid "Connect the app"
 msgstr "App verbinden"
@@ -1432,7 +1438,7 @@ msgstr "Verknüpfung fortsetzen"
 msgid "Continue unlinking"
 msgstr "Trennen fortsetzen"
 
-#: web/src/lib/components/SelfHostCard.svelte:63
+#: web/src/lib/components/SelfHostCard.svelte:65
 msgid "Copied."
 msgstr "Kopiert."
 
@@ -1452,11 +1458,11 @@ msgstr ""
 msgid "Copy"
 msgstr "Kopieren"
 
-#: web/src/lib/components/SelfHostCard.svelte:63
+#: web/src/lib/components/SelfHostCard.svelte:65
 msgid "Copy failed. Select the text instead."
 msgstr "Kopieren fehlgeschlagen. Markiere den Text stattdessen."
 
-#: web/src/lib/components/SelfHostCard.svelte:60
+#: web/src/lib/components/SelfHostCard.svelte:62
 msgid "Copy prompt"
 msgstr "Prompt kopieren"
 
@@ -1464,7 +1470,7 @@ msgstr "Prompt kopieren"
 msgid "Copy recognized text"
 msgstr "Erkannten Text kopieren"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1687
+#: web/src/lib/features/account/AccountSettings.svelte:1691
 msgid ""
 "Copy this token now. It will not be shown again after you close this "
 "message."
@@ -1472,7 +1478,7 @@ msgstr ""
 "Kopiere dieses Token jetzt. Nach dem Schließen dieser Meldung wird es "
 "nicht erneut angezeigt."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1717
+#: web/src/lib/features/account/AccountSettings.svelte:1721
 msgid "Copy token"
 msgstr "Token kopieren"
 
@@ -1506,7 +1512,7 @@ msgstr "Titelbild"
 msgid "Create"
 msgstr "Erstellen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:909
+#: web/src/lib/features/admin/AdminUsers.svelte:907
 msgid "Create a user account"
 msgstr "Benutzerkonto erstellen"
 
@@ -1524,7 +1530,7 @@ msgstr "Konto erstellen"
 msgid "Create new"
 msgstr "Neu anlegen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1518
+#: web/src/lib/features/account/AccountSettings.svelte:1521
 msgid "Create token"
 msgstr "Token erstellen"
 
@@ -1533,9 +1539,9 @@ msgstr "Token erstellen"
 msgid "Create user"
 msgstr "Benutzer erstellen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1570
-#: web/src/lib/features/admin/AdminResource.svelte:454
-#: web/src/lib/features/admin/AdminResource.svelte:655
+#: web/src/lib/features/account/AccountSettings.svelte:1573
+#: web/src/lib/features/admin/AdminResource.svelte:451
+#: web/src/lib/features/admin/AdminResource.svelte:656
 #: web/src/lib/features/admin/audit-action.ts:30
 msgid "Created"
 msgstr "Erstellt"
@@ -1568,17 +1574,15 @@ msgstr "Aktuelles Passwort"
 msgid "Current password is incorrect."
 msgstr "Das aktuelle Passwort ist falsch."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2463
+#: web/src/lib/features/projects/ProjectEditor.svelte:2451
 msgid "Danger zone"
 msgstr "Gefahrenbereich"
 
-#: web/src/lib/components/ThemeSwitcher.svelte:14
 #: web/src/lib/features/account/AccountSettings.svelte:136
 msgid "Dark"
 msgstr "Dunkel"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1232
-#: web/src/lib/features/yarns/YarnDetail.svelte:612
+#: web/src/lib/components/ReaderTextSize.svelte:23
 msgid "Decrease text size"
 msgstr "Text verkleinern"
 
@@ -1586,36 +1590,36 @@ msgstr "Text verkleinern"
 msgid "Default"
 msgstr "Standard"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:370
-#: web/src/lib/features/categories/CategoryManager.svelte:388
-#: web/src/lib/features/yarns/YarnDetail.svelte:811
-#: web/src/lib/features/yarns/YarnForm.svelte:1436
+#: web/src/lib/features/categories/CategoryManager.svelte:377
+#: web/src/lib/features/categories/CategoryManager.svelte:395
+#: web/src/lib/features/yarns/YarnDetail.svelte:755
+#: web/src/lib/features/yarns/YarnForm.svelte:1441
 msgid "Delete"
 msgstr "Löschen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1611
+#: web/src/lib/features/account/AccountSettings.svelte:1615
 #: web/src/lib/palette/entries.ts:93
 msgid "Delete account"
 msgstr "Konto löschen"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:418
+#: web/src/lib/features/categories/CategoryManager.svelte:425
 msgid "Delete category"
 msgstr "Kategorie löschen"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:385
+#: web/src/lib/features/categories/CategoryManager.svelte:392
 msgid "Delete category?"
 msgstr "Kategorie löschen?"
 
-#: web/src/lib/features/trash/TrashManager.svelte:410
-#: web/src/lib/features/trash/TrashManager.svelte:462
+#: web/src/lib/features/trash/TrashManager.svelte:417
+#: web/src/lib/features/trash/TrashManager.svelte:469
 msgid "Delete forever"
 msgstr "Endgültig löschen"
 
-#: web/src/lib/features/trash/TrashManager.svelte:430
+#: web/src/lib/features/trash/TrashManager.svelte:437
 msgid "Delete forever?"
 msgstr "Endgültig löschen?"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1632
+#: web/src/lib/features/account/AccountSettings.svelte:1636
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:193
 msgid "Delete my account"
 msgstr "Mein Konto löschen"
@@ -1629,28 +1633,28 @@ msgstr "Endgültig löschen"
 msgid "Delete permanently?"
 msgstr "Endgültig löschen?"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2473
-#: web/src/lib/features/projects/ProjectEditor.svelte:2593
-#: web/src/lib/features/projects/ProjectReader.svelte:1356
-#: web/src/lib/features/projects/ProjectReader.svelte:1554
+#: web/src/lib/features/projects/ProjectEditor.svelte:2461
+#: web/src/lib/features/projects/ProjectEditor.svelte:2585
+#: web/src/lib/features/projects/ProjectReader.svelte:1309
+#: web/src/lib/features/projects/ProjectReader.svelte:1509
 msgid "Delete project"
 msgstr "Projekt löschen"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:288
-#: web/src/lib/features/projects/ProjectReader.svelte:1520
+#: web/src/lib/features/projects/ProjectReader.svelte:1475
 msgid "Delete this project?"
 msgstr "Dieses Projekt löschen?"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:695
-#: web/src/lib/features/yarns/YarnDetail.svelte:840
-#: web/src/lib/features/yarns/YarnForm.svelte:1367
-#: web/src/lib/features/yarns/YarnForm.svelte:1383
-#: web/src/lib/features/yarns/YarnForm.svelte:1467
+#: web/src/lib/features/yarns/YarnDetail.svelte:639
+#: web/src/lib/features/yarns/YarnDetail.svelte:784
+#: web/src/lib/features/yarns/YarnForm.svelte:1372
+#: web/src/lib/features/yarns/YarnForm.svelte:1388
+#: web/src/lib/features/yarns/YarnForm.svelte:1472
 msgid "Delete yarn"
 msgstr "Garn löschen"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:806
-#: web/src/lib/features/yarns/YarnForm.svelte:1431
+#: web/src/lib/features/yarns/YarnDetail.svelte:750
+#: web/src/lib/features/yarns/YarnForm.svelte:1436
 msgid "Delete yarn?"
 msgstr "Garn löschen?"
 
@@ -1698,16 +1702,16 @@ msgid "Deleted {when}"
 msgstr "Gelöscht {when}"
 
 #: web/src/lib/features/account/DeleteAccountDialog.svelte:193
-#: web/src/lib/features/categories/CategoryManager.svelte:418
-#: web/src/lib/features/projects/ProjectEditor.svelte:2473
-#: web/src/lib/features/trash/TrashManager.svelte:462
+#: web/src/lib/features/categories/CategoryManager.svelte:425
+#: web/src/lib/features/projects/ProjectEditor.svelte:2461
+#: web/src/lib/features/trash/TrashManager.svelte:469
 #: web/src/lib/features/trash/TrashedBanner.svelte:182
-#: web/src/lib/features/yarns/YarnDetail.svelte:840
-#: web/src/lib/features/yarns/YarnForm.svelte:1467
+#: web/src/lib/features/yarns/YarnDetail.svelte:784
+#: web/src/lib/features/yarns/YarnForm.svelte:1472
 msgid "Deleting…"
 msgstr "Wird gelöscht …"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1259
+#: web/src/lib/features/yarns/YarnForm.svelte:1260
 msgid "Description and notes"
 msgstr "Beschreibung und Notizen"
 
@@ -1719,11 +1723,11 @@ msgstr "Designer"
 msgid "Detail card order saved."
 msgstr "Reihenfolge der Detailkarten gespeichert."
 
-#: web/src/lib/features/account/DetailCardOrderSettings.svelte:133
+#: web/src/lib/features/account/DetailCardOrderSettings.svelte:134
 msgid "Detail cards"
 msgstr "Detailkarten"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:324
+#: web/src/lib/features/yarns/YarnLibrary.svelte:315
 msgid "Details to add"
 msgstr "Angaben zum Ergänzen"
 
@@ -1739,7 +1743,7 @@ msgstr "Entwicklermodus"
 msgid "Developer mode turned off"
 msgstr "Entwicklermodus ausgeschaltet"
 
-#: web/src/lib/features/imports/AssetChoices.svelte:48
+#: web/src/lib/features/imports/AssetChoices.svelte:46
 msgid "Diagram"
 msgstr "Diagramm"
 
@@ -1759,20 +1763,20 @@ msgstr "Hat nicht geklappt"
 msgid "Difficulty"
 msgstr "Schwierigkeitsgrad"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:744
-#: web/src/lib/features/admin/AdminUsers.svelte:758
+#: web/src/lib/features/admin/AdminUsers.svelte:742
+#: web/src/lib/features/admin/AdminUsers.svelte:756
 msgid "Disable"
 msgstr "Deaktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1091
+#: web/src/lib/features/admin/AdminUsers.svelte:1095
 msgid "Disable account"
 msgstr "Konto deaktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1048
+#: web/src/lib/features/admin/AdminUsers.svelte:1050
 msgid "Disable this account?"
 msgstr "Dieses Konto deaktivieren?"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:729
+#: web/src/lib/features/admin/AdminUsers.svelte:727
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -1783,7 +1787,7 @@ msgid "Discard this password draft?"
 msgstr "Diesen Passwortentwurf verwerfen?"
 
 #: web/src/lib/components/GetAppCard.svelte:101
-#: web/src/lib/features/imports/ImportCard.svelte:573
+#: web/src/lib/features/imports/ImportCard.svelte:572
 msgid "Dismiss"
 msgstr "Ausblenden"
 
@@ -1803,12 +1807,13 @@ msgstr "Keine Sorge, Aufribbeln ist ein vollkommen respektables Hobby."
 msgid "Do not worry, your projects are safe in the basket."
 msgstr "Keine Sorge, deine Projekte liegen sicher im Wollkorb."
 
+#: web/src/lib/components/FiltersDialog.svelte:78
 #: web/src/lib/components/StatusBadge.svelte:22
 #: web/src/lib/features/gauge/SwatchSizeDialog.svelte:117
 #: web/src/lib/features/media/ReorderableMedia.svelte:518
-#: web/src/lib/features/projects/ProjectEditor.svelte:2058
-#: web/src/lib/features/projects/ProjectLibrary.svelte:71
-#: web/src/lib/features/sharing/ShareDialog.svelte:373
+#: web/src/lib/features/projects/ProjectEditor.svelte:2052
+#: web/src/lib/features/projects/ProjectLibrary.svelte:104
+#: web/src/lib/features/sharing/ShareDialog.svelte:371
 #: web/src/lib/search-suggestions.ts:97
 msgid "Done"
 msgstr "Fertig"
@@ -1843,13 +1848,13 @@ msgstr "Zum Sortieren ziehen."
 msgid "Drag to reorder. The first photo is the cover."
 msgstr "Zum Sortieren ziehen. Das erste Foto ist das Titelbild."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1895
-#: web/src/lib/features/projects/ProjectEditor.svelte:2375
+#: web/src/lib/features/projects/ProjectEditor.svelte:1893
+#: web/src/lib/features/projects/ProjectEditor.svelte:2363
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:251
 msgid "Drop to add photos"
 msgstr "Zum Hinzufügen von Fotos ablegen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1986
+#: web/src/lib/features/projects/ProjectEditor.svelte:1984
 msgid "Drop to attach a file"
 msgstr "Zum Anhängen der Datei ablegen"
 
@@ -1878,10 +1883,10 @@ msgstr "Trocknen"
 msgid "Due for deletion"
 msgstr "Zur Löschung fällig"
 
-#: web/src/lib/features/admin/AdminResource.svelte:621
+#: web/src/lib/features/admin/AdminResource.svelte:622
 #: web/src/lib/features/history/change-format.ts:147
-#: web/src/lib/features/yarns/YarnDetail.svelte:417
-#: web/src/lib/features/yarns/YarnForm.svelte:1055
+#: web/src/lib/features/yarns/YarnDetail.svelte:124
+#: web/src/lib/features/yarns/YarnForm.svelte:1061
 msgid "Dye lot"
 msgstr "Partie"
 
@@ -1890,8 +1895,8 @@ msgid "Each step needs a title of 256 characters or fewer."
 msgstr "Jeder Schritt braucht einen Titel mit höchstens 256 Zeichen."
 
 #: web/src/lib/features/media/ProjectLightbox.svelte:271
-#: web/src/lib/features/projects/ProjectReader.svelte:1214
-#: web/src/lib/features/yarns/YarnDetail.svelte:594
+#: web/src/lib/features/projects/ProjectReader.svelte:1203
+#: web/src/lib/features/yarns/YarnDetail.svelte:574
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -1909,17 +1914,17 @@ msgstr "Foto bearbeiten"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1605
 #: web/src/lib/features/projects/ProjectEditor.svelte:1614
-#: web/src/lib/features/projects/ProjectReader.svelte:1209
+#: web/src/lib/features/projects/ProjectReader.svelte:1197
 msgid "Edit project"
 msgstr "Projekt bearbeiten"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:773
+#: web/src/lib/features/projects/ProjectTimer.svelte:784
 msgid "Edit time"
 msgstr "Bearbeiten"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:591
+#: web/src/lib/features/yarns/YarnDetail.svelte:570
 #: web/src/lib/features/yarns/YarnForm.svelte:838
-#: web/src/lib/features/yarns/YarnForm.svelte:893
+#: web/src/lib/features/yarns/YarnForm.svelte:896
 msgid "Edit yarn"
 msgstr "Garn bearbeiten"
 
@@ -1941,7 +1946,7 @@ msgstr "Gültig ab: 4. November 2026"
 msgid "Email"
 msgstr "E-Mail"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:919
+#: web/src/lib/features/admin/AdminUsers.svelte:917
 msgid "Email address"
 msgstr "E-Mail-Adresse"
 
@@ -1951,15 +1956,15 @@ msgstr "E-Mail-Adresse"
 msgid "Empty list"
 msgstr "Leere Liste"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:744
+#: web/src/lib/features/admin/AdminUsers.svelte:742
 msgid "Enable"
 msgstr "Aktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1090
+#: web/src/lib/features/admin/AdminUsers.svelte:1094
 msgid "Enable account"
 msgstr "Konto aktivieren"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1047
+#: web/src/lib/features/admin/AdminUsers.svelte:1049
 msgid "Enable this account?"
 msgstr "Dieses Konto aktivieren?"
 
@@ -2044,7 +2049,7 @@ msgstr ""
 msgid "Enter your current password."
 msgstr "Gib dein aktuelles Passwort ein."
 
-#: web/src/lib/features/admin/AdminAudit.svelte:370
+#: web/src/lib/features/admin/AdminAudit.svelte:369
 msgid "Entity"
 msgstr "Objekttyp"
 
@@ -2121,7 +2126,7 @@ msgstr ""
 "Alles, was du tust, wird als von dieser Person getan aufgezeichnet und "
 "protokolliert."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1581
+#: web/src/lib/features/account/AccountSettings.svelte:1584
 msgid "Expires"
 msgstr "Läuft ab"
 
@@ -2129,7 +2134,7 @@ msgstr "Läuft ab"
 msgid "External image importing is not available right now."
 msgstr "Der Import externer Bilder ist derzeit nicht verfügbar."
 
-#: web/src/lib/features/imports/AssetChoices.svelte:62
+#: web/src/lib/features/imports/AssetChoices.svelte:60
 #: web/src/lib/features/imports/ImageChoices.svelte:42
 msgid ""
 "External images are disabled. Links will be kept in notes and never "
@@ -2142,24 +2147,24 @@ msgstr ""
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
-#: web/src/lib/features/home/HomeDashboard.svelte:192
+#: web/src/lib/features/home/HomeDashboard.svelte:180
 msgid "Favorite projects"
 msgstr "Favorisierte Projekte"
 
-#: web/src/lib/features/home/HomeDashboard.svelte:192
+#: web/src/lib/features/home/HomeDashboard.svelte:180
 msgid "Favorite projects could not be loaded."
 msgstr "Favorisierte Projekte konnten nicht geladen werden."
 
-#: web/src/lib/features/home/HomeDashboard.svelte:192
+#: web/src/lib/features/home/HomeDashboard.svelte:180
 msgid "Favorite yarns"
 msgstr "Favorisierte Garne"
 
-#: web/src/lib/features/home/HomeDashboard.svelte:192
+#: web/src/lib/features/home/HomeDashboard.svelte:180
 msgid "Favorite yarns could not be loaded."
 msgstr "Favorisierte Garne konnten nicht geladen werden."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:333
-#: web/src/lib/features/yarns/YarnLibrary.svelte:256
+#: web/src/lib/features/projects/ProjectLibrary.svelte:368
+#: web/src/lib/features/yarns/YarnLibrary.svelte:252
 #: web/src/lib/search-suggestions.ts:119
 msgid "Favorites only"
 msgstr "Nur Favoriten"
@@ -2172,20 +2177,25 @@ msgstr "Die Seite wird geladen"
 msgid "File"
 msgstr "Datei"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:395
-#: web/src/lib/features/projects/ProjectLibrary.svelte:325
-#: web/src/lib/features/yarns/YarnLibrary.svelte:247
+#: web/src/lib/features/admin/AdminAudit.svelte:394
+#: web/src/lib/features/projects/ProjectLibrary.svelte:306
+#: web/src/lib/features/yarns/YarnLibrary.svelte:227
 msgid "Filter"
 msgstr "Filtern"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:367
+#: web/src/lib/features/admin/AdminAudit.svelte:366
 msgid "Filter audit events"
 msgstr "Audit-Ereignisse filtern"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:206
-#: web/src/lib/features/yarns/YarnLibrary.svelte:143
+#: web/src/lib/features/projects/ProjectLibrary.svelte:184
+#: web/src/lib/features/yarns/YarnLibrary.svelte:120
 msgid "Filter suggestions"
 msgstr "Filtervorschläge"
+
+#: web/src/lib/components/FiltersDialog.svelte:25
+#: web/src/lib/components/FiltersDialog.svelte:63
+msgid "Filters"
+msgstr "Filter"
 
 #: web/src/lib/features/imports/ImportedYarns.svelte:168
 msgid "Find a yarn in your stash"
@@ -2199,10 +2209,6 @@ msgstr "Personen suchen"
 msgid "Find yarn"
 msgstr "Garn finden"
 
-#: web/src/lib/components/ThemeSwitcher.svelte:12
-msgid "Follow system"
-msgstr "System folgen"
-
 #: web/src/routes/privacy/+page.svelte:48
 msgid ""
 "For a self-hosted installation, the person or organization operating that"
@@ -2214,7 +2220,7 @@ msgstr ""
 " Daten verantwortlich. Das Stricknani-Projekt erhält keine Daten aus "
 "unabhängigen selbst gehosteten Instanzen."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2166
+#: web/src/lib/features/projects/ProjectEditor.svelte:2158
 msgid ""
 "For each yarn the import found, use one from your stash, create a new "
 "one, or leave it out."
@@ -2222,15 +2228,15 @@ msgstr ""
 "Wähle für jedes gefundene Garn eins aus deinem Vorrat, lege ein neues an "
 "oder lass es weg."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1165
+#: web/src/lib/features/yarns/YarnForm.svelte:1171
 msgid "For example, 80% wool, 20% nylon"
 msgstr "Zum Beispiel: 80 % Garn, 20 % Nylon"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1175
+#: web/src/lib/features/yarns/YarnForm.svelte:1181
 msgid "For example, DK or fingering"
 msgstr "Zum Beispiel: DK oder Fingering"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1502
+#: web/src/lib/features/account/AccountSettings.svelte:1505
 msgid "For example, my tablet"
 msgstr "Zum Beispiel: Mein Tablet"
 
@@ -2365,7 +2371,7 @@ msgstr ""
 "Gravatar ist aktiviert, aber das hochgeladene Bild konnte nicht entfernt "
 "werden."
 
-#: web/src/lib/features/imports/ImportCard.svelte:523
+#: web/src/lib/features/imports/ImportCard.svelte:524
 msgid "HTML, text, Markdown, PDF, or image · up to 5 MiB"
 msgstr "HTML, Text, Markdown, PDF oder Bild · bis zu 5 MiB"
 
@@ -2423,7 +2429,7 @@ msgstr "Hallöchen!"
 msgid "Hey, night is near!"
 msgstr "Na, Feierabend?"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1734
+#: web/src/lib/features/account/AccountSettings.svelte:1738
 msgid "Hide token"
 msgstr "Token ausblenden"
 
@@ -2435,13 +2441,13 @@ msgstr ""
 "Blendet Timer aus und schaltet Erinnerungen auf diesem Gerät ab. Laufende"
 " Timer, auch geteilte, laufen weiter, bis sie gestoppt werden."
 
-#: web/src/lib/features/home/HomeDashboard.svelte:130
+#: web/src/lib/features/home/HomeDashboard.svelte:121
 #: web/src/lib/nav-items.ts:20
 msgid "Home"
 msgstr "Start"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:720
-#: web/src/lib/features/projects/ProjectTimer.svelte:721
+#: web/src/lib/features/projects/ProjectTimer.svelte:726
+#: web/src/lib/features/projects/ProjectTimer.svelte:727
 msgid "Hours"
 msgstr "Stunden"
 
@@ -2472,7 +2478,7 @@ msgstr "Wie man diesen Rechner benutzt"
 msgid "Howdy, knitter!"
 msgstr "Hallihallo!"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1724
+#: web/src/lib/features/account/AccountSettings.svelte:1728
 msgid "I saved this token somewhere safe."
 msgstr "Ich habe dieses Token sicher gespeichert."
 
@@ -2543,12 +2549,12 @@ msgstr "Bild in den Papierkorb verschoben"
 msgid "Image restored from trash"
 msgstr "Bild aus dem Papierkorb wiederhergestellt"
 
-#: web/src/lib/features/admin/AdminResource.svelte:545
+#: web/src/lib/features/admin/AdminResource.svelte:546
 msgid "Images"
 msgstr "Bilder"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:850
-#: web/src/lib/features/admin/AdminUsers.svelte:1031
+#: web/src/lib/features/admin/AdminUsers.svelte:848
+#: web/src/lib/features/admin/AdminUsers.svelte:1033
 msgid "Impersonate"
 msgstr "Identität übernehmen"
 
@@ -2572,7 +2578,7 @@ msgstr "Identitätswechsel durch {admin} beendet"
 msgid "Impersonation could not be started."
 msgstr "Der Identitätswechsel konnte nicht gestartet werden."
 
-#: web/src/lib/components/ImpersonationBanner.svelte:76
+#: web/src/lib/components/ImpersonationBanner.svelte:73
 msgid "Impersonation could not be stopped. Try again."
 msgstr "Der Identitätswechsel konnte nicht beendet werden. Versuche es erneut."
 
@@ -2588,9 +2594,9 @@ msgstr "Identitätswechsel gestartet"
 msgid "Impersonation stopped"
 msgstr "Identitätswechsel beendet"
 
-#: web/src/lib/features/imports/ImportCard.svelte:557
+#: web/src/lib/features/imports/ImportCard.svelte:556
 #: web/src/lib/features/imports/ImportDraftCards.svelte:79
-#: web/src/lib/features/projects/ProjectEditor.svelte:2636
+#: web/src/lib/features/projects/ProjectEditor.svelte:2628
 msgid "Import"
 msgstr "Importieren"
 
@@ -2628,7 +2634,7 @@ msgstr "Diesen Link als Projekt oder als Garn importieren?"
 msgid "Import this pattern"
 msgstr "Diese Anleitung importieren"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2602
+#: web/src/lib/features/projects/ProjectEditor.svelte:2594
 msgid "Import this pattern?"
 msgstr "Diese Anleitung importieren?"
 
@@ -2658,7 +2664,7 @@ msgstr "Im Projekt {name}"
 msgid "In the great ball of yarn that is the internet, this is a loose end."
 msgstr "Im großen Wollknäuel namens Internet ist das hier ein loses Ende."
 
-#: web/src/lib/features/admin/DiffPanel.svelte:175
+#: web/src/lib/features/admin/DiffPanel.svelte:176
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:299
 #: web/src/lib/features/trash/trash-state.ts:101
 msgid "In the trash"
@@ -2683,12 +2689,11 @@ msgstr "Im Papierkorb · noch {count} Tage"
 msgid "In yarn {name}"
 msgstr "Im Garn {name}"
 
-#: web/src/lib/features/admin/AdminBackups.svelte:319
+#: web/src/lib/features/admin/AdminBackups.svelte:320
 msgid "Includes photos"
 msgstr "Mit Fotos"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1242
-#: web/src/lib/features/yarns/YarnDetail.svelte:622
+#: web/src/lib/components/ReaderTextSize.svelte:35
 msgid "Increase text size"
 msgstr "Text vergrößern"
 
@@ -2708,13 +2713,13 @@ msgstr ""
 msgid "It is due for deletion."
 msgstr "Es ist zur Löschung fällig."
 
-#: web/src/lib/features/categories/CategoryManager.svelte:392
-#: web/src/lib/features/projects/ProjectEditor.svelte:2554
-#: web/src/lib/features/projects/ProjectEditor.svelte:2561
-#: web/src/lib/features/projects/ProjectReader.svelte:1525
-#: web/src/lib/features/yarns/YarnDetail.svelte:811
-#: web/src/lib/features/yarns/YarnForm.svelte:1369
-#: web/src/lib/features/yarns/YarnForm.svelte:1436
+#: web/src/lib/features/categories/CategoryManager.svelte:399
+#: web/src/lib/features/projects/ProjectEditor.svelte:2546
+#: web/src/lib/features/projects/ProjectEditor.svelte:2553
+#: web/src/lib/features/projects/ProjectReader.svelte:1480
+#: web/src/lib/features/yarns/YarnDetail.svelte:755
+#: web/src/lib/features/yarns/YarnForm.svelte:1374
+#: web/src/lib/features/yarns/YarnForm.svelte:1441
 msgid "It moves to the trash and can be restored from there for 90 days."
 msgstr ""
 "Es landet im Papierkorb und kann dort 90 Tage lang wiederhergestellt "
@@ -2747,11 +2752,11 @@ msgstr ""
 "Halte ein Garn fest, das du besitzt, oder fülle es aus einem Shop- oder "
 "Ravelry-Link aus."
 
-#: web/src/lib/features/categories/CategoryManager.svelte:408
+#: web/src/lib/features/categories/CategoryManager.svelte:415
 msgid "Keep category"
 msgstr "Kategorie behalten"
 
-#: web/src/lib/features/trash/TrashManager.svelte:452
+#: web/src/lib/features/trash/TrashManager.svelte:459
 #: web/src/lib/features/trash/TrashedBanner.svelte:172
 msgid "Keep in trash"
 msgstr "Im Papierkorb lassen"
@@ -2776,16 +2781,16 @@ msgstr "Aktuelle Mediendateien behalten"
 msgid "Keep this page open. The result appears here."
 msgstr "Lass diese Seite geöffnet. Das Ergebnis erscheint hier."
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:675
+#: web/src/lib/features/projects/ProjectTimer.svelte:678
 msgid "Keep timing"
 msgstr "Weiterstricken"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1764
+#: web/src/lib/features/account/AccountSettings.svelte:1768
 msgid "Keep token"
 msgstr "Token behalten"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:831
-#: web/src/lib/features/yarns/YarnForm.svelte:1457
+#: web/src/lib/features/yarns/YarnDetail.svelte:775
+#: web/src/lib/features/yarns/YarnForm.svelte:1462
 msgid "Keep yarn"
 msgstr "Garn behalten"
 
@@ -2811,12 +2816,12 @@ msgstr ""
 "Schritte, Anhänge, Profilbilder und andere Informationen, die du "
 "speichern möchtest."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1158
+#: web/src/lib/features/projects/ProjectReader.svelte:1146
 msgid "Knitting project"
 msgstr "Strickprojekt"
 
 #: web/src/lib/features/history/change-format.ts:140
-#: web/src/lib/features/projects/ProjectReader.svelte:1312
+#: web/src/lib/features/projects/ProjectReader.svelte:1265
 #: web/src/lib/features/projects/ProjectTimer.svelte:615
 #: web/src/lib/features/projects/ProjectTimer.svelte:635
 msgid "Knitting time"
@@ -2843,11 +2848,11 @@ msgstr "Sprache"
 msgid "Large"
 msgstr "Groß"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1501
+#: web/src/lib/features/projects/ProjectReader.svelte:1454
 msgid "Last updated"
 msgstr "Zuletzt aktualisiert"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1573
+#: web/src/lib/features/account/AccountSettings.svelte:1576
 msgid "Last used"
 msgstr "Zuletzt verwendet"
 
@@ -2911,7 +2916,6 @@ msgstr "Altes Benutzerkonto"
 msgid "Length in meters"
 msgstr "Länge in Metern"
 
-#: web/src/lib/components/ThemeSwitcher.svelte:13
 #: web/src/lib/features/account/AccountSettings.svelte:135
 msgid "Light"
 msgstr "Hell"
@@ -2979,7 +2983,7 @@ msgstr "Link vorhanden"
 msgid "Link {name}"
 msgstr "{name} verknüpfen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:793
+#: web/src/lib/features/admin/AdminUsers.svelte:791
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:126
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:127
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:134
@@ -2993,15 +2997,15 @@ msgstr "Verknüpfte Anmeldungen"
 msgid "Linked on {date}"
 msgstr "Verknüpft am {date}"
 
-#: web/src/lib/features/admin/AdminResource.svelte:665
+#: web/src/lib/features/admin/AdminResource.svelte:666
 msgid "Linked projects"
 msgstr "Verknüpfte Projekte"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:554
+#: web/src/lib/features/yarns/YarnDetail.svelte:536
 msgid "Linked projects could not be loaded."
 msgstr "Verknüpfte Projekte konnten nicht geladen werden."
 
-#: web/src/lib/features/admin/AdminResource.svelte:464
+#: web/src/lib/features/admin/AdminResource.svelte:461
 #: web/src/lib/features/history/change-format.ts:124
 msgid "Linked yarns"
 msgstr "Verknüpfte Garne"
@@ -3015,13 +3019,13 @@ msgid "Links"
 msgstr "Links"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1667
-#: web/src/lib/features/projects/ProjectEditor.svelte:2674
-#: web/src/lib/features/yarns/YarnForm.svelte:980
-#: web/src/lib/features/yarns/YarnForm.svelte:1422
+#: web/src/lib/features/projects/ProjectEditor.svelte:2666
+#: web/src/lib/features/yarns/YarnForm.svelte:984
+#: web/src/lib/features/yarns/YarnForm.svelte:1427
 msgid "Load latest values"
 msgstr "Neueste Werte laden"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1543
+#: web/src/lib/features/account/AccountSettings.svelte:1546
 msgid "Loading API tokens…"
 msgstr "API-Tokens werden geladen …"
 
@@ -3033,15 +3037,15 @@ msgstr "Kontodaten werden geladen …"
 msgid "Loading archive status…"
 msgstr "Archivstatus wird geladen…"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:432
+#: web/src/lib/features/admin/AdminAudit.svelte:431
 msgid "Loading audit events…"
 msgstr "Audit-Ereignisse werden geladen …"
 
-#: web/src/lib/features/admin/AdminBackups.svelte:142
+#: web/src/lib/features/admin/AdminBackups.svelte:141
 msgid "Loading backups…"
 msgstr "Backups werden geladen …"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2073
+#: web/src/lib/features/projects/ProjectEditor.svelte:2067
 msgid "Loading categories…"
 msgstr "Kategorien werden geladen …"
 
@@ -3050,7 +3054,7 @@ msgstr "Kategorien werden geladen …"
 msgid "Loading linked logins…"
 msgstr "Verknüpfte Anmeldungen werden geladen…"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:535
+#: web/src/lib/features/yarns/YarnDetail.svelte:517
 msgid "Loading linked projects…"
 msgstr "Verknüpfte Projekte werden geladen …"
 
@@ -3079,7 +3083,7 @@ msgstr "Letzte Änderungen werden geladen…"
 msgid "Loading recorded changes…"
 msgstr "Aufgezeichnete Änderungen werden geladen…"
 
-#: web/src/lib/features/admin/AdminResource.svelte:373
+#: web/src/lib/features/admin/AdminResource.svelte:369
 msgid "Loading resource details…"
 msgstr "Ressourcendetails werden geladen…"
 
@@ -3091,7 +3095,7 @@ msgstr "Timer wird geladen …"
 msgid "Loading user accounts…"
 msgstr "Benutzerkonten werden geladen …"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:367
+#: web/src/lib/features/yarns/YarnDetail.svelte:390
 #: web/src/lib/features/yarns/YarnForm.svelte:844
 msgid "Loading yarn details…"
 msgstr "Garndetails werden geladen …"
@@ -3101,12 +3105,12 @@ msgstr "Garndetails werden geladen …"
 msgid "Loading yarn options…"
 msgstr "Garnoptionen werden geladen …"
 
-#: web/src/lib/features/home/HomeDashboard.svelte:161
+#: web/src/lib/features/home/HomeDashboard.svelte:149
 msgid "Loading your home…"
 msgstr "Startseite wird geladen…"
 
-#: web/src/lib/features/history/HistorySection.svelte:407
-#: web/src/lib/features/sharing/PeoplePicker.svelte:160
+#: web/src/lib/features/history/HistorySection.svelte:405
+#: web/src/lib/features/sharing/PeoplePicker.svelte:162
 #: web/src/lib/features/sharing/ShareDialog.svelte:248
 msgid "Loading…"
 msgstr "Lädt…"
@@ -3119,8 +3123,8 @@ msgstr "Standort- und Kameradaten bleiben in neuen Fotos erhalten."
 msgid "Location and camera data will be removed from new photos."
 msgstr "Standort- und Kameradaten werden aus neuen Fotos entfernt."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1043
-#: web/src/lib/features/yarns/YarnDetail.svelte:505
+#: web/src/lib/features/projects/ProjectReader.svelte:1028
+#: web/src/lib/features/yarns/YarnDetail.svelte:487
 msgid "Long-press and drag to move"
 msgstr "Gedrückt halten und ziehen zum Verschieben"
 
@@ -3160,17 +3164,17 @@ msgstr "Verwalte dein Profil und die Sicherheit deiner Anmeldung."
 msgid "Manual"
 msgstr "Manuell"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1297
+#: web/src/lib/features/projects/ProjectReader.svelte:1250
 msgid "Mark as done"
 msgstr "Als fertig markieren"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1296
+#: web/src/lib/features/projects/ProjectReader.svelte:1249
 msgid "Mark as in progress"
 msgstr "Als in Arbeit markieren"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:41
-#: web/src/lib/features/projects/ProjectEditor.svelte:2163
-#: web/src/lib/features/projects/ProjectReader.svelte:925
+#: web/src/lib/features/projects/ProjectEditor.svelte:2155
+#: web/src/lib/features/projects/ProjectReader.svelte:910
 msgid "Materials"
 msgstr "Materialien"
 
@@ -3178,15 +3182,15 @@ msgstr "Materialien"
 msgid "Media files"
 msgstr "Mediendateien"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:495
+#: web/src/lib/features/admin/AdminAudit.svelte:494
 msgid "Media files were kept"
 msgstr "Mediendateien wurden behalten"
 
 #: web/src/lib/api.ts:360
 #: web/src/lib/features/account/AccountSettings.svelte:867
-#: web/src/lib/features/projects/ProjectEditor.svelte:1788
-#: web/src/lib/features/projects/ProjectEditor.svelte:1868
-#: web/src/lib/features/projects/ProjectEditor.svelte:2429
+#: web/src/lib/features/projects/ProjectEditor.svelte:1786
+#: web/src/lib/features/projects/ProjectEditor.svelte:1866
+#: web/src/lib/features/projects/ProjectEditor.svelte:2417
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:283
 msgid "Media storage is unavailable. Try again later."
 msgstr ""
@@ -3194,18 +3198,18 @@ msgstr ""
 "versuchen."
 
 #: web/src/lib/features/account/AccountSettings.svelte:1006
-#: web/src/lib/features/admin/AdminUsers.svelte:725
+#: web/src/lib/features/admin/AdminUsers.svelte:723
 msgid "Member"
 msgstr "Mitglied"
 
-#: web/src/lib/components/OwnerFilterChips.svelte:31
+#: web/src/lib/components/OwnerFilterChips.svelte:29
 #: web/src/lib/components/ScopeFilter.svelte:25
 #: web/src/lib/search-suggestions.ts:107
 msgid "Mine"
 msgstr "Meine"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:730
-#: web/src/lib/features/projects/ProjectTimer.svelte:731
+#: web/src/lib/features/projects/ProjectTimer.svelte:736
+#: web/src/lib/features/projects/ProjectTimer.svelte:737
 msgid "Minutes"
 msgstr "Minuten"
 
@@ -3213,7 +3217,7 @@ msgstr "Minuten"
 msgid "Missing in the file"
 msgstr "Fehlten in der Datei"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:494
+#: web/src/lib/features/admin/AdminAudit.svelte:493
 msgid "Missing media files were added"
 msgstr "Fehlende Mediendateien wurden hinzugefügt"
 
@@ -3222,7 +3226,7 @@ msgid "Mooorning!"
 msgstr "Guten Morgen, Sonnenschein!"
 
 #: web/src/lib/components/AuthFooter.svelte:15
-#: web/src/routes/+layout.svelte:349 web/src/routes/+layout.svelte:462
+#: web/src/routes/+layout.svelte:359 web/src/routes/+layout.svelte:472
 #: web/src/routes/more/+page.svelte:13 web/src/routes/more/+page.svelte:19
 msgid "More"
 msgstr "Mehr"
@@ -3231,27 +3235,27 @@ msgstr "Mehr"
 msgid "More about your data is in the"
 msgstr "Mehr zu deinen Daten steht in der"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1218
-#: web/src/lib/features/yarns/YarnDetail.svelte:598
+#: web/src/lib/features/projects/ProjectReader.svelte:1207
+#: web/src/lib/features/yarns/YarnDetail.svelte:578
 msgid "More actions"
 msgstr "Weitere Aktionen"
 
-#: web/src/lib/features/history/HistorySection.svelte:384
+#: web/src/lib/features/history/HistorySection.svelte:382
 msgid "More changes could not be loaded."
 msgstr "Weitere Änderungen konnten nicht geladen werden."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:204
-#: web/src/lib/features/yarns/YarnLibrary.svelte:141
+#: web/src/lib/features/projects/ProjectLibrary.svelte:182
+#: web/src/lib/features/yarns/YarnLibrary.svelte:118
 msgid "More filters"
 msgstr "Weitere Filter"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:766
-#: web/src/lib/features/admin/AdminUsers.svelte:775
+#: web/src/lib/features/admin/AdminUsers.svelte:764
+#: web/src/lib/features/admin/AdminUsers.svelte:773
 #, python-brace-format
 msgid "More for {email}"
 msgstr "Mehr für {email}"
 
-#: web/src/routes/+layout.svelte:350 web/src/routes/more/+page.svelte:84
+#: web/src/routes/+layout.svelte:360 web/src/routes/more/+page.svelte:84
 msgid "More navigation"
 msgstr "Weitere Seiten"
 
@@ -3259,15 +3263,15 @@ msgstr "Weitere Seiten"
 msgid "More pages"
 msgstr "Weitere Seiten"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2160
+#: web/src/lib/features/projects/ProjectEditor.svelte:2152
 msgid "More project details"
 msgstr "Weitere Projektdetails"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1158
+#: web/src/lib/features/yarns/YarnForm.svelte:1164
 msgid "More yarn details"
 msgstr "Weitere Garndetails"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2178
+#: web/src/lib/features/projects/ProjectEditor.svelte:2170
 msgid "More yarn from my stash"
 msgstr "Weitere Garne aus meinem Vorrat"
 
@@ -3312,8 +3316,8 @@ msgstr "In den Papierkorb verschoben."
 msgid "Moved to trash"
 msgstr "In den Papierkorb verschoben"
 
-#: web/src/lib/nav-items.ts:30 web/src/routes/activity/+page.svelte:11
-#: web/src/routes/activity/+page.svelte:18 web/src/routes/more/+page.svelte:54
+#: web/src/lib/nav-items.ts:30 web/src/routes/activity/+page.svelte:12
+#: web/src/routes/activity/+page.svelte:19 web/src/routes/more/+page.svelte:54
 msgid "My activity"
 msgstr "Meine Aktivität"
 
@@ -3321,7 +3325,7 @@ msgstr "Meine Aktivität"
 msgid "N/A"
 msgstr "n. v."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1577
+#: web/src/lib/features/account/AccountSettings.svelte:1580
 msgid "Never used"
 msgstr "Nie verwendet"
 
@@ -3329,17 +3333,17 @@ msgstr "Nie verwendet"
 msgid "Never used to sign in"
 msgstr "Noch nie zur Anmeldung verwendet"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1707
+#: web/src/lib/features/account/AccountSettings.svelte:1711
 msgid "New API token"
 msgstr "Neues API-Token"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:911
+#: web/src/lib/features/admin/AdminUsers.svelte:909
 msgid "New accounts are members unless you choose administrator access."
 msgstr ""
 "Neue Konten sind Mitglieder, sofern du ihnen keine Administratorrechte "
 "gibst."
 
-#: web/src/lib/features/categories/CategoryManager.svelte:256
+#: web/src/lib/features/categories/CategoryManager.svelte:263
 #: web/src/lib/features/categories/CategorySelect.svelte:88
 #: web/src/lib/features/categories/CategorySelect.svelte:89
 msgid "New category"
@@ -3349,21 +3353,21 @@ msgstr "Neue Kategorie"
 msgid "New category…"
 msgstr "Neue Kategorie…"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1376
+#: web/src/lib/features/account/AccountSettings.svelte:1378
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: web/src/lib/features/home/ContinueCarousel.svelte:222
+#: web/src/lib/features/home/ContinueCarousel.svelte:224
 #: web/src/lib/features/projects/ProjectEditor.svelte:1604
 #: web/src/lib/features/projects/ProjectEditor.svelte:1614
-#: web/src/lib/features/projects/ProjectLibrary.svelte:308
-#: web/src/lib/features/projects/ProjectLibrary.svelte:475
-#: web/src/lib/features/yarns/YarnForm.svelte:937
+#: web/src/lib/features/projects/ProjectLibrary.svelte:289
+#: web/src/lib/features/projects/ProjectLibrary.svelte:480
+#: web/src/lib/features/yarns/YarnForm.svelte:941
 #: web/src/lib/palette/entries.ts:150 web/src/routes/create/+page.svelte:22
 msgid "New project"
 msgstr "Neues Projekt"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1126
+#: web/src/lib/features/admin/AdminUsers.svelte:1130
 msgid "New temporary password"
 msgstr "Neues temporäres Passwort"
 
@@ -3371,7 +3375,7 @@ msgstr "Neues temporäres Passwort"
 msgid "New to Stricknani?"
 msgstr "Neu bei Stricknani?"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1478
+#: web/src/lib/features/account/AccountSettings.svelte:1481
 msgid "New token"
 msgstr "Neues Token"
 
@@ -3379,16 +3383,16 @@ msgstr "Neues Token"
 msgid "New version ready"
 msgstr "Neue Version bereit"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1729
+#: web/src/lib/features/projects/ProjectEditor.svelte:1730
 #: web/src/lib/features/yarns/YarnForm.svelte:837
-#: web/src/lib/features/yarns/YarnLibrary.svelte:361
+#: web/src/lib/features/yarns/YarnLibrary.svelte:352
 #: web/src/lib/palette/entries.ts:158 web/src/routes/create/+page.svelte:32
 msgid "New yarn"
 msgstr "Neues Garn"
 
-#: web/src/lib/components/PhotoStrip.svelte:146
-#: web/src/lib/features/projects/ProjectLibrary.svelte:467
-#: web/src/lib/features/yarns/YarnLibrary.svelte:353
+#: web/src/lib/components/PhotoStrip.svelte:151
+#: web/src/lib/features/projects/ProjectLibrary.svelte:472
+#: web/src/lib/features/yarns/YarnLibrary.svelte:344
 msgid "Next"
 msgstr "Weiter"
 
@@ -3396,8 +3400,8 @@ msgstr "Weiter"
 msgid "Next image"
 msgstr "Nächstes Bild"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:645
-#: web/src/lib/features/admin/AdminUsers.svelte:892
+#: web/src/lib/features/admin/AdminAudit.svelte:643
+#: web/src/lib/features/admin/AdminUsers.svelte:890
 msgid "Next page"
 msgstr "Nächste Seite"
 
@@ -3409,7 +3413,7 @@ msgstr "Nächstes Projekt"
 msgid "Nightly"
 msgstr "Nächtlich"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1559
+#: web/src/lib/features/account/AccountSettings.svelte:1562
 msgid "No API tokens yet. Create one when an app needs access."
 msgstr "Noch keine API-Tokens. Erstelle eines, wenn eine App Zugriff benötigt."
 
@@ -3432,7 +3436,7 @@ msgstr ""
 "Melde dich mit deinem Passwort an und verknüpfe {name} dann in deinen "
 "Kontoeinstellungen."
 
-#: web/src/lib/features/admin/AdminAudit.svelte:452
+#: web/src/lib/features/admin/AdminAudit.svelte:451
 msgid "No audit events match these filters."
 msgstr "Keine Audit-Ereignisse entsprechen diesen Filtern."
 
@@ -3440,7 +3444,7 @@ msgstr "Keine Audit-Ereignisse entsprechen diesen Filtern."
 msgid "No backups found."
 msgstr "Keine Backups gefunden."
 
-#: web/src/lib/features/categories/CategoryManager.svelte:290
+#: web/src/lib/features/categories/CategoryManager.svelte:297
 msgid "No categories yet."
 msgstr "Noch keine Kategorien."
 
@@ -3448,11 +3452,11 @@ msgstr "Noch keine Kategorien."
 msgid "No category"
 msgstr "Keine Kategorie"
 
-#: web/src/lib/features/admin/DiffPanel.svelte:224
+#: web/src/lib/features/admin/DiffPanel.svelte:225
 msgid "No change snapshot was recorded for this event."
 msgstr "Für dieses Ereignis wurde kein Änderungsstand gespeichert."
 
-#: web/src/lib/features/admin/DiffPanel.svelte:230
+#: web/src/lib/features/admin/DiffPanel.svelte:231
 #: web/src/lib/features/history/HistoryEventDetail.svelte:44
 msgid "No changes are available for this event."
 msgstr "Für dieses Ereignis sind keine Änderungen verfügbar."
@@ -3483,7 +3487,7 @@ msgstr "Es sind noch keine Anmeldungen verknüpft."
 msgid "No need, you are already a developer."
 msgstr "Nicht nötig, du bist bereits Entwickler."
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:155
+#: web/src/lib/features/sharing/PeoplePicker.svelte:157
 msgid "No one matches that search."
 msgstr "Niemand passt zu dieser Suche."
 
@@ -3491,7 +3495,7 @@ msgstr "Niemand passt zu dieser Suche."
 msgid "No passkeys yet."
 msgstr "Noch keine Passkeys."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1033
+#: web/src/lib/features/projects/ProjectReader.svelte:1018
 msgid "No pattern description yet."
 msgstr "Noch keine Beschreibung der Anleitung."
 
@@ -3499,16 +3503,16 @@ msgstr "Noch keine Beschreibung der Anleitung."
 msgid "No photos yet."
 msgstr "Noch keine Fotos."
 
-#: web/src/lib/features/home/ContinueCarousel.svelte:216
+#: web/src/lib/features/home/ContinueCarousel.svelte:218
 msgid "No projects in progress."
 msgstr "Gerade ist kein Projekt in Arbeit."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:413
+#: web/src/lib/features/projects/ProjectLibrary.svelte:418
 msgid "No projects match those filters."
 msgstr "Keine Projekte passen zu diesen Filtern."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:555
-#: web/src/lib/features/yarns/YarnDetail.svelte:564
+#: web/src/lib/features/yarns/YarnDetail.svelte:537
+#: web/src/lib/features/yarns/YarnDetail.svelte:546
 msgid "No projects use this yarn yet."
 msgstr "Noch keine Projekte verwenden dieses Garn."
 
@@ -3529,8 +3533,8 @@ msgstr ""
 "Betreiberin oder dem Betreiber, der Hosting-Umgebung, dem Netzwerk, den "
 "Integrationen und den für den Zugriff verwendeten Geräten ab."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2452
-#: web/src/lib/features/projects/ProjectReader.svelte:1145
+#: web/src/lib/features/projects/ProjectEditor.svelte:2440
+#: web/src/lib/features/projects/ProjectReader.svelte:1135
 msgid "No steps have been added yet."
 msgstr "Es wurden noch keine Schritte hinzugefügt."
 
@@ -3538,7 +3542,7 @@ msgstr "Es wurden noch keine Schritte hinzugefügt."
 msgid "No text was found in this photo."
 msgstr "In diesem Foto wurde kein Text gefunden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:867
+#: web/src/lib/features/admin/AdminUsers.svelte:865
 msgid "No user accounts were found."
 msgstr "Es wurden keine Benutzerkonten gefunden."
 
@@ -3551,74 +3555,74 @@ msgstr "Mit diesem Projekt ist noch kein Garn verknüpft."
 msgid "No yarn matches that search."
 msgstr "Kein Garn passt zu dieser Suche."
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:299
+#: web/src/lib/features/yarns/YarnLibrary.svelte:290
 msgid "No yarn matches those filters."
 msgstr "Kein Garn passt zu diesen Filtern."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2628
+#: web/src/lib/features/projects/ProjectEditor.svelte:2620
 msgid "Not now"
 msgstr "Jetzt nicht"
 
-#: web/src/lib/features/admin/AdminResource.svelte:439
-#: web/src/lib/features/admin/AdminResource.svelte:443
-#: web/src/lib/features/admin/AdminResource.svelte:447
-#: web/src/lib/features/admin/AdminResource.svelte:451
-#: web/src/lib/features/admin/AdminResource.svelte:614
-#: web/src/lib/features/admin/AdminResource.svelte:618
-#: web/src/lib/features/admin/AdminResource.svelte:622
-#: web/src/lib/features/admin/AdminResource.svelte:626
-#: web/src/lib/features/admin/AdminResource.svelte:630
-#: web/src/lib/features/admin/AdminResource.svelte:634
-#: web/src/lib/features/admin/AdminResource.svelte:640
-#: web/src/lib/features/admin/AdminResource.svelte:649
+#: web/src/lib/features/admin/AdminResource.svelte:436
+#: web/src/lib/features/admin/AdminResource.svelte:440
+#: web/src/lib/features/admin/AdminResource.svelte:444
+#: web/src/lib/features/admin/AdminResource.svelte:448
+#: web/src/lib/features/admin/AdminResource.svelte:615
+#: web/src/lib/features/admin/AdminResource.svelte:619
+#: web/src/lib/features/admin/AdminResource.svelte:623
+#: web/src/lib/features/admin/AdminResource.svelte:627
+#: web/src/lib/features/admin/AdminResource.svelte:631
+#: web/src/lib/features/admin/AdminResource.svelte:635
+#: web/src/lib/features/admin/AdminResource.svelte:641
+#: web/src/lib/features/admin/AdminResource.svelte:650
 #: web/src/lib/features/history/change-format.ts:18
 msgid "Not provided"
 msgstr "Nicht angegeben"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:971
+#: web/src/lib/features/projects/ProjectReader.svelte:956
 msgid "Not recorded"
 msgstr "Nicht angegeben"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:47
-#: web/src/lib/features/admin/AdminResource.svelte:495
-#: web/src/lib/features/admin/AdminResource.svelte:692
+#: web/src/lib/features/admin/AdminResource.svelte:492
+#: web/src/lib/features/admin/AdminResource.svelte:693
 #: web/src/lib/features/history/change-format.ts:128
 #: web/src/lib/features/history/change-format.ts:153
-#: web/src/lib/features/projects/ProjectEditor.svelte:2247
-#: web/src/lib/features/projects/ProjectReader.svelte:1039
-#: web/src/lib/features/projects/ProjectReader.svelte:1057
-#: web/src/lib/features/yarns/YarnDetail.svelte:502
-#: web/src/lib/features/yarns/YarnDetail.svelte:519
-#: web/src/lib/features/yarns/YarnForm.svelte:1278
+#: web/src/lib/features/projects/ProjectEditor.svelte:2234
+#: web/src/lib/features/projects/ProjectReader.svelte:1024
+#: web/src/lib/features/projects/ProjectReader.svelte:1042
+#: web/src/lib/features/yarns/YarnDetail.svelte:484
+#: web/src/lib/features/yarns/YarnDetail.svelte:501
+#: web/src/lib/features/yarns/YarnForm.svelte:1279
 msgid "Notes"
 msgstr "Notizen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1048
-#: web/src/lib/features/yarns/YarnDetail.svelte:510
+#: web/src/lib/features/projects/ProjectReader.svelte:1033
+#: web/src/lib/features/yarns/YarnDetail.svelte:492
 msgid "Notes moved down"
 msgstr "Notizen nach unten verschoben"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1045
-#: web/src/lib/features/yarns/YarnDetail.svelte:507
+#: web/src/lib/features/projects/ProjectReader.svelte:1030
+#: web/src/lib/features/yarns/YarnDetail.svelte:489
 msgid "Notes moved to the left"
 msgstr "Notizen nach links verschoben"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1046
-#: web/src/lib/features/yarns/YarnDetail.svelte:508
+#: web/src/lib/features/projects/ProjectReader.svelte:1031
+#: web/src/lib/features/yarns/YarnDetail.svelte:490
 msgid "Notes moved to the right"
 msgstr "Notizen nach rechts verschoben"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1047
-#: web/src/lib/features/yarns/YarnDetail.svelte:509
+#: web/src/lib/features/projects/ProjectReader.svelte:1032
+#: web/src/lib/features/yarns/YarnDetail.svelte:491
 msgid "Notes moved up"
 msgstr "Notizen nach oben verschoben"
 
-#: web/src/lib/components/CommandPalette.svelte:382
+#: web/src/lib/components/CommandPalette.svelte:406
 msgid "Nothing matches"
 msgstr "Nichts gefunden"
 
-#: web/src/lib/features/home/ContinueCarousel.svelte:215
-#: web/src/lib/features/projects/ProjectLibrary.svelte:419
+#: web/src/lib/features/home/ContinueCarousel.svelte:217
+#: web/src/lib/features/projects/ProjectLibrary.svelte:424
 msgid "Nothing on the needles yet"
 msgstr "Noch nichts auf den Nadeln"
 
@@ -3647,7 +3651,7 @@ msgstr "Jetzt"
 msgid "Numbered list"
 msgstr "Nummerierte Liste"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:803
+#: web/src/lib/features/projects/ProjectTimer.svelte:817
 msgid "Off"
 msgstr "Aus"
 
@@ -3691,7 +3695,7 @@ msgstr ""
 msgid "On {user}'s account"
 msgstr "Auf dem Konto von {user}"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1684
+#: web/src/lib/features/account/AccountSettings.svelte:1688
 msgid "One-time display"
 msgstr "Einmalige Anzeige"
 
@@ -3699,7 +3703,7 @@ msgstr "Einmalige Anzeige"
 msgid "Ongoing projects could not be loaded."
 msgstr "Laufende Projekte konnten nicht geladen werden."
 
-#: web/src/lib/features/trash/TrashManager.svelte:414
+#: web/src/lib/features/trash/TrashManager.svelte:421
 msgid "Only the owner or an administrator can restore this."
 msgstr "Nur der Besitzer oder ein Administrator kann das wiederherstellen."
 
@@ -3709,10 +3713,10 @@ msgstr ""
 "Öffne in der Web-App das Konto oder in der Android-App den Konto-"
 "Bildschirm."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:892
-#: web/src/lib/features/projects/ProjectReader.svelte:900
-#: web/src/lib/features/yarns/YarnDetail.svelte:459
-#: web/src/lib/features/yarns/YarnDetail.svelte:467
+#: web/src/lib/features/projects/ProjectReader.svelte:877
+#: web/src/lib/features/projects/ProjectReader.svelte:885
+#: web/src/lib/features/yarns/YarnDetail.svelte:441
+#: web/src/lib/features/yarns/YarnDetail.svelte:449
 msgid "Open archived copy"
 msgstr "Archivierte Kopie öffnen"
 
@@ -3725,8 +3729,8 @@ msgstr "Commit auf GitHub öffnen"
 msgid "Open file"
 msgstr "Datei öffnen"
 
-#: web/src/lib/features/admin/AdminResource.svelte:564
-#: web/src/lib/features/admin/AdminResource.svelte:733
+#: web/src/lib/features/admin/AdminResource.svelte:565
+#: web/src/lib/features/admin/AdminResource.svelte:738
 msgid "Open full image"
 msgstr "Bild in voller Größe öffnen"
 
@@ -3742,15 +3746,15 @@ msgstr "Link öffnen"
 msgid "Open on this phone"
 msgstr "Auf diesem Handy öffnen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:891
+#: web/src/lib/features/projects/ProjectReader.svelte:876
 msgid "Open original pattern"
 msgstr "Originalanleitung öffnen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1419
+#: web/src/lib/features/projects/ProjectReader.svelte:1372
 msgid "Open project photo"
 msgstr "Projektfoto öffnen"
 
-#: web/src/lib/features/auth/SignupForm.svelte:167
+#: web/src/lib/features/auth/SignupForm.svelte:168
 #: web/src/routes/login/+page.svelte:15
 msgid "Open projects"
 msgstr "Projekte öffnen"
@@ -3759,7 +3763,7 @@ msgstr "Projekte öffnen"
 msgid "Open server commit on GitHub"
 msgstr "Server-Commit auf GitHub öffnen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1108
+#: web/src/lib/features/projects/ProjectReader.svelte:1093
 msgid "Open step photo"
 msgstr "Schrittfoto öffnen"
 
@@ -3776,7 +3780,7 @@ msgstr "Papierkorb öffnen"
 msgid "Open yarn"
 msgstr "Garn öffnen"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:458
+#: web/src/lib/features/yarns/YarnDetail.svelte:440
 msgid "Open yarn source"
 msgstr "Garnquelle öffnen"
 
@@ -3785,11 +3789,11 @@ msgstr "Garnquelle öffnen"
 msgid "Open your project library to continue."
 msgstr "Öffne deine Projektübersicht, um weiterzumachen."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:826
+#: web/src/lib/features/projects/ProjectReader.svelte:829
 msgid "Opening your pattern…"
 msgstr "Deine Anleitung wird geöffnet …"
 
-#: web/src/routes/+layout.svelte:283
+#: web/src/routes/+layout.svelte:293
 msgid "Opening your workspace…"
 msgstr "Dein Arbeitsbereich wird geöffnet …"
 
@@ -3831,8 +3835,8 @@ msgstr "Ordne Projekte mit eigenen Kategorien."
 msgid "Organize projects with your own category labels."
 msgstr "Ordne Projekte mit eigenen Kategorien."
 
-#: web/src/lib/features/admin/AdminResource.svelte:512
-#: web/src/lib/features/admin/AdminResource.svelte:701
+#: web/src/lib/features/admin/AdminResource.svelte:511
+#: web/src/lib/features/admin/AdminResource.svelte:704
 msgid "Original source"
 msgstr "Originalquelle"
 
@@ -3846,17 +3850,19 @@ msgstr "Link zur Originalquelle"
 msgid "Owned by {name}"
 msgstr "Gehört {name}"
 
-#: web/src/lib/features/admin/AdminResource.svelte:405
-#: web/src/lib/features/projects/ProjectLibrary.svelte:203
+#: web/src/lib/features/admin/AdminResource.svelte:402
+#: web/src/lib/features/projects/ProjectLibrary.svelte:181
+#: web/src/lib/features/projects/ProjectLibrary.svelte:314
 #: web/src/lib/features/sharing/ShareDialog.svelte:265
-#: web/src/lib/features/yarns/YarnLibrary.svelte:140
+#: web/src/lib/features/yarns/YarnLibrary.svelte:117
+#: web/src/lib/features/yarns/YarnLibrary.svelte:234
 msgid "Owner"
 msgstr "Eigentümer"
 
 #: web/src/lib/features/admin/AuditLifecycle.svelte:95
-#: web/src/lib/features/history/HistorySection.svelte:347
-#: web/src/lib/features/projects/ProjectReader.svelte:1178
-#: web/src/lib/features/trash/TrashManager.svelte:372
+#: web/src/lib/features/history/HistorySection.svelte:345
+#: web/src/lib/features/projects/ProjectReader.svelte:1166
+#: web/src/lib/features/trash/TrashManager.svelte:378
 #: web/src/lib/features/trash/trash-state.ts:113
 #, python-brace-format
 msgid "Owner: {name}"
@@ -3878,7 +3884,7 @@ msgstr ""
 msgid "Ownership transferred"
 msgstr "Besitz übertragen"
 
-#: web/src/lib/features/imports/AssetChoices.svelte:47
+#: web/src/lib/features/imports/AssetChoices.svelte:46
 msgid "PDF"
 msgstr "PDF"
 
@@ -3886,14 +3892,14 @@ msgstr "PDF"
 msgid "PDF link not attached"
 msgstr "PDF-Link nicht angehängt"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:636
-#: web/src/lib/features/admin/AdminUsers.svelte:884
-#: web/src/lib/features/projects/ProjectLibrary.svelte:460
-#: web/src/lib/features/yarns/YarnLibrary.svelte:346
+#: web/src/lib/features/admin/AdminAudit.svelte:634
+#: web/src/lib/features/admin/AdminUsers.svelte:882
+#: web/src/lib/features/projects/ProjectLibrary.svelte:465
+#: web/src/lib/features/yarns/YarnLibrary.svelte:337
 msgid "Page"
 msgstr "Seite"
 
-#: web/src/lib/components/CommandPalette.svelte:115
+#: web/src/lib/components/CommandPalette.svelte:118
 msgid "Pages"
 msgstr "Seiten"
 
@@ -3980,7 +3986,7 @@ msgstr "Text einfügen"
 msgid "Paste text to preview."
 msgstr "Füge Text für die Vorschau ein."
 
-#: web/src/lib/components/SelfHostCard.svelte:51
+#: web/src/lib/components/SelfHostCard.svelte:53
 msgid "Paste this into Claude Code, Codex or opencode. The prompt is in English."
 msgstr ""
 "Füge das in Claude Code, Codex oder opencode ein. Der Prompt ist auf "
@@ -3991,9 +3997,9 @@ msgid "Pasted text"
 msgstr "Eingefügter Text"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:42
-#: web/src/lib/features/projects/ProjectEditor.svelte:2219
-#: web/src/lib/features/projects/ProjectEditor.svelte:2231
-#: web/src/lib/features/projects/ProjectReader.svelte:1024
+#: web/src/lib/features/projects/ProjectEditor.svelte:2208
+#: web/src/lib/features/projects/ProjectEditor.svelte:2221
+#: web/src/lib/features/projects/ProjectReader.svelte:1009
 msgid "Pattern"
 msgstr "Anleitung"
 
@@ -4009,15 +4015,15 @@ msgstr "Anleitung Maschenprobe (pro 10cm)"
 msgid "Pattern page URL"
 msgstr "URL der Anleitungsseite"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:886
+#: web/src/lib/features/projects/ProjectReader.svelte:871
 msgid "Pattern source"
 msgstr "Anleitungsquelle"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2114
+#: web/src/lib/features/projects/ProjectEditor.svelte:2109
 msgid "Pattern source URL"
 msgstr "Quelladresse der Anleitung"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2259
+#: web/src/lib/features/projects/ProjectEditor.svelte:2246
 msgid "Pattern steps"
 msgstr "Anleitungsschritte"
 
@@ -4025,7 +4031,7 @@ msgstr "Anleitungsschritte"
 msgid "Pattern text or instructions"
 msgstr "Anleitungstext oder Strickanweisungen"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:126
+#: web/src/lib/features/sharing/PeoplePicker.svelte:128
 msgid "People"
 msgstr "Personen"
 
@@ -4043,7 +4049,7 @@ msgstr ""
 "Personen, mit denen du das teilst, sehen auch die verknüpften Garne, nur "
 "lesend."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1615
+#: web/src/lib/features/account/AccountSettings.svelte:1619
 msgid ""
 "Permanently delete your account and everything in it. You will be asked "
 "to confirm it is you first."
@@ -4105,12 +4111,12 @@ msgstr "Foto hochgeladen."
 msgid "Photo {position} of {total}"
 msgstr "Foto {position} von {total}"
 
-#: web/src/lib/features/admin/AdminResource.svelte:717
-#: web/src/lib/features/projects/ProjectEditor.svelte:1901
-#: web/src/lib/features/projects/ProjectReader.svelte:1418
-#: web/src/lib/features/yarns/YarnDetail.svelte:751
-#: web/src/lib/features/yarns/YarnForm.svelte:1070
-#: web/src/lib/features/yarns/YarnForm.svelte:1111
+#: web/src/lib/features/admin/AdminResource.svelte:722
+#: web/src/lib/features/projects/ProjectEditor.svelte:1899
+#: web/src/lib/features/projects/ProjectReader.svelte:1371
+#: web/src/lib/features/yarns/YarnDetail.svelte:695
+#: web/src/lib/features/yarns/YarnForm.svelte:1076
+#: web/src/lib/features/yarns/YarnForm.svelte:1117
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:262
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:303
 msgid "Photos"
@@ -4120,11 +4126,11 @@ msgstr "Fotos"
 msgid "Photos and files"
 msgstr "Fotos und Dateien"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1974
+#: web/src/lib/features/projects/ProjectEditor.svelte:1972
 msgid "Photos of a step are added in that step further down."
 msgstr "Fotos zu einem Schritt fügst du unten im jeweiligen Schritt hinzu."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1114
+#: web/src/lib/features/yarns/YarnForm.svelte:1120
 msgid "Photos to add"
 msgstr "Fotos zum Hinzufügen"
 
@@ -4161,8 +4167,8 @@ msgstr ""
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1340
-#: web/src/lib/features/projects/ProjectReader.svelte:1364
+#: web/src/lib/features/projects/ProjectReader.svelte:1293
+#: web/src/lib/features/projects/ProjectReader.svelte:1317
 msgid "Preparing full-resolution photos…"
 msgstr "Fotos in voller Auflösung werden vorbereitet…"
 
@@ -4174,9 +4180,9 @@ msgstr "Deine Prüfung wird vorbereitet"
 msgid "Preparing…"
 msgstr "Wird vorbereitet …"
 
-#: web/src/lib/components/PhotoStrip.svelte:137
-#: web/src/lib/features/projects/ProjectLibrary.svelte:458
-#: web/src/lib/features/yarns/YarnLibrary.svelte:344
+#: web/src/lib/components/PhotoStrip.svelte:142
+#: web/src/lib/features/projects/ProjectLibrary.svelte:463
+#: web/src/lib/features/yarns/YarnLibrary.svelte:335
 msgid "Previous"
 msgstr "Zurück"
 
@@ -4184,8 +4190,8 @@ msgstr "Zurück"
 msgid "Previous image"
 msgstr "Vorheriges Bild"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:634
-#: web/src/lib/features/admin/AdminUsers.svelte:882
+#: web/src/lib/features/admin/AdminAudit.svelte:632
+#: web/src/lib/features/admin/AdminUsers.svelte:880
 msgid "Previous page"
 msgstr "Vorherige Seite"
 
@@ -4193,15 +4199,15 @@ msgstr "Vorherige Seite"
 msgid "Previous project"
 msgstr "Vorheriges Projekt"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2154
+#: web/src/lib/features/projects/ProjectEditor.svelte:2146
 msgid "Previous yarn note"
 msgstr "Bisherige Garnnotiz"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1341
+#: web/src/lib/features/projects/ProjectReader.svelte:1294
 msgid "Print pattern"
 msgstr "Anleitung drucken"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:681
+#: web/src/lib/features/yarns/YarnDetail.svelte:625
 msgid "Print yarn"
 msgstr "Garn drucken"
 
@@ -4257,15 +4263,15 @@ msgstr ""
 "Instanz deaktivieren."
 
 #: web/src/lib/features/admin/AdminAudit.svelte:280
-#: web/src/lib/features/admin/AdminAudit.svelte:373
-#: web/src/lib/features/admin/AdminResource.svelte:236
+#: web/src/lib/features/admin/AdminAudit.svelte:372
+#: web/src/lib/features/admin/AdminResource.svelte:237
 #: web/src/lib/features/admin/DiffPanel.svelte:94
 #: web/src/lib/features/trash/trash-kinds.ts:43
 #: web/src/routes/share/+page.svelte:74
 msgid "Project"
 msgstr "Projekt"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1261
+#: web/src/lib/features/projects/ProjectReader.svelte:1214
 msgid "Project actions"
 msgstr "Projektaktionen"
 
@@ -4273,7 +4279,7 @@ msgstr "Projektaktionen"
 msgid "Project changes saved."
 msgstr "Projektänderungen gespeichert."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1931
+#: web/src/lib/features/projects/ProjectEditor.svelte:1929
 msgid "Project cover"
 msgstr "Projekt-Titelbild"
 
@@ -4286,9 +4292,9 @@ msgid "Project detail cards"
 msgstr "Projekt-Detailkarten"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:40
-#: web/src/lib/features/admin/AdminResource.svelte:435
-#: web/src/lib/features/projects/ProjectEditor.svelte:2048
-#: web/src/lib/features/projects/ProjectReader.svelte:864
+#: web/src/lib/features/admin/AdminResource.svelte:432
+#: web/src/lib/features/projects/ProjectEditor.svelte:2042
+#: web/src/lib/features/projects/ProjectReader.svelte:867
 msgid "Project details"
 msgstr "Projektdetails"
 
@@ -4297,8 +4303,8 @@ msgid "Project image viewer"
 msgstr "Projektbildansicht"
 
 #: web/src/lib/components/StatusBadge.svelte:22
-#: web/src/lib/features/projects/ProjectEditor.svelte:2056
-#: web/src/lib/features/projects/ProjectLibrary.svelte:70
+#: web/src/lib/features/projects/ProjectEditor.svelte:2050
+#: web/src/lib/features/projects/ProjectLibrary.svelte:103
 #: web/src/lib/search-suggestions.ts:91
 msgid "Project in progress"
 msgstr "In Arbeit"
@@ -4309,30 +4315,30 @@ msgid "Project media updated."
 msgstr "Projektmedien aktualisiert."
 
 #: web/src/lib/features/history/change-format.ts:121
-#: web/src/lib/features/projects/ProjectEditor.svelte:1745
+#: web/src/lib/features/projects/ProjectEditor.svelte:1746
 msgid "Project name"
 msgstr "Projektname"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:451
+#: web/src/lib/features/projects/ProjectLibrary.svelte:456
 msgid "Project pages"
 msgstr "Projektseiten"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:242
-#: web/src/lib/features/projects/ProjectEditor.svelte:1932
-#: web/src/lib/features/projects/ProjectEditor.svelte:1950
-#: web/src/lib/features/projects/ProjectEditor.svelte:1954
-#: web/src/lib/features/projects/ProjectEditor.svelte:1955
-#: web/src/lib/features/projects/ProjectEditor.svelte:2537
+#: web/src/lib/features/projects/ProjectEditor.svelte:1930
+#: web/src/lib/features/projects/ProjectEditor.svelte:1948
+#: web/src/lib/features/projects/ProjectEditor.svelte:1952
+#: web/src/lib/features/projects/ProjectEditor.svelte:1953
+#: web/src/lib/features/projects/ProjectEditor.svelte:2529
 msgid "Project photo"
 msgstr "Projektfoto"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1778
-#: web/src/lib/features/projects/ProjectEditor.svelte:1827
-#: web/src/lib/features/projects/ProjectEditor.svelte:1857
+#: web/src/lib/features/projects/ProjectEditor.svelte:1776
+#: web/src/lib/features/projects/ProjectEditor.svelte:1825
+#: web/src/lib/features/projects/ProjectEditor.svelte:1855
 msgid "Project photos and files"
 msgstr "Projektfotos und Dateien"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1166
+#: web/src/lib/features/projects/ProjectReader.svelte:1154
 msgid "Project tags"
 msgstr "Projekt-Schlagwörter"
 
@@ -4345,7 +4351,7 @@ msgstr "Der Projekttimer läuft noch"
 msgid "Project timers"
 msgstr "Projekt-Timer"
 
-#: web/src/lib/features/categories/CategoryManager.svelte:388
+#: web/src/lib/features/categories/CategoryManager.svelte:395
 msgid "Projects that use this category will no longer show it."
 msgstr "Projekte, die diese Kategorie verwenden, zeigen sie danach nicht mehr an."
 
@@ -4392,7 +4398,7 @@ msgstr "Fragen zur Software selbst sind willkommen im"
 msgid "Queued"
 msgstr "Wartet"
 
-#: web/src/lib/features/media/PhotoEditor.svelte:426
+#: web/src/lib/features/media/PhotoEditor.svelte:432
 msgid "Read aloud by screen readers and shown when the photo cannot load."
 msgstr ""
 "Wird von Screenreadern vorgelesen und angezeigt, wenn das Foto nicht "
@@ -4402,8 +4408,8 @@ msgstr ""
 msgid "Read the code, follow along or contribute."
 msgstr "Lies den Code, verfolge die Entwicklung oder arbeite mit."
 
-#: web/src/lib/features/admin/AdminResource.svelte:366
-#: web/src/lib/features/projects/ProjectReader.svelte:1174
+#: web/src/lib/features/admin/AdminResource.svelte:362
+#: web/src/lib/features/projects/ProjectReader.svelte:1162
 msgid "Read-only view"
 msgstr "Nur-Lesen-Ansicht"
 
@@ -4428,7 +4434,7 @@ msgid "Ready when you are"
 msgstr "Bereit, wenn du es bist"
 
 #: web/src/lib/features/home/ActivityFeed.svelte:145
-#: web/src/lib/features/home/ActivityFeed.svelte:251
+#: web/src/lib/features/home/ActivityFeed.svelte:255
 msgid "Recent activity could not be loaded."
 msgstr "Die letzte Aktivität konnte nicht geladen werden."
 
@@ -4445,13 +4451,13 @@ msgstr "Letzte Änderungen konnten nicht geladen werden."
 msgid "Recent changes to your projects and yarns."
 msgstr "Letzte Änderungen an deinen Projekten und Garnen."
 
-#: web/src/lib/components/CommandPalette.svelte:109
-#: web/src/lib/features/home/HomeDashboard.svelte:231
-#: web/src/lib/features/home/HomeDashboard.svelte:241
+#: web/src/lib/components/CommandPalette.svelte:112
+#: web/src/lib/features/home/HomeDashboard.svelte:224
+#: web/src/lib/features/home/HomeDashboard.svelte:234
 msgid "Recent projects"
 msgstr "Zuletzt bearbeitet"
 
-#: web/src/lib/components/CommandPalette.svelte:111
+#: web/src/lib/components/CommandPalette.svelte:114
 msgid "Recent yarns"
 msgstr "Zuletzt bearbeitete Garne"
 
@@ -4471,15 +4477,15 @@ msgstr "Text auf diesem Foto erkennen"
 msgid "Recognized text"
 msgstr "Erkannter Text"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1429
+#: web/src/lib/features/projects/ProjectReader.svelte:1382
 msgid "Recognized text from project photo"
 msgstr "Erkannter Text aus Projektfoto"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1129
+#: web/src/lib/features/projects/ProjectReader.svelte:1119
 msgid "Recognized text from step photo"
 msgstr "Erkannter Text aus Schrittbild"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:760
+#: web/src/lib/features/yarns/YarnDetail.svelte:704
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:317
 msgid "Recognized text from yarn photo"
 msgstr "Erkannter Text aus Wollfoto"
@@ -4488,10 +4494,10 @@ msgstr "Erkannter Text aus Wollfoto"
 msgid "Recognizing…"
 msgstr "Text wird erkannt…"
 
-#: web/src/lib/features/admin/AdminResource.svelte:633
+#: web/src/lib/features/admin/AdminResource.svelte:634
 #: web/src/lib/features/history/change-format.ts:150
-#: web/src/lib/features/yarns/YarnDetail.svelte:430
-#: web/src/lib/features/yarns/YarnForm.svelte:1182
+#: web/src/lib/features/yarns/YarnDetail.svelte:136
+#: web/src/lib/features/yarns/YarnForm.svelte:1188
 msgid "Recommended needles"
 msgstr "Empfohlene Nadeln"
 
@@ -4522,8 +4528,8 @@ msgstr "Neu laden"
 #: web/src/lib/features/auth/PasskeysSection.svelte:378
 #: web/src/lib/features/auth/PasskeysSection.svelte:445
 #: web/src/lib/features/media/QueuedPhotoList.svelte:54
-#: web/src/lib/features/projects/ProjectEditor.svelte:2322
-#: web/src/lib/features/projects/ProjectEditor.svelte:2594
+#: web/src/lib/features/projects/ProjectEditor.svelte:2309
+#: web/src/lib/features/projects/ProjectEditor.svelte:2586
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -4531,18 +4537,18 @@ msgstr "Entfernen"
 msgid "Remove a passkey before adding another."
 msgstr "Entferne einen Passkey, bevor du einen weiteren hinzufügst."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2015
+#: web/src/lib/features/projects/ProjectEditor.svelte:2009
 msgid "Remove attachment"
 msgstr "Anhang entfernen"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:319
-#: web/src/lib/features/yarns/YarnLibrary.svelte:241
+#: web/src/lib/features/projects/ProjectLibrary.svelte:300
+#: web/src/lib/features/yarns/YarnLibrary.svelte:221
 msgid "Remove filter"
 msgstr "Filter entfernen"
 
 #: web/src/lib/components/FavoriteButton.svelte:20
-#: web/src/lib/features/projects/ProjectReader.svelte:1277
-#: web/src/lib/features/yarns/YarnDetail.svelte:657
+#: web/src/lib/features/projects/ProjectReader.svelte:1230
+#: web/src/lib/features/yarns/YarnDetail.svelte:601
 msgid "Remove from favorites"
 msgstr "Aus Favoriten entfernen"
 
@@ -4620,7 +4626,7 @@ msgid "Removing…"
 msgstr "Wird entfernt …"
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:369
-#: web/src/lib/features/categories/CategoryManager.svelte:361
+#: web/src/lib/features/categories/CategoryManager.svelte:368
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -4637,8 +4643,8 @@ msgstr "Passphrase wiederholen"
 msgid "Replace this import review? Your edits will be lost."
 msgstr "Diese Importprüfung ersetzen? Deine Änderungen gehen verloren."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2643
-#: web/src/lib/features/yarns/YarnForm.svelte:1391
+#: web/src/lib/features/projects/ProjectEditor.svelte:2635
+#: web/src/lib/features/yarns/YarnForm.svelte:1396
 msgid "Replace your unsaved edits with the latest saved version?"
 msgstr ""
 "Deine ungespeicherten Änderungen durch die neueste gespeicherte Version "
@@ -4662,29 +4668,28 @@ msgstr ""
 msgid "Request a new archive"
 msgstr "Neue Archivierung anfordern"
 
-#: web/src/lib/features/media/PhotoEditor.svelte:409
+#: web/src/lib/features/media/PhotoEditor.svelte:415
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:835
-#: web/src/lib/features/admin/AdminUsers.svelte:1162
+#: web/src/lib/features/admin/AdminUsers.svelte:833
+#: web/src/lib/features/admin/AdminUsers.svelte:1168
 msgid "Reset password"
 msgstr "Passwort zurücksetzen"
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1253
-#: web/src/lib/features/yarns/YarnDetail.svelte:633
+#: web/src/lib/components/ReaderTextSize.svelte:48
 msgid "Reset text size"
 msgstr "Textgröße zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1112
+#: web/src/lib/features/admin/AdminUsers.svelte:1116
 msgid "Reset this password?"
 msgstr "Dieses Passwort zurücksetzen?"
 
-#: web/src/lib/features/account/DetailCardOrderSettings.svelte:192
+#: web/src/lib/features/account/DetailCardOrderSettings.svelte:193
 msgid "Reset to default order"
 msgstr "Auf Standardreihenfolge zurücksetzen"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1161
+#: web/src/lib/features/admin/AdminUsers.svelte:1167
 msgid "Resetting…"
 msgstr "Wird zurückgesetzt …"
 
@@ -4693,31 +4698,31 @@ msgstr "Wird zurückgesetzt …"
 msgid "Resource"
 msgstr "Ressource"
 
-#: web/src/lib/features/admin/AdminResource.svelte:336
-#: web/src/lib/features/admin/AdminResource.svelte:349
+#: web/src/lib/features/admin/AdminResource.svelte:332
+#: web/src/lib/features/admin/AdminResource.svelte:345
 msgid "Resource details"
 msgstr "Ressourcendetails"
 
-#: web/src/lib/features/admin/AdminResource.svelte:159
+#: web/src/lib/features/admin/AdminResource.svelte:160
 msgid "Resource details could not be loaded."
 msgstr "Ressourcendetails konnten nicht geladen werden."
 
-#: web/src/lib/features/admin/AdminResource.svelte:156
+#: web/src/lib/features/admin/AdminResource.svelte:157
 msgid "Resource not found."
 msgstr "Ressource wurde nicht gefunden."
 
-#: web/src/lib/features/admin/AdminResource.svelte:403
+#: web/src/lib/features/admin/AdminResource.svelte:400
 msgid "Resource owner"
 msgstr "Ressourceninhaber"
 
-#: web/src/lib/features/admin/DiffPanel.svelte:177
+#: web/src/lib/features/admin/DiffPanel.svelte:178
 msgid "Resource unavailable"
 msgstr "Ressource nicht verfügbar"
 
 #: web/src/lib/features/account/BackupsSection.svelte:498
 #: web/src/lib/features/account/BackupsSection.svelte:540
 #: web/src/lib/features/admin/AuditLifecycle.svelte:127
-#: web/src/lib/features/trash/TrashManager.svelte:400
+#: web/src/lib/features/trash/TrashManager.svelte:407
 #: web/src/lib/features/trash/TrashedBanner.svelte:135
 msgid "Restore"
 msgstr "Wiederherstellen"
@@ -4777,7 +4782,7 @@ msgstr "Aus dem Papierkorb wiederhergestellt"
 msgid "Restored {name}."
 msgstr "{name} wurde wiederhergestellt."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:336
+#: web/src/lib/features/admin/AdminBackups.svelte:337
 msgid "Restore…"
 msgstr "Wiederherstellen …"
 
@@ -4785,7 +4790,7 @@ msgstr "Wiederherstellen …"
 #: web/src/lib/features/account/BackupsSection.svelte:406
 #: web/src/lib/features/admin/AuditLifecycle.svelte:127
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:322
-#: web/src/lib/features/trash/TrashManager.svelte:400
+#: web/src/lib/features/trash/TrashManager.svelte:407
 #: web/src/lib/features/trash/TrashedBanner.svelte:135
 msgid "Restoring…"
 msgstr "Wird wiederhergestellt …"
@@ -4794,7 +4799,7 @@ msgstr "Wird wiederhergestellt …"
 msgid "Restoring… the server is restarting."
 msgstr "Wird wiederhergestellt … der Server startet neu."
 
-#: web/src/lib/components/CommandPalette.svelte:332
+#: web/src/lib/components/CommandPalette.svelte:342
 msgid "Results"
 msgstr "Ergebnisse"
 
@@ -4802,20 +4807,20 @@ msgstr "Ergebnisse"
 msgid "Review the project steps."
 msgstr "Überprüfe die Projektschritte."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1592
+#: web/src/lib/features/account/AccountSettings.svelte:1596
 msgid "Revoke"
 msgstr "Widerrufen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1752
+#: web/src/lib/features/account/AccountSettings.svelte:1756
 msgid "Revoke this token?"
 msgstr "Dieses Token widerrufen?"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1591
-#: web/src/lib/features/account/AccountSettings.svelte:1775
+#: web/src/lib/features/account/AccountSettings.svelte:1595
+#: web/src/lib/features/account/AccountSettings.svelte:1779
 msgid "Revoke token"
 msgstr "Token widerrufen"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1774
+#: web/src/lib/features/account/AccountSettings.svelte:1778
 msgid "Revoking…"
 msgstr "Wird widerrufen …"
 
@@ -4825,12 +4830,12 @@ msgstr "Morgähn!"
 
 #: web/src/lib/features/admin/AdminUsers.svelte:701
 #: web/src/lib/features/admin/AdminUsers.svelte:722
+#: web/src/lib/features/sharing/ShareDialog.svelte:319
 #: web/src/lib/features/sharing/ShareDialog.svelte:321
-#: web/src/lib/features/sharing/ShareDialog.svelte:323
 msgid "Role"
 msgstr "Rolle"
 
-#: web/src/lib/features/sharing/ShareDialog.svelte:277
+#: web/src/lib/features/sharing/ShareDialog.svelte:278
 #, python-brace-format
 msgid "Role of {name}"
 msgstr "Rolle von {name}"
@@ -4846,7 +4851,7 @@ msgid "Role updated for {name}."
 msgstr "Rolle von {name} geändert."
 
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:242
-#: web/src/lib/features/media/PhotoEditor.svelte:393
+#: web/src/lib/features/media/PhotoEditor.svelte:395
 msgid "Rotate left"
 msgstr "Nach links drehen"
 
@@ -4855,7 +4860,7 @@ msgid "Rotate photo"
 msgstr "Foto drehen"
 
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:250
-#: web/src/lib/features/media/PhotoEditor.svelte:401
+#: web/src/lib/features/media/PhotoEditor.svelte:405
 msgid "Rotate right"
 msgstr "Nach rechts drehen"
 
@@ -4872,19 +4877,19 @@ msgstr "Reihen zu stricken"
 msgid "Rumour has it a cat was involved."
 msgstr "Gerüchten zufolge war eine Katze beteiligt."
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:796
-#: web/src/lib/features/projects/ProjectTimer.svelte:798
+#: web/src/lib/features/projects/ProjectTimer.svelte:810
+#: web/src/lib/features/projects/ProjectTimer.svelte:812
 msgid "Running reminder"
 msgstr "Erinnerung bei laufendem Timer"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:488
+#: web/src/lib/features/admin/AdminAudit.svelte:487
 #, python-brace-format
 msgid "Safety copy: {name}"
 msgstr "Sicherheitskopie: {name}"
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:332
-#: web/src/lib/features/categories/CategoryManager.svelte:331
-#: web/src/lib/features/media/PhotoEditor.svelte:456
+#: web/src/lib/features/categories/CategoryManager.svelte:338
+#: web/src/lib/features/media/PhotoEditor.svelte:466
 msgid "Save"
 msgstr "Speichern"
 
@@ -4892,25 +4897,25 @@ msgstr "Speichern"
 msgid "Save a copy of the source in the web archive."
 msgstr "Eine Kopie der Quelle im Webarchiv speichern."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2491
+#: web/src/lib/features/projects/ProjectEditor.svelte:2479
 #: web/src/lib/features/yarns/YarnForm.svelte:185
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1679
-#: web/src/lib/features/yarns/YarnForm.svelte:996
+#: web/src/lib/features/yarns/YarnForm.svelte:1000
 msgid "Save my draft over latest"
 msgstr "Entwurf über die neueste Version speichern"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1429
+#: web/src/lib/features/account/AccountSettings.svelte:1432
 msgid "Save new password"
 msgstr "Neues Passwort speichern"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1146
+#: web/src/lib/features/yarns/YarnForm.svelte:1152
 msgid "Save this yarn first. You can add photos as soon as it has been created."
 msgstr "Speichere dieses Garn zuerst. Danach kannst du sofort Fotos hinzufügen."
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:763
+#: web/src/lib/features/projects/ProjectTimer.svelte:772
 msgid "Save time"
 msgstr "Zeit speichern"
 
@@ -4918,13 +4923,13 @@ msgstr "Zeit speichern"
 msgid "Save yarn"
 msgstr "Garn speichern"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2030
+#: web/src/lib/features/projects/ProjectEditor.svelte:2024
 msgid "Save your changes first to add attachments."
 msgstr "Speichere zuerst deine Änderungen, um Anhänge hinzuzufügen."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1913
-#: web/src/lib/features/projects/ProjectEditor.svelte:1924
-#: web/src/lib/features/projects/ProjectEditor.svelte:2394
+#: web/src/lib/features/projects/ProjectEditor.svelte:1911
+#: web/src/lib/features/projects/ProjectEditor.svelte:1922
+#: web/src/lib/features/projects/ProjectEditor.svelte:2382
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:278
 msgid "Save your changes first to add photos."
 msgstr "Speichere zuerst deine Änderungen, um Fotos hinzuzufügen."
@@ -4933,7 +4938,7 @@ msgstr "Speichere zuerst deine Änderungen, um Fotos hinzuzufügen."
 msgid "Save your changes first, then reload."
 msgstr "Speichere zuerst deine Änderungen, dann neu laden."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1860
+#: web/src/lib/features/projects/ProjectEditor.svelte:1858
 msgid ""
 "Save your changes to add or edit photos and files. You can already remove"
 " and reorder them."
@@ -4941,7 +4946,7 @@ msgstr ""
 "Speichere deine Änderungen, um Fotos und Dateien hinzuzufügen oder zu "
 "bearbeiten. Entfernen und Sortieren geht schon jetzt."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1311
+#: web/src/lib/features/yarns/YarnForm.svelte:1314
 msgid ""
 "Save your changes to add or edit photos. You can already remove and "
 "reorder them."
@@ -4954,7 +4959,7 @@ msgstr ""
 msgid "Save your yarn changes before editing photos."
 msgstr "Speichere deine Garnänderungen, bevor du Fotos bearbeitest."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:964
+#: web/src/lib/features/yarns/YarnForm.svelte:968
 msgid "Saved"
 msgstr "Gespeichert"
 
@@ -4974,17 +4979,17 @@ msgstr ""
 msgid "Saved. What you removed is in the trash for 90 days."
 msgstr "Gespeichert. Was du entfernt hast, liegt 90 Tage im Papierkorb."
 
-#: web/src/lib/features/media/PhotoEditor.svelte:439
+#: web/src/lib/features/media/PhotoEditor.svelte:445
 msgid "Saving photo…"
 msgstr "Foto wird gespeichert…"
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1088
-#: web/src/lib/features/categories/CategoryManager.svelte:273
-#: web/src/lib/features/categories/CategoryManager.svelte:331
+#: web/src/lib/features/admin/AdminUsers.svelte:1092
+#: web/src/lib/features/categories/CategoryManager.svelte:280
+#: web/src/lib/features/categories/CategoryManager.svelte:338
 #: web/src/lib/features/projects/ProjectEditor.svelte:1678
-#: web/src/lib/features/projects/ProjectEditor.svelte:2488
+#: web/src/lib/features/projects/ProjectEditor.svelte:2476
 #: web/src/lib/features/yarns/YarnForm.svelte:182
-#: web/src/lib/features/yarns/YarnForm.svelte:995
+#: web/src/lib/features/yarns/YarnForm.svelte:999
 msgid "Saving…"
 msgstr "Wird gespeichert …"
 
@@ -5000,7 +5005,7 @@ msgstr "Mit der Stricknani-App scannen"
 msgid "Scan with your phone to get the app."
 msgstr "Mit dem Handy scannen, um die App zu holen."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:279
+#: web/src/lib/features/admin/AdminBackups.svelte:280
 #, python-brace-format
 msgid "Schema {version}"
 msgstr "Schema {version}"
@@ -5009,10 +5014,10 @@ msgstr "Schema {version}"
 msgid "Scroll down to Delete account and choose Delete my account."
 msgstr "Scrolle nach unten zu Konto löschen und wähle Mein Konto löschen."
 
-#: web/src/lib/components/CommandPalette.svelte:317
-#: web/src/lib/features/projects/ProjectLibrary.svelte:318
+#: web/src/lib/components/CommandPalette.svelte:327
+#: web/src/lib/features/projects/ProjectLibrary.svelte:299
 #: web/src/lib/features/projects/YarnPicker.svelte:76
-#: web/src/lib/features/yarns/YarnLibrary.svelte:240
+#: web/src/lib/features/yarns/YarnLibrary.svelte:220
 msgid "Search"
 msgstr "Suchen"
 
@@ -5020,8 +5025,8 @@ msgstr "Suchen"
 msgid "Search by name"
 msgstr "Nach Namen suchen"
 
-#: web/src/lib/components/CommandPalette.svelte:297
-#: web/src/lib/components/CommandPalette.svelte:316
+#: web/src/lib/components/CommandPalette.svelte:307
+#: web/src/lib/components/CommandPalette.svelte:326
 msgid "Search everything"
 msgstr "Alles durchsuchen"
 
@@ -5029,11 +5034,11 @@ msgstr "Alles durchsuchen"
 msgid "Search yarn"
 msgstr "Garn suchen"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:317
+#: web/src/lib/features/projects/ProjectLibrary.svelte:298
 msgid "Search your projects"
 msgstr "Deine Projekte durchsuchen"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:239
+#: web/src/lib/features/yarns/YarnLibrary.svelte:219
 msgid "Search your yarn"
 msgstr "Garne durchsuchen"
 
@@ -5041,8 +5046,8 @@ msgstr "Garne durchsuchen"
 msgid "Search your yarns"
 msgstr "Deine Garne durchsuchen"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:740
-#: web/src/lib/features/projects/ProjectTimer.svelte:741
+#: web/src/lib/features/projects/ProjectTimer.svelte:746
+#: web/src/lib/features/projects/ProjectTimer.svelte:747
 msgid "Seconds"
 msgstr "Sekunden"
 
@@ -5051,13 +5056,13 @@ msgid "Security"
 msgstr "Sicherheit"
 
 #: web/src/lib/features/home/ContinueCarousel.svelte:144
-#: web/src/lib/features/home/HomeDashboard.svelte:211
-#: web/src/lib/features/home/HomeDashboard.svelte:234
-#: web/src/lib/features/home/HomeDashboard.svelte:250
+#: web/src/lib/features/home/HomeDashboard.svelte:202
+#: web/src/lib/features/home/HomeDashboard.svelte:227
+#: web/src/lib/features/home/HomeDashboard.svelte:243
 msgid "See all"
 msgstr "Alle anzeigen"
 
-#: web/src/lib/features/imports/AssetChoices.svelte:58
+#: web/src/lib/features/imports/AssetChoices.svelte:56
 msgid "Selected files are saved as attachments of the project."
 msgstr "Ausgewählte Dateien werden als Anhänge des Projekts gespeichert."
 
@@ -5082,7 +5087,7 @@ msgstr ""
 "Sendet technische Details zu Fehlern, nie deine Inhalte, an den Betreiber"
 " der Instanz."
 
-#: web/src/lib/features/admin/AdminAudit.svelte:376
+#: web/src/lib/features/admin/AdminAudit.svelte:375
 msgid "Server"
 msgstr "Server"
 
@@ -5098,17 +5103,17 @@ msgstr "Serverversion"
 msgid "Service worker"
 msgstr "Service Worker"
 
-#: web/src/lib/components/SelfHostCard.svelte:49
+#: web/src/lib/components/SelfHostCard.svelte:51
 msgid "Set it up with an AI coding agent"
 msgstr "Mit einem KI-Coding-Agenten einrichten"
 
-#: web/src/lib/components/CommandPalette.svelte:117
+#: web/src/lib/components/CommandPalette.svelte:120
 msgid "Settings"
 msgstr "Einstellungen"
 
 #: web/src/lib/components/ShareMenuItem.svelte:54
 #: web/src/lib/features/sharing/ShareDialog.svelte:212
-#: web/src/lib/features/sharing/ShareDialog.svelte:343
+#: web/src/lib/features/sharing/ShareDialog.svelte:341
 msgid "Share"
 msgstr "Teilen"
 
@@ -5116,7 +5121,7 @@ msgstr "Teilen"
 msgid "Share link"
 msgstr "Link teilen"
 
-#: web/src/lib/features/sharing/ShareDialog.svelte:340
+#: web/src/lib/features/sharing/ShareDialog.svelte:338
 #, python-brace-format
 msgid "Share with {name}"
 msgstr "Mit {name} teilen"
@@ -5130,7 +5135,7 @@ msgstr "Geteilt"
 msgid "Shared by {name}"
 msgstr "Geteilt von {name}"
 
-#: web/src/lib/components/OwnerFilterChips.svelte:37
+#: web/src/lib/components/OwnerFilterChips.svelte:35
 #: web/src/lib/search-suggestions.ts:113
 msgid "Shared with me"
 msgstr "Mit mir geteilt"
@@ -5163,31 +5168,31 @@ msgstr "Psst, alle schlafen!"
 msgid "Show"
 msgstr "Anzeigen"
 
-#: web/src/lib/features/history/HistorySection.svelte:396
+#: web/src/lib/features/history/HistorySection.svelte:394
 msgid "Show all changes"
 msgstr "Alle Änderungen anzeigen"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:608
-#: web/src/lib/features/admin/AdminAudit.svelte:611
+#: web/src/lib/features/admin/AdminAudit.svelte:606
+#: web/src/lib/features/admin/AdminAudit.svelte:609
 msgid "Show details"
 msgstr "Details anzeigen"
 
-#: web/src/lib/features/admin/AdminAudit.svelte:607
-#: web/src/lib/features/admin/AdminAudit.svelte:610
+#: web/src/lib/features/admin/AdminAudit.svelte:605
+#: web/src/lib/features/admin/AdminAudit.svelte:608
 msgid "Show diff"
 msgstr "Änderungen anzeigen"
 
-#: web/src/lib/features/history/HistorySection.svelte:416
+#: web/src/lib/features/history/HistorySection.svelte:414
 msgid "Show fewer"
 msgstr "Weniger anzeigen"
 
-#: web/src/lib/components/CommandPalette.svelte:344
-#: web/src/lib/features/home/ActivityFeed.svelte:259
-#: web/src/lib/features/sharing/PeoplePicker.svelte:149
+#: web/src/lib/components/CommandPalette.svelte:367
+#: web/src/lib/features/home/ActivityFeed.svelte:263
+#: web/src/lib/features/sharing/PeoplePicker.svelte:151
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
-#: web/src/lib/features/history/HistorySection.svelte:408
+#: web/src/lib/features/history/HistorySection.svelte:406
 msgid "Show older changes"
 msgstr "Ältere Änderungen anzeigen"
 
@@ -5196,7 +5201,7 @@ msgstr "Ältere Änderungen anzeigen"
 msgid "Show picture"
 msgstr "Bild anzeigen"
 
-#: web/src/lib/features/admin/AdminResource.svelte:424
+#: web/src/lib/features/admin/AdminResource.svelte:421
 msgid "Show recorded changes"
 msgstr "Aufgezeichnete Änderungen anzeigen"
 
@@ -5212,9 +5217,9 @@ msgstr ""
 #: web/src/lib/components/SignInForm.svelte:164
 #: web/src/lib/components/SignInForm.svelte:253
 #: web/src/lib/features/auth/SignupForm.svelte:281
-#: web/src/lib/features/home/HomeDashboard.svelte:170
+#: web/src/lib/features/home/HomeDashboard.svelte:158
 #: web/src/lib/features/projects/ProjectEditor.svelte:1625
-#: web/src/routes/+layout.svelte:267 web/src/routes/login/+page.svelte:8
+#: web/src/routes/+layout.svelte:277 web/src/routes/login/+page.svelte:8
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -5239,7 +5244,7 @@ msgstr "Melde dich an, um dein Konto zu verwalten."
 msgid "Sign in to manage your projects."
 msgstr "Melde dich an, um deine Projekte zu verwalten."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:336
+#: web/src/lib/features/projects/ProjectReader.svelte:342
 msgid "Sign in to open this project."
 msgstr "Melde dich an, um dieses Projekt zu öffnen."
 
@@ -5247,7 +5252,7 @@ msgstr "Melde dich an, um dieses Projekt zu öffnen."
 msgid "Sign in to see the trash."
 msgstr "Melde dich an, um den Papierkorb zu sehen."
 
-#: web/src/lib/features/home/HomeDashboard.svelte:165
+#: web/src/lib/features/home/HomeDashboard.svelte:153
 msgid "Sign in to see your favorite projects and yarns."
 msgstr "Melde dich an, um deine favorisierten Projekte und Garne zu sehen."
 
@@ -5255,16 +5260,16 @@ msgstr "Melde dich an, um deine favorisierten Projekte und Garne zu sehen."
 msgid "Sign in to use the project timer."
 msgstr "Melde dich an, um den Projekttimer zu verwenden."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:139
+#: web/src/lib/features/yarns/YarnDetail.svelte:200
 msgid "Sign in to view this yarn."
 msgstr "Melde dich an, um dieses Garn anzusehen."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:126
+#: web/src/lib/features/projects/ProjectLibrary.svelte:63
 msgid "Sign in to view your projects."
 msgstr "Melde dich an, um deine Projekte anzusehen."
 
 #: web/src/lib/features/yarns/YarnForm.svelte:267
-#: web/src/lib/features/yarns/YarnLibrary.svelte:79
+#: web/src/lib/features/yarns/YarnLibrary.svelte:66
 msgid "Sign in to view your yarn."
 msgstr "Melde dich an, um deine Garne anzusehen."
 
@@ -5326,23 +5331,23 @@ msgstr ""
 msgid "Sizes"
 msgstr "Größen"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:439
+#: web/src/lib/features/yarns/YarnDetail.svelte:146
 msgid "Skein length"
 msgstr "Lauflänge"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1222
+#: web/src/lib/features/yarns/YarnForm.svelte:1224
 msgid "Skein length in meters"
 msgstr "Lauflänge in Metern"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:435
+#: web/src/lib/features/yarns/YarnDetail.svelte:141
 msgid "Skein weight"
 msgstr "Knäuelgewicht"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1196
+#: web/src/lib/features/yarns/YarnForm.svelte:1199
 msgid "Skein weight in grams"
 msgstr "Knäuelgewicht in Gramm"
 
-#: web/src/routes/+layout.svelte:254
+#: web/src/routes/+layout.svelte:263
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
@@ -5377,10 +5382,11 @@ msgstr ""
 "Einige Garnangaben konnten nicht von den Produktseiten geladen werden. "
 "Prüfe die Garne unten."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:993
+#: web/src/lib/features/projects/ProjectReader.svelte:978
 msgid "Some yarn details could not be loaded."
 msgstr "Einige Garninformationen konnten nicht geladen werden."
 
+#: web/src/lib/components/CommandPalette.svelte:347
 #: web/src/lib/error-copy.ts:73
 msgid "Something went wrong"
 msgstr "Etwas ist schiefgelaufen"
@@ -5410,8 +5416,8 @@ msgstr "Auf GitHub unterstützen"
 msgid "Square photo crop preview"
 msgstr "Vorschau des quadratischen Bildausschnitts"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:705
-#: web/src/lib/features/projects/ProjectTimer.svelte:788
+#: web/src/lib/features/projects/ProjectTimer.svelte:711
+#: web/src/lib/features/projects/ProjectTimer.svelte:802
 msgid "Start"
 msgstr "Start"
 
@@ -5427,13 +5433,13 @@ msgstr "Fang etwas Gemütliches an"
 msgid "Start something new, or bring in a pattern you already have."
 msgstr "Fang etwas Neues an oder hol dir eine Anleitung, die du schon hast."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:421
+#: web/src/lib/features/projects/ProjectLibrary.svelte:426
 msgid "Start with one project to keep its pattern and progress together."
 msgstr ""
 "Beginne mit einem Projekt und bewahre Anleitung und Fortschritt zusammen "
 "auf."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1030
+#: web/src/lib/features/admin/AdminUsers.svelte:1032
 msgid "Starting…"
 msgstr "Wird gestartet …"
 
@@ -5442,16 +5448,16 @@ msgid "Stash rule one: you can never have too much, only too little."
 msgstr "Vorratsregel Nummer eins: Man kann nie zu viel haben, nur zu wenig."
 
 #: web/src/lib/features/admin/AdminUsers.svelte:702
-#: web/src/lib/features/admin/AdminUsers.svelte:728
-#: web/src/lib/features/projects/ProjectEditor.svelte:2052
-#: web/src/lib/features/projects/ProjectLibrary.svelte:202
-#: web/src/lib/features/yarns/YarnLibrary.svelte:139
+#: web/src/lib/features/admin/AdminUsers.svelte:726
+#: web/src/lib/features/projects/ProjectEditor.svelte:2046
+#: web/src/lib/features/projects/ProjectLibrary.svelte:180
+#: web/src/lib/features/yarns/YarnLibrary.svelte:116
 msgid "Status"
 msgstr "Status"
 
-#: web/src/lib/features/admin/AdminResource.svelte:566
-#: web/src/lib/features/projects/ProjectEditor.svelte:1801
-#: web/src/lib/features/projects/ProjectEditor.svelte:2289
+#: web/src/lib/features/admin/AdminResource.svelte:567
+#: web/src/lib/features/projects/ProjectEditor.svelte:1799
+#: web/src/lib/features/projects/ProjectEditor.svelte:2276
 #: web/src/lib/features/trash/trash-kinds.ts:46
 msgid "Step"
 msgstr "Schritt"
@@ -5476,7 +5482,7 @@ msgstr "Schritt endgültig gelöscht"
 msgid "Step image uploaded"
 msgstr "Schrittbild hochgeladen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2354
+#: web/src/lib/features/projects/ProjectEditor.svelte:2342
 msgid "Step instructions"
 msgstr "Schrittanleitung"
 
@@ -5484,14 +5490,14 @@ msgstr "Schrittanleitung"
 msgid "Step moved to trash"
 msgstr "Schritt in den Papierkorb verschoben"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2406
+#: web/src/lib/features/projects/ProjectEditor.svelte:2394
 msgid "Step photo"
 msgstr "Schrittfoto"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1801
-#: web/src/lib/features/projects/ProjectEditor.svelte:2385
-#: web/src/lib/features/projects/ProjectEditor.svelte:2419
-#: web/src/lib/features/projects/ProjectReader.svelte:1100
+#: web/src/lib/features/projects/ProjectEditor.svelte:1799
+#: web/src/lib/features/projects/ProjectEditor.svelte:2373
+#: web/src/lib/features/projects/ProjectEditor.svelte:2407
+#: web/src/lib/features/projects/ProjectReader.svelte:1085
 msgid "Step photos"
 msgstr "Schrittfotos"
 
@@ -5503,7 +5509,7 @@ msgstr "Reihenfolge der Schrittbilder"
 msgid "Step restored from trash"
 msgstr "Schritt aus dem Papierkorb wiederhergestellt"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2328
+#: web/src/lib/features/projects/ProjectEditor.svelte:2315
 msgid "Step title"
 msgstr "Schritttitel"
 
@@ -5517,13 +5523,13 @@ msgid "Step {number}"
 msgstr "Schritt {number}"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:43
-#: web/src/lib/features/admin/AdminResource.svelte:529
+#: web/src/lib/features/admin/AdminResource.svelte:530
 #: web/src/lib/features/history/change-format.ts:131
-#: web/src/lib/features/projects/ProjectReader.svelte:1073
+#: web/src/lib/features/projects/ProjectReader.svelte:1058
 msgid "Steps"
 msgstr "Schritte"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2261
+#: web/src/lib/features/projects/ProjectEditor.svelte:2248
 msgid "Steps stay in the order shown here."
 msgstr "Die Schritte bleiben in der hier gezeigten Reihenfolge."
 
@@ -5548,15 +5554,15 @@ msgstr "Maschen"
 msgid "Stitches to cast on"
 msgstr "Anschlagmaschen"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:781
+#: web/src/lib/features/projects/ProjectTimer.svelte:793
 msgid "Stop"
 msgstr "Stop"
 
-#: web/src/lib/components/ImpersonationBanner.svelte:87
+#: web/src/lib/components/ImpersonationBanner.svelte:84
 msgid "Stop impersonating"
 msgstr "Identitätswechsel beenden"
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:670
+#: web/src/lib/features/projects/ProjectTimer.svelte:671
 msgid "Stop timer"
 msgstr "Timer stoppen"
 
@@ -5573,7 +5579,7 @@ msgstr "Speicherung, Aufbewahrung und Löschung"
 msgid "Stored on one device"
 msgstr "Auf einem Gerät gespeichert"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2614
+#: web/src/lib/features/projects/ProjectEditor.svelte:2606
 msgid ""
 "Stricknani can read the pattern behind this link and fill in the project "
 "for you."
@@ -5581,7 +5587,7 @@ msgstr ""
 "Stricknani kann die Anleitung hinter diesem Link lesen und das Projekt "
 "für dich ausfüllen."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2607
+#: web/src/lib/features/projects/ProjectEditor.svelte:2599
 msgid ""
 "Stricknani can read the pattern behind this link with the AI importer and"
 " fill in the project for you."
@@ -5606,7 +5612,7 @@ msgstr ""
 " Seite beschreibt das Standardverhalten der Software und ist keine "
 "Zusicherung für jede Bereitstellung."
 
-#: web/src/lib/components/SelfHostCard.svelte:46
+#: web/src/lib/components/SelfHostCard.svelte:48
 msgid "Stricknani on GitHub"
 msgstr "Stricknani auf GitHub"
 
@@ -5632,11 +5638,11 @@ msgstr "Stricknani wurde aktualisiert."
 msgid "Suggested match"
 msgstr "Vorgeschlagener Treffer"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1836
+#: web/src/lib/features/projects/ProjectEditor.svelte:1834
 msgid "Suggested project images"
 msgstr "Vorgeschlagene Projektbilder"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2440
+#: web/src/lib/features/projects/ProjectEditor.svelte:2428
 msgid "Suggested step images"
 msgstr "Vorgeschlagene Schrittbilder"
 
@@ -5657,11 +5663,12 @@ msgstr "System"
 msgid "Tag suggestions"
 msgstr "Tag-Vorschläge"
 
-#: web/src/lib/features/admin/AdminResource.svelte:483
+#: web/src/lib/features/admin/AdminResource.svelte:480
 #: web/src/lib/features/history/change-format.ts:130
-#: web/src/lib/features/projects/ProjectEditor.svelte:2102
-#: web/src/lib/features/projects/ProjectLibrary.svelte:200
-#: web/src/lib/features/yarns/YarnLibrary.svelte:137
+#: web/src/lib/features/projects/ProjectEditor.svelte:2097
+#: web/src/lib/features/projects/ProjectLibrary.svelte:178
+#: web/src/lib/features/projects/ProjectLibrary.svelte:343
+#: web/src/lib/features/yarns/YarnLibrary.svelte:114
 msgid "Tags"
 msgstr "Tags"
 
@@ -5673,17 +5680,17 @@ msgstr "Foto aufnehmen"
 msgid "Tap a photo to see it larger."
 msgstr "Tippe auf ein Foto, um es zu vergrößern."
 
-#: web/src/lib/features/home/HomeDashboard.svelte:189
+#: web/src/lib/features/home/HomeDashboard.svelte:177
 msgid "Tap ♥ on a project or yarn to keep it here."
 msgstr "Tippe bei einem Projekt oder Garn auf ♥, um es hier zu behalten."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:914
+#: web/src/lib/features/yarns/YarnForm.svelte:917
 msgid "Tell us what is in the ball and it is ready for your next project."
 msgstr ""
 "Erzähl uns, was im Knäuel steckt, und es ist bereit für dein nächstes "
 "Projekt."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:935
+#: web/src/lib/features/admin/AdminUsers.svelte:933
 msgid "Temporary password"
 msgstr "Temporäres Passwort"
 
@@ -5731,10 +5738,9 @@ msgstr ""
 "Die Texterkennung dauerte zu lange. Bitte erneut versuchen oder den Text "
 "manuell eingeben."
 
+#: web/src/lib/components/ReaderTextSize.svelte:13
 #: web/src/lib/features/account/AccountSettings.svelte:1137
 #: web/src/lib/features/account/AccountSettings.svelte:1145
-#: web/src/lib/features/projects/ProjectReader.svelte:1222
-#: web/src/lib/features/yarns/YarnDetail.svelte:602
 #: web/src/lib/palette/entries.ts:51
 msgid "Text size"
 msgstr "Textgröße"
@@ -5955,10 +5961,9 @@ msgstr "E-Mail-Adresse oder Passwort ist falsch."
 msgid "The error report setting could not be saved."
 msgstr "Die Einstellung für Fehlerberichte konnte nicht gespeichert werden."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:275
-#: web/src/lib/features/projects/ProjectReader.svelte:429
-#: web/src/lib/features/yarns/YarnDetail.svelte:327
-#: web/src/lib/features/yarns/YarnLibrary.svelte:197
+#: web/src/lib/features/projects/ProjectLibrary.svelte:263
+#: web/src/lib/features/yarns/YarnLibrary.svelte:184
+#: web/src/lib/resource-actions.ts:108
 msgid "The favorite could not be updated."
 msgstr "Der Favoritenstatus konnte nicht aktualisiert werden."
 
@@ -6005,7 +6010,7 @@ msgstr ""
 "weil sich sonst niemand mehr darum kümmern könnte. Mache zuerst jemand "
 "anderen zum Administrator."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:177
+#: web/src/lib/features/admin/AdminBackups.svelte:176
 #, python-brace-format
 msgid "The last restore did not work: {name}."
 msgstr "Die letzte Wiederherstellung hat nicht geklappt: {name}."
@@ -6079,7 +6084,7 @@ msgstr "Das Passwort ist zu lang."
 msgid "The passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:845
+#: web/src/lib/features/projects/ProjectReader.svelte:848
 msgid "The pattern could not be opened."
 msgstr "Die Anleitung konnte nicht geöffnet werden."
 
@@ -6109,7 +6114,7 @@ msgid "The profile picture could not be uploaded."
 msgstr "Das Profilbild konnte nicht hochgeladen werden."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1257
-#: web/src/lib/features/projects/ProjectReader.svelte:264
+#: web/src/lib/features/projects/ProjectReader.svelte:270
 msgid "The project could not be deleted."
 msgstr "Das Projekt konnte nicht gelöscht werden."
 
@@ -6121,7 +6126,7 @@ msgstr "Das Projekt konnte nicht geladen werden."
 msgid "The project could not be saved."
 msgstr "Das Projekt konnte nicht gespeichert werden."
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:146
+#: web/src/lib/features/projects/ProjectLibrary.svelte:64
 msgid "The project list could not be loaded."
 msgstr "Die Projektliste konnte nicht geladen werden."
 
@@ -6141,12 +6146,12 @@ msgstr "Der Projekttimer konnte nicht aktualisiert werden."
 msgid "The project version is missing. Reload the page and try again."
 msgstr "Die Projektversion fehlt. Lade die Seite neu und versuche es erneut."
 
-#: web/src/lib/features/admin/DiffPanel.svelte:226
+#: web/src/lib/features/admin/DiffPanel.svelte:227
 #: web/src/lib/features/history/HistoryEventDetail.svelte:37
 msgid "The recorded change snapshot is too large to display."
 msgstr "Der aufgezeichnete Änderungsstand ist zu groß zum Anzeigen."
 
-#: web/src/lib/features/admin/DiffPanel.svelte:228
+#: web/src/lib/features/admin/DiffPanel.svelte:229
 #: web/src/lib/features/history/HistoryEventDetail.svelte:42
 msgid "The recorded change snapshot is unavailable."
 msgstr "Der aufgezeichnete Änderungsstand ist nicht verfügbar."
@@ -6240,11 +6245,11 @@ msgstr "Der Server lieferte eine unerwartete Importantwort."
 #: web/src/lib/features/projects/project-api.ts:781
 #: web/src/lib/features/sharing/sharing-api.ts:71
 #: web/src/lib/features/trash/trash-api.ts:54
-#: web/src/lib/features/yarns/yarn-api.ts:453
+#: web/src/lib/features/yarns/yarn-api.ts:453 web/src/lib/owner-filter.ts:44
 msgid "The server returned an unexpected response."
 msgstr "Der Server hat unerwartet geantwortet."
 
-#: web/src/routes/+layout.svelte:93
+#: web/src/routes/+layout.svelte:102
 msgid ""
 "The server was restored from a backup. Changes on this device that had "
 "not been synced are gone."
@@ -6252,7 +6257,7 @@ msgstr ""
 "Der Server wurde aus einem Backup wiederhergestellt. Änderungen auf "
 "diesem Gerät, die noch nicht synchronisiert waren, sind weg."
 
-#: web/src/lib/session.svelte.ts:256 web/src/routes/+layout.svelte:296
+#: web/src/lib/session.svelte.ts:256 web/src/routes/+layout.svelte:306
 msgid "The session could not be loaded."
 msgstr "Die Sitzung konnte nicht geladen werden."
 
@@ -6283,7 +6288,7 @@ msgstr "Der Quelllink wurde geändert. Fordere eine neue Archivierung an."
 msgid "The source took too long to import. Try again later."
 msgstr "Der Import der Quelle dauerte zu lange. Bitte später erneut versuchen."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:475
+#: web/src/lib/features/projects/ProjectReader.svelte:474
 msgid "The status could not be updated."
 msgstr "Der Status konnte nicht aktualisiert werden."
 
@@ -6309,15 +6314,15 @@ msgstr "Das hochgeladene Bild konnte nicht gelesen werden. Wähle es erneut aus.
 msgid "The user account could not be created."
 msgstr "Das Benutzerkonto konnte nicht erstellt werden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1060
+#: web/src/lib/features/admin/AdminUsers.svelte:1062
 msgid "The user will be able to sign in again."
 msgstr "Die Person kann sich danach wieder anmelden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1061
+#: web/src/lib/features/admin/AdminUsers.svelte:1063
 msgid "The user will be signed out and will not be able to sign in."
 msgstr "Die Person wird abgemeldet und kann sich nicht mehr anmelden."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:1121
+#: web/src/lib/features/admin/AdminUsers.svelte:1125
 msgid "The user will need to sign in with the new password."
 msgstr "Die Person muss sich mit dem neuen Passwort anmelden."
 
@@ -6344,12 +6349,12 @@ msgstr ""
 "benötigt kein Analyse- oder Werbenetzwerk. Sie lädt nichts von Servern "
 "Dritter."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:296
+#: web/src/lib/features/yarns/YarnDetail.svelte:337
 #: web/src/lib/features/yarns/YarnForm.svelte:727
 msgid "The yarn could not be deleted."
 msgstr "Das Garn konnte nicht gelöscht werden."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:186
+#: web/src/lib/features/yarns/YarnDetail.svelte:247
 #: web/src/lib/features/yarns/YarnForm.svelte:293
 #: web/src/lib/features/yarns/YarnForm.svelte:766
 #: web/src/lib/features/yarns/YarnForm.svelte:778
@@ -6360,7 +6365,7 @@ msgstr "Das Garn konnte nicht geladen werden."
 msgid "The yarn could not be saved."
 msgstr "Das Garn konnte nicht gespeichert werden."
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:99
+#: web/src/lib/features/yarns/YarnLibrary.svelte:67
 msgid "The yarn list could not be loaded."
 msgstr "Die Garnliste konnte nicht geladen werden."
 
@@ -6368,12 +6373,11 @@ msgstr "Die Garnliste konnte nicht geladen werden."
 msgid "The yarn was read. Check the fields below."
 msgstr "Das Garn wurde gelesen. Prüfe die Felder unten."
 
-#: web/src/lib/components/ThemeSwitcher.svelte:28
 #: web/src/lib/features/account/AccountSettings.svelte:1117
 msgid "Theme"
 msgstr "Design"
 
-#: web/src/lib/features/sharing/PeoplePicker.svelte:156
+#: web/src/lib/features/sharing/PeoplePicker.svelte:158
 msgid "There is no one else to share with yet."
 msgstr "Es gibt noch niemanden, mit dem du teilen kannst."
 
@@ -6401,10 +6405,6 @@ msgstr ""
 #: web/src/lib/api.ts:346
 msgid "This account cannot be impersonated."
 msgstr "Für dieses Konto ist kein Identitätswechsel möglich."
-
-#: web/src/lib/components/PreviewSection.svelte:16
-msgid "This area is not connected yet."
-msgstr "Dieser Bereich ist noch nicht angebunden."
 
 #: web/src/lib/features/admin/RestoreBackupDialog.svelte:370
 msgid "This backup"
@@ -6649,7 +6649,7 @@ msgid "This project changed in another window."
 msgstr "Dieses Projekt wurde in einem anderen Fenster geändert."
 
 #: web/src/lib/features/projects/ProjectEditor.svelte:1685
-#: web/src/lib/features/projects/ProjectReader.svelte:376
+#: web/src/lib/features/projects/ProjectReader.svelte:382
 msgid "This project could not be loaded."
 msgstr "Dieses Projekt konnte nicht geladen werden."
 
@@ -6657,7 +6657,7 @@ msgstr "Dieses Projekt konnte nicht geladen werden."
 msgid "This project has unravelled"
 msgstr "Dieses Projekt hat sich aufgeribbelt"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2149
+#: web/src/lib/features/projects/ProjectEditor.svelte:2141
 msgid "This project includes AI-assisted details."
 msgstr "Dieses Projekt enthält KI-gestützte Angaben."
 
@@ -6665,7 +6665,7 @@ msgstr "Dieses Projekt enthält KI-gestützte Angaben."
 msgid "This project is in the trash."
 msgstr "Dieses Projekt ist im Papierkorb."
 
-#: web/src/lib/features/projects/ProjectTimer.svelte:688
+#: web/src/lib/features/projects/ProjectTimer.svelte:691
 msgid ""
 "This project is marked as done. Starting the timer sets it back to in "
 "progress."
@@ -6673,8 +6673,8 @@ msgstr ""
 "Dieses Projekt ist als fertig markiert. Beim Starten des Timers wird es "
 "wieder auf „Läuft“ gesetzt."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:426
-#: web/src/lib/features/projects/ProjectReader.svelte:472
+#: web/src/lib/features/projects/ProjectReader.svelte:429
+#: web/src/lib/features/projects/ProjectReader.svelte:471
 msgid "This project is no longer available."
 msgstr "Dieses Projekt ist nicht mehr verfügbar."
 
@@ -6793,7 +6793,7 @@ msgstr "Dunklen Modus umschalten"
 msgid "Token copied. Keep it somewhere safe."
 msgstr "Token kopiert. Bewahre es sicher auf."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1494
+#: web/src/lib/features/account/AccountSettings.svelte:1497
 msgid "Token name"
 msgstr "Tokenname"
 
@@ -6848,7 +6848,7 @@ msgstr "Ecke oben links"
 msgid "Top right corner"
 msgstr "Ecke oben rechts"
 
-#: web/src/lib/features/sharing/ShareDialog.svelte:369
+#: web/src/lib/features/sharing/ShareDialog.svelte:367
 #: web/src/lib/features/sharing/TransferDialog.svelte:92
 #: web/src/lib/features/sharing/TransferDialog.svelte:148
 msgid "Transfer ownership"
@@ -6864,58 +6864,60 @@ msgstr "An {name} übertragen"
 msgid "Transferred to {name}"
 msgstr "An {name} übertragen"
 
-#: web/src/lib/components/OwnerFilterChips.svelte:56
+#: web/src/lib/features/projects/ProjectLibrary.svelte:386
 #: web/src/lib/features/trash/TrashManager.svelte:231
 #: web/src/lib/features/trash/TrashManager.svelte:237
 #: web/src/lib/features/trash/TrashedBanner.svelte:118
+#: web/src/lib/features/yarns/YarnLibrary.svelte:258
 #: web/src/lib/nav-items.ts:29 web/src/lib/search-suggestions.ts:125
 #: web/src/routes/more/+page.svelte:48
 msgid "Trash"
 msgstr "Papierkorb"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:414
+#: web/src/lib/features/projects/ProjectLibrary.svelte:419
 msgid "Try a different name, category, or tag."
 msgstr ""
 "Versuche einen anderen Namen, eine andere Kategorie oder ein anderes "
 "Schlagwort."
 
+#: web/src/lib/components/CommandPalette.svelte:353
 #: web/src/lib/components/ErrorPanel.svelte:55
 #: web/src/lib/features/account/AccountSettings.svelte:941
-#: web/src/lib/features/account/AccountSettings.svelte:1554
+#: web/src/lib/features/account/AccountSettings.svelte:1557
 #: web/src/lib/features/account/BackupsSection.svelte:441
-#: web/src/lib/features/admin/AdminAudit.svelte:447
-#: web/src/lib/features/admin/AdminBackups.svelte:152
-#: web/src/lib/features/admin/AdminResource.svelte:388
+#: web/src/lib/features/admin/AdminAudit.svelte:446
+#: web/src/lib/features/admin/AdminBackups.svelte:151
+#: web/src/lib/features/admin/AdminResource.svelte:384
 #: web/src/lib/features/admin/AdminUsers.svelte:695
-#: web/src/lib/features/admin/DiffPanel.svelte:135
+#: web/src/lib/features/admin/DiffPanel.svelte:136
 #: web/src/lib/features/auth/AdminUserIdentities.svelte:150
 #: web/src/lib/features/auth/LinkedLogins.svelte:267
 #: web/src/lib/features/auth/PasskeysSection.svelte:303
-#: web/src/lib/features/categories/CategoryManager.svelte:241
+#: web/src/lib/features/categories/CategoryManager.svelte:248
 #: web/src/lib/features/history/HistoryEventDetail.svelte:68
 #: web/src/lib/features/history/HistorySection.svelte:261
 #: web/src/lib/features/home/ActivityFeed.svelte:147
-#: web/src/lib/features/home/ActivityFeed.svelte:253
+#: web/src/lib/features/home/ActivityFeed.svelte:257
 #: web/src/lib/features/home/ContinueCarousel.svelte:163
-#: web/src/lib/features/home/HomeDashboard.svelte:197
+#: web/src/lib/features/home/HomeDashboard.svelte:185
 #: web/src/lib/features/media/ArchiveControl.svelte:513
-#: web/src/lib/features/projects/ProjectLibrary.svelte:396
-#: web/src/lib/features/projects/ProjectReader.svelte:855
-#: web/src/lib/features/sharing/PeoplePicker.svelte:121
+#: web/src/lib/features/projects/ProjectLibrary.svelte:401
+#: web/src/lib/features/projects/ProjectReader.svelte:858
+#: web/src/lib/features/sharing/PeoplePicker.svelte:123
 #: web/src/lib/features/sharing/ShareDialog.svelte:253
 #: web/src/lib/features/trash/TrashManager.svelte:297
-#: web/src/lib/features/yarns/YarnDetail.svelte:392
+#: web/src/lib/features/yarns/YarnDetail.svelte:415
 #: web/src/lib/features/yarns/YarnForm.svelte:866
-#: web/src/lib/features/yarns/YarnLibrary.svelte:282
-#: web/src/routes/+layout.svelte:304
+#: web/src/lib/features/yarns/YarnLibrary.svelte:273
+#: web/src/routes/+layout.svelte:314
 msgid "Try again"
 msgstr "Erneut versuchen"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:300
+#: web/src/lib/features/yarns/YarnLibrary.svelte:291
 msgid "Try another search or show all yarn."
 msgstr "Versuche eine andere Suche oder zeige alle Garne."
 
-#: web/src/lib/components/CommandPalette.svelte:383
+#: web/src/lib/components/CommandPalette.svelte:407
 msgid "Try fewer words, or a part of a name."
 msgstr "Versuche weniger Wörter oder einen Teil des Namens."
 
@@ -6997,13 +6999,13 @@ msgstr "Diese Anmeldung trennen?"
 msgid "Unlink {name}?"
 msgstr "{name} trennen?"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2526
-#: web/src/lib/features/yarns/YarnForm.svelte:898
+#: web/src/lib/features/projects/ProjectEditor.svelte:2518
+#: web/src/lib/features/yarns/YarnForm.svelte:901
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2522
-#: web/src/lib/features/yarns/YarnForm.svelte:1350
+#: web/src/lib/features/projects/ProjectEditor.svelte:2514
+#: web/src/lib/features/yarns/YarnForm.svelte:1355
 msgid "Unsaved changes. Removed items go to the trash when you save."
 msgstr "Ungespeicherte Änderungen. Entferntes landet beim Speichern im Papierkorb."
 
@@ -7011,13 +7013,13 @@ msgstr "Ungespeicherte Änderungen. Entferntes landet beim Speichern im Papierko
 msgid "Up already?"
 msgstr "Na, schon wach?"
 
-#: web/src/lib/features/admin/AdminResource.svelte:397
-#: web/src/lib/features/admin/AdminResource.svelte:458
-#: web/src/lib/features/admin/AdminResource.svelte:659
+#: web/src/lib/features/admin/AdminResource.svelte:393
+#: web/src/lib/features/admin/AdminResource.svelte:455
+#: web/src/lib/features/admin/AdminResource.svelte:660
 #: web/src/lib/features/admin/audit-action.ts:31
-#: web/src/lib/features/home/ContinueCarousel.svelte:199
-#: web/src/lib/features/projects/ProjectReader.svelte:1161
-#: web/src/lib/features/yarns/YarnDetail.svelte:443
+#: web/src/lib/features/home/ContinueCarousel.svelte:200
+#: web/src/lib/features/projects/ProjectReader.svelte:1149
+#: web/src/lib/features/yarns/YarnDetail.svelte:151
 msgid "Updated"
 msgstr "Aktualisiert"
 
@@ -7037,18 +7039,18 @@ msgstr "Bild hochladen"
 msgid "Uploaded"
 msgstr "Hochgeladen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1884
+#: web/src/lib/features/projects/ProjectEditor.svelte:1882
 msgid "Uploading file"
 msgstr "Datei wird hochgeladen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1877
-#: web/src/lib/features/projects/ProjectEditor.svelte:1883
+#: web/src/lib/features/projects/ProjectEditor.svelte:1875
+#: web/src/lib/features/projects/ProjectEditor.svelte:1881
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:289
 msgid "Uploading photo"
 msgstr "Foto wird hochgeladen"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1089
-#: web/src/lib/features/yarns/YarnForm.svelte:1140
+#: web/src/lib/features/yarns/YarnForm.svelte:1095
+#: web/src/lib/features/yarns/YarnForm.svelte:1146
 msgid "Uploading photos…"
 msgstr "Fotos werden hochgeladen…"
 
@@ -7074,7 +7076,7 @@ msgstr "Gravatar verwenden"
 msgid "Use a password with at least 12 characters."
 msgstr "Verwende ein Passwort mit mindestens 12 Zeichen."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1483
+#: web/src/lib/features/account/AccountSettings.svelte:1486
 msgid ""
 "Use a token for a trusted app or device. You can only see a new token "
 "once."
@@ -7094,13 +7096,13 @@ msgstr "Verwende mindestens 12 Zeichen."
 msgid "Use at least 12 characters. Avoid common passwords."
 msgstr "Verwende mindestens 12 Zeichen und kein häufig verwendetes Passwort."
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2221
+#: web/src/lib/features/projects/ProjectEditor.svelte:2210
 msgid "Use plain text or Markdown. The reader formats it safely for you."
 msgstr ""
 "Verwende Klartext oder Markdown. Die Leseansicht formatiert den Text "
 "sicher."
 
-#: web/src/lib/features/account/DetailCardOrderSettings.svelte:136
+#: web/src/lib/features/account/DetailCardOrderSettings.svelte:137
 msgid ""
 "Use the arrows to choose the default order. Optional sections appear when"
 " they have content."
@@ -7116,8 +7118,8 @@ msgstr "Diesen Bildausschnitt verwenden"
 msgid "Used in"
 msgstr "Verwendet in"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:531
-#: web/src/lib/features/yarns/YarnDetail.svelte:562
+#: web/src/lib/features/yarns/YarnDetail.svelte:513
+#: web/src/lib/features/yarns/YarnDetail.svelte:544
 msgid "Used in projects"
 msgstr "In Projekten verwendet"
 
@@ -7137,7 +7139,7 @@ msgstr "Benutzerkonto deaktiviert."
 msgid "User account enabled."
 msgstr "Benutzerkonto aktiviert."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:873
+#: web/src/lib/features/admin/AdminUsers.svelte:871
 msgid "User account pages"
 msgstr "Seiten der Benutzerkonten"
 
@@ -7149,7 +7151,7 @@ msgstr "Benutzerkonten"
 msgid "User accounts could not be loaded."
 msgstr "Benutzerkonten konnten nicht geladen werden."
 
-#: web/src/lib/features/admin/DiffPanel.svelte:207
+#: web/src/lib/features/admin/DiffPanel.svelte:208
 msgid "User agent"
 msgstr "User-Agent"
 
@@ -7157,18 +7159,18 @@ msgstr "User-Agent"
 msgid "User was not found."
 msgstr "Benutzer wurde nicht gefunden."
 
-#: web/src/lib/features/admin/AdminAudit.svelte:402
-#: web/src/lib/features/admin/AdminAudit.svelte:418
-#: web/src/lib/features/admin/AdminAudit.svelte:423
+#: web/src/lib/features/admin/AdminAudit.svelte:401
+#: web/src/lib/features/admin/AdminAudit.svelte:417
+#: web/src/lib/features/admin/AdminAudit.svelte:422
 #, python-brace-format
 msgid "User: {name}"
 msgstr "Benutzer: {name}"
 
-#: web/src/lib/features/admin/AdminTabs.svelte:16
+#: web/src/lib/features/admin/AdminTabs.svelte:17
 msgid "Users"
 msgstr "Benutzer"
 
-#: web/src/lib/features/admin/DiffPanel.svelte:203
+#: web/src/lib/features/admin/DiffPanel.svelte:204
 #: web/src/routes/about/+page.svelte:224
 msgid "Version"
 msgstr "Version"
@@ -7256,7 +7258,7 @@ msgstr "Na, du?"
 msgid "Well, that got tangled"
 msgstr "Da hat sich was verheddert"
 
-#: web/src/lib/features/home/HomeDashboard.svelte:149
+#: web/src/lib/features/home/HomeDashboard.svelte:137
 msgid "What are we knitting today?"
 msgstr "Was stricken wir heute?"
 
@@ -7264,7 +7266,7 @@ msgstr "Was stricken wir heute?"
 msgid "What gets deleted"
 msgstr "Was gelöscht wird"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1620
+#: web/src/lib/features/account/AccountSettings.svelte:1624
 msgid "What gets deleted?"
 msgstr "Was wird gelöscht?"
 
@@ -7326,8 +7328,8 @@ msgstr "Wird beim Speichern entfernt"
 msgid "Winky lost the thread"
 msgstr "Winky hat den Faden verloren"
 
-#: web/src/lib/features/account/AccountSettings.svelte:1517
-#: web/src/lib/features/account/AccountSettings.svelte:1650
+#: web/src/lib/features/account/AccountSettings.svelte:1520
+#: web/src/lib/features/account/AccountSettings.svelte:1654
 #: web/src/lib/features/account/ConnectAppDialog.svelte:89
 msgid "Working…"
 msgstr "Wird verarbeitet …"
@@ -7336,7 +7338,7 @@ msgstr "Wird verarbeitet …"
 msgid "Written by a newer version of Stricknani"
 msgstr "Von einer neueren Stricknani-Version erstellt"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:641
+#: web/src/lib/features/yarns/YarnDetail.svelte:585
 msgid "Yarn actions"
 msgstr "Garn-Aktionen"
 
@@ -7353,19 +7355,19 @@ msgid "Yarn detail cards"
 msgstr "Woll-Detailkarten"
 
 #: web/src/lib/features/account/DetailCardOrderSettings.svelte:45
-#: web/src/lib/features/admin/AdminResource.svelte:610
-#: web/src/lib/features/yarns/YarnDetail.svelte:361
-#: web/src/lib/features/yarns/YarnDetail.svelte:405
+#: web/src/lib/features/admin/AdminResource.svelte:611
+#: web/src/lib/features/yarns/YarnDetail.svelte:384
+#: web/src/lib/features/yarns/YarnDetail.svelte:430
 msgid "Yarn details"
 msgstr "Garndetails"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1011
+#: web/src/lib/features/yarns/YarnForm.svelte:1015
 msgid "Yarn information"
 msgstr "Garninformationen"
 
 #: web/src/lib/features/history/change-format.ts:143
 #: web/src/lib/features/imports/ImportedYarns.svelte:190
-#: web/src/lib/features/yarns/YarnForm.svelte:1015
+#: web/src/lib/features/yarns/YarnForm.svelte:1019
 msgid "Yarn name"
 msgstr "Garnname"
 
@@ -7377,11 +7379,11 @@ msgstr "Garnoptionen konnten nicht geladen werden."
 msgid "Yarn page URL"
 msgstr "URL der Garnseite"
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:337
+#: web/src/lib/features/yarns/YarnLibrary.svelte:328
 msgid "Yarn pages"
 msgstr "Garnseiten"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:752
+#: web/src/lib/features/yarns/YarnDetail.svelte:696
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:69
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:304
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:340
@@ -7390,20 +7392,20 @@ msgstr "Garnseiten"
 msgid "Yarn photo"
 msgstr "Garnfoto"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:453
+#: web/src/lib/features/yarns/YarnDetail.svelte:435
 msgid "Yarn source"
 msgstr "Garnquelle"
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1288
+#: web/src/lib/features/yarns/YarnForm.svelte:1289
 msgid "Yarn source URL"
 msgstr "Quelladresse des Garns"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:403
+#: web/src/lib/features/yarns/YarnDetail.svelte:428
 msgid "Yarn specifications"
 msgstr "Garndaten"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:425
-#: web/src/lib/features/yarns/YarnForm.svelte:1171
+#: web/src/lib/features/yarns/YarnDetail.svelte:131
+#: web/src/lib/features/yarns/YarnForm.svelte:1177
 msgid "Yarn weight"
 msgstr "Garnstärke"
 
@@ -7522,12 +7524,12 @@ msgstr ""
 msgid "You can view this project but not edit it."
 msgstr "Du kannst dieses Projekt ansehen, aber nicht bearbeiten."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:877
+#: web/src/lib/features/yarns/YarnForm.svelte:879
 msgid "You can view this yarn but not edit it."
 msgstr "Du kannst dieses Garn ansehen, aber nicht bearbeiten."
 
-#: web/src/lib/features/admin/AdminUsers.svelte:754
-#: web/src/lib/features/admin/AdminUsers.svelte:761
+#: web/src/lib/features/admin/AdminUsers.svelte:752
+#: web/src/lib/features/admin/AdminUsers.svelte:759
 msgid "You cannot disable your own account."
 msgstr "Du kannst dein eigenes Konto nicht deaktivieren."
 
@@ -7549,7 +7551,7 @@ msgstr "Du hast bestätigt, dass du es bist. Unten folgt noch ein letzter Schrit
 msgid "You could not leave. Try again."
 msgstr "Verlassen hat nicht geklappt. Versuche es erneut."
 
-#: web/src/routes/+layout.svelte:418
+#: web/src/routes/+layout.svelte:428
 msgid "You do not have access to this page."
 msgstr "Du hast keinen Zugriff auf diese Seite."
 
@@ -7563,11 +7565,11 @@ msgstr ""
 "Du musst den Server selbst neu starten, um die Wiederherstellung "
 "abzuschließen."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:213
+#: web/src/lib/resource-actions.ts:49
 msgid "You left the project."
 msgstr "Du hast das Projekt verlassen."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:245
+#: web/src/lib/resource-actions.ts:50
 msgid "You left the yarn."
 msgstr "Du hast das Garn verlassen."
 
@@ -7592,7 +7594,7 @@ msgstr ""
 "Zum Löschen deines Kontos musst du angemeldet sein, damit das niemand "
 "sonst für dich tun kann."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:203
+#: web/src/lib/resource-actions.ts:31
 msgid "You no longer have access to this project."
 msgstr "Du hast keinen Zugriff mehr auf dieses Projekt."
 
@@ -7602,7 +7604,7 @@ msgstr ""
 "Du hast keinen Zugriff mehr auf dieses Projekt. Deine Änderungen sind "
 "noch hier."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:235
+#: web/src/lib/resource-actions.ts:32
 msgid "You no longer have access to this yarn."
 msgstr "Du hast keinen Zugriff mehr auf dieses Garn."
 
@@ -7695,7 +7697,7 @@ msgstr "Deine Daten, deine Entscheidung"
 msgid "Your draft is unchanged. Choose which version to keep."
 msgstr "Dein Entwurf ist unverändert. Wähle, welche Version du behalten möchtest."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:947
+#: web/src/lib/features/yarns/YarnForm.svelte:951
 msgid ""
 "Your draft is unchanged. Compare the latest details, then choose whether "
 "to load them or save your draft over that version."
@@ -7710,11 +7712,11 @@ msgstr ""
 "Deine Änderungen haben sich während des Foto-Uploads geändert. Speichere "
 "sie, bevor du fortfährst."
 
-#: web/src/lib/features/yarns/YarnForm.svelte:1354
+#: web/src/lib/features/yarns/YarnForm.svelte:1359
 msgid "Your edits stay here if saving fails."
 msgstr "Deine Änderungen bleiben erhalten, falls das Speichern fehlschlägt."
 
-#: web/src/lib/features/home/HomeDashboard.svelte:133
+#: web/src/lib/features/home/HomeDashboard.svelte:124
 msgid "Your favorite projects and yarns, together."
 msgstr "Deine favorisierten Projekte und Garne an einem Ort."
 
@@ -7730,7 +7732,7 @@ msgstr "Deine Maschenprobe (pro 10cm)"
 msgid "Your knitting timer has been running for a while."
 msgstr "Dein Stricktimer läuft schon eine Weile."
 
-#: web/src/routes/+layout.svelte:332
+#: web/src/routes/+layout.svelte:342
 msgid "Your library"
 msgstr "Deine Übersicht"
 
@@ -7738,7 +7740,7 @@ msgstr "Deine Übersicht"
 msgid "Your login was linked to your account."
 msgstr "Deine Anmeldung wurde mit deinem Konto verknüpft."
 
-#: web/src/lib/features/account/AccountSettings.svelte:1685
+#: web/src/lib/features/account/AccountSettings.svelte:1689
 msgid "Your new API token"
 msgstr "Dein neues API-Token"
 
@@ -7756,7 +7758,7 @@ msgstr "Deine Projekte und deine Garn sind auch ohne Verbindung dabei."
 msgid "Your projects, yarns, steps, notes, and categories."
 msgstr "Deine Projekte, Garne, Schritte, Notizen und Kategorien."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:1026
+#: web/src/lib/features/projects/ProjectReader.svelte:1011
 msgid "Your reference"
 msgstr "Deine Referenz"
 
@@ -7790,11 +7792,11 @@ msgstr ""
 "Deine Registrierungssitzung ist abgelaufen. Lade die Seite neu und "
 "versuche es erneut."
 
-#: web/src/lib/features/yarns/YarnLibrary.svelte:305
+#: web/src/lib/features/yarns/YarnLibrary.svelte:296
 msgid "Your stash is empty"
 msgstr "Dein Garnvorrat ist leer"
 
-#: web/src/routes/+layout.svelte:292
+#: web/src/routes/+layout.svelte:302
 msgid "Your workspace is taking a moment."
 msgstr "Dein Arbeitsbereich braucht noch einen Moment."
 
@@ -7837,15 +7839,11 @@ msgid "brand"
 msgstr "Marke"
 
 #: web/src/lib/features/admin/audit-people.ts:64
-#: web/src/lib/features/history/HistorySection.svelte:336
+#: web/src/lib/features/history/HistorySection.svelte:334
 #: web/src/lib/features/history/history-summary.ts:330
 #, python-brace-format
 msgid "by {admin} as {user}"
 msgstr "von {admin} als {user}"
-
-#: web/src/lib/features/categories/CategoryManager.svelte:227
-msgid "categories"
-msgstr "Kategorien"
 
 #: web/src/lib/features/history/history-summary.ts:34
 msgid "category"
@@ -7876,7 +7874,7 @@ msgstr "Partie"
 msgid "fiber content"
 msgstr "Faseranteil"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:436
+#: web/src/lib/features/yarns/YarnDetail.svelte:143
 msgid "g"
 msgstr "g"
 
@@ -7884,7 +7882,7 @@ msgstr "g"
 msgid "linked yarns"
 msgstr "verknüpfte Garne"
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:440
+#: web/src/lib/features/yarns/YarnDetail.svelte:148
 msgid "m"
 msgstr "m"
 
@@ -7892,7 +7890,7 @@ msgstr "m"
 msgid "main photo"
 msgstr "Hauptfoto"
 
-#: web/src/lib/components/CommandPalette.svelte:388
+#: web/src/lib/components/CommandPalette.svelte:413
 msgid "move"
 msgstr "bewegen"
 
@@ -7911,7 +7909,7 @@ msgstr "Nadeln"
 msgid "notes"
 msgstr "Notizen"
 
-#: web/src/lib/components/CommandPalette.svelte:389
+#: web/src/lib/components/CommandPalette.svelte:414
 msgid "open"
 msgstr "öffnen"
 
@@ -7925,11 +7923,11 @@ msgstr "optional"
 msgid "or"
 msgstr "oder"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:2028
+#: web/src/lib/features/projects/ProjectEditor.svelte:2022
 msgid "or drop files here"
 msgstr "oder Dateien hierher ziehen"
 
-#: web/src/lib/features/projects/ProjectEditor.svelte:1911
+#: web/src/lib/features/projects/ProjectEditor.svelte:1909
 #: web/src/lib/features/yarns/YarnPhotoManager.svelte:276
 msgid "or drop images here"
 msgstr "oder Bilder hierher ziehen"
@@ -8001,8 +7999,13 @@ msgstr "Garn"
 msgid "yarn weight"
 msgstr "Garnstärke"
 
-#: web/src/lib/features/projects/ProjectLibrary.svelte:210
-#: web/src/lib/features/yarns/YarnLibrary.svelte:147
+#: web/src/lib/features/categories/CategoryManager.svelte:230
+#, python-brace-format
+msgid "{count} categories"
+msgstr "{count} Kategorien"
+
+#: web/src/lib/features/projects/ProjectLibrary.svelte:188
+#: web/src/lib/features/yarns/YarnLibrary.svelte:124
 #, python-brace-format
 msgid "{count} filter suggestions"
 msgstr "{count} Filtervorschläge"
@@ -8022,12 +8025,12 @@ msgstr "{name} hat verlassen"
 msgid "{name} no longer has access."
 msgstr "{name} hat keinen Zugriff mehr."
 
-#: web/src/lib/features/projects/ProjectReader.svelte:223
+#: web/src/lib/resource-actions.ts:67
 #, python-brace-format
 msgid "{name} now owns this project. You are an editor."
 msgstr "{name} besitzt dieses Projekt jetzt. Du bist Bearbeiter."
 
-#: web/src/lib/features/yarns/YarnDetail.svelte:255
+#: web/src/lib/resource-actions.ts:68
 #, python-brace-format
 msgid "{name} now owns this yarn. You are an editor."
 msgstr "{name} besitzt dieses Garn jetzt. Du bist Bearbeiter."
@@ -8042,7 +8045,7 @@ msgstr "{name} wurde am {time} von {user} wiederhergestellt."
 msgid "{name} was unlinked from your account."
 msgstr "{name} wurde von deinem Konto getrennt."
 
-#: web/src/lib/features/trash/TrashManager.svelte:437
+#: web/src/lib/features/trash/TrashManager.svelte:444
 #: web/src/lib/features/trash/TrashedBanner.svelte:158
 #, python-brace-format
 msgid "{name} will be deleted permanently. This cannot be undone."
@@ -8079,7 +8082,7 @@ msgstr "noch {n} Tage"
 msgid "{n} more"
 msgstr "{n} weitere"
 
-#: web/src/lib/features/admin/AdminBackups.svelte:293
+#: web/src/lib/features/admin/AdminBackups.svelte:294
 #, python-brace-format
 msgid "{projects} projects"
 msgstr "{projects} Projekte"
@@ -8091,12 +8094,12 @@ msgstr ""
 "{time} bisher. Öffne das Projekt, um den Timer zu stoppen oder "
 "weiterlaufen zu lassen."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:308
+#: web/src/lib/features/admin/AdminBackups.svelte:309
 #, python-brace-format
 msgid "{trashed} in the trash"
 msgstr "{trashed} im Papierkorb"
 
-#: web/src/lib/features/admin/AdminBackups.svelte:287
+#: web/src/lib/features/admin/AdminBackups.svelte:288
 #, python-brace-format
 msgid "{users} accounts"
 msgstr "{users} Konten"
@@ -8116,7 +8119,7 @@ msgstr ""
 "{user} hat {name} am {time} wiederhergestellt. Die Daten von vorher sind "
 "als {saved} gesichert; sie wiederherzustellen bringt diesen Stand zurück."
 
-#: web/src/lib/features/admin/AdminBackups.svelte:302
+#: web/src/lib/features/admin/AdminBackups.svelte:303
 #, python-brace-format
 msgid "{yarns} yarns"
 msgstr "{yarns} Garne"
@@ -8819,3 +8822,9 @@ msgstr "{yarns} Garne"
 
 #~ msgid "Use Gravatar when no picture is uploaded"
 #~ msgstr "Gravatar verwenden, wenn kein Bild hochgeladen ist"
+
+#~ msgid "Follow system"
+#~ msgstr "System folgen"
+
+#~ msgid "This area is not connected yet."
+#~ msgstr "Dieser Bereich ist noch nicht angebunden."

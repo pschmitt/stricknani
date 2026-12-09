@@ -15,6 +15,14 @@
   import FilterChip from "#lib/components/FilterChip.svelte";
   import FilterChipRow from "#lib/components/FilterChipRow.svelte";
   import OwnerFilterChips from "#lib/components/OwnerFilterChips.svelte";
+  import FiltersDialog from "#lib/components/FiltersDialog.svelte";
+  import FilterSection from "#lib/components/FilterSection.svelte";
+  import { formatDate } from "#lib/format.ts";
+  import {
+    createLibraryLoader,
+    createScopedOptions,
+  } from "#lib/library-loader.svelte.ts";
+  import type { LibraryScope } from "#lib/library-scope.svelte.ts";
   import { listOwners } from "#lib/owner-filter.ts";
   import { trashDaysLeft } from "#lib/trash-filter.ts";
   import {
@@ -37,24 +45,49 @@
     type ProjectSummary,
   } from "./project-api";
 
-  type LoadState = "loading" | "ready" | "error";
-
-  const idPrefix = $props.id();
-  let loadState = $state<LoadState>("loading");
-  let items = $state<ProjectSummary[]>([]);
-  let categoryNames = $state<string[]>([]);
-  let tagNames = $state<string[]>([]);
-  let meta = $state({ page: 1, per_page: 50, has_more: false });
   let filters = $state<ProjectFilters>(filtersFromSearch(""));
   let searchText = $state("");
-  let errorMessage = $state("");
-  let reload = $state(0);
 
   const locale = $derived(session.data?.locale ?? "en");
   const userId = $derived(session.data?.user?.id ?? null);
   // Administrators always list everybody's projects; the owner filter narrows them.
   const scope = $derived(session.data?.user?.is_admin ? "all" : "mine");
-  let owners = $state<ResourceOwner[]>([]);
+
+  // The page: refetched on every query change, previous cards stay while it loads.
+  const library = createLibraryLoader<ProjectSummary>({
+    userId: () => userId,
+    scope: () => scope,
+    search: () => page.url.search.slice(1),
+    list: (search, signal, currentScope) =>
+      listProjects(search, signal, { scope: currentScope as LibraryScope }),
+    signedOutMessage: () => t("Sign in to view your projects.", locale),
+    failedMessage: () => t("The project list could not be loaded.", locale),
+  });
+  const items = $derived(library.items);
+
+  // The filter options: loaded once per user and scope, not per query.
+  const optionsKey = $derived(userId === null ? null : `${userId}:${scope}`);
+  const categoryOptions = createScopedOptions(
+    () => optionsKey,
+    async (signal) =>
+      (await listCategories(signal)).map((category) => category.name),
+    [] as string[],
+  );
+  const ownerOptions = createScopedOptions(
+    () => optionsKey,
+    (signal) => listOwners("projects", signal, scope as LibraryScope),
+    [] as ResourceOwner[],
+  );
+  const tagOptions = createScopedOptions(
+    () => optionsKey,
+    async (signal) =>
+      (await listProjectTags(signal, scope as LibraryScope)).map(
+        ({ tag }) => tag,
+      ),
+    [] as string[],
+  );
+  const owners = $derived(ownerOptions.value);
+
   const hasFilters = $derived(
     Boolean(
       filters.query ||
@@ -73,7 +106,7 @@
   const categories = $derived(
     [
       ...new Set([
-        ...categoryNames,
+        ...categoryOptions.value,
         ...items.flatMap((item) => (item.category ? [item.category] : [])),
       ]),
     ].sort((left, right) => left.localeCompare(right, locale)),
@@ -86,6 +119,12 @@
       !filters.owner &&
       !filters.trashed,
   );
+  // Owner, category and tag live in the Filters dialog; its button counts them.
+  const dialogFilterCount = $derived(
+    (filters.owner ? 1 : 0) +
+      (filters.category ? 1 : 0) +
+      (filters.tag ? 1 : 0),
+  );
   const availableCategories = $derived(
     filters.category && !categories.includes(filters.category)
       ? [filters.category, ...categories]
@@ -95,7 +134,7 @@
     const unique = new Map<string, string>();
     for (const tag of [
       filters.tag,
-      ...tagNames,
+      ...tagOptions.value,
       ...items.flatMap((item) => item.tags),
     ]) {
       const normalized = tag.trim().toLocaleLowerCase(locale);
@@ -109,67 +148,6 @@
   $effect(() => {
     const nextFilters = filtersFromSearch(page.url.search);
     filters = nextFilters;
-  });
-
-  $effect(() => {
-    const search = page.url.search;
-    const currentUserId = userId;
-    const currentScope = scope;
-    reload;
-    const controller = new AbortController();
-    items = [];
-    categoryNames = [];
-    tagNames = [];
-    owners = [];
-    if (currentUserId === null) {
-      loadState = "error";
-      errorMessage = t("Sign in to view your projects.", locale);
-      return () => controller.abort();
-    }
-    loadState = "loading";
-    errorMessage = "";
-    void listProjects(search.slice(1), controller.signal, {
-      scope: currentScope,
-    })
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        items = result.data;
-        meta = result.meta;
-        loadState = "ready";
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        loadState = "error";
-        errorMessage =
-          error instanceof Error
-            ? error.message
-            : t("The project list could not be loaded.", locale);
-      });
-    void listCategories(controller.signal)
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        categoryNames = result.map((category) => category.name);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) categoryNames = [];
-      });
-    void listOwners("projects", controller.signal, currentScope)
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        owners = result;
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) owners = [];
-      });
-    void listProjectTags(controller.signal, currentScope)
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        tagNames = result.map(({ tag }) => tag);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) tagNames = [];
-      });
-    return () => controller.abort();
   });
 
   function applyFilters(next: ProjectFilters, replaceState = false) {
@@ -261,29 +239,32 @@
   async function toggleFavorite(item: ProjectSummary) {
     const currentSession = session.data;
     if (!currentSession?.user || favoriteBusyIds.includes(item.id)) return;
+    const ownerId = currentSession.user.id;
+    const generation = library.generation;
     const favorite = !item.is_favorite;
     favoriteBusyIds = [...favoriteBusyIds, item.id];
     try {
       await setProjectFavorite(item.id, favorite, currentSession);
-      items = items.map((entry) =>
-        entry.id === item.id ? { ...entry, is_favorite: favorite } : entry,
+      library.update(generation, (current) =>
+        current.map((entry) =>
+          entry.id === item.id ? { ...entry, is_favorite: favorite } : entry,
+        ),
       );
     } catch (error) {
-      errorMessage =
+      // The user or scope changed meanwhile: the failure belongs to a list that is gone.
+      if (
+        session.data?.user?.id !== ownerId ||
+        generation !== library.generation
+      )
+        return;
+      library.setError(
         error instanceof Error
           ? error.message
-          : t("The favorite could not be updated.", locale);
+          : t("The favorite could not be updated.", locale),
+      );
     } finally {
       favoriteBusyIds = favoriteBusyIds.filter((id) => id !== item.id);
     }
-  }
-
-  function formatDate(value: string): string {
-    const date = new Date(value);
-    if (Number.isNaN(date.valueOf())) return "";
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(
-      date,
-    );
   }
 </script>
 
@@ -323,6 +304,60 @@
   />
 
   <FilterChipRow label={t("Filter", locale)} testid="project-filter-pills">
+    <FiltersDialog
+      {locale}
+      count={dialogFilterCount}
+      testid="project-filters"
+      onclear={() =>
+        applyFilters({ ...filters, owner: "", category: "", tag: "" })}
+    >
+      <FilterSection title={t("Owner", locale)} testid="project-filters-owner">
+        <OwnerFilterChips
+          choice={filters.owner}
+          {owners}
+          {locale}
+          kind="project"
+          onselect={(owner) => applyFilters({ ...filters, owner })}
+        />
+      </FilterSection>
+      {#if availableCategories.length}
+        <FilterSection
+          title={t("Category", locale)}
+          testid="project-filters-category"
+        >
+          {#each availableCategories as category (category)}
+            <FilterChip
+              label={category}
+              selected={filters.category === category}
+              testid="project-filter-category"
+              onclick={() =>
+                applyFilters({
+                  ...filters,
+                  category: filters.category === category ? "" : category,
+                })}
+            />
+          {/each}
+        </FilterSection>
+      {/if}
+      {#if availableTags.length}
+        <FilterSection title={t("Tags", locale)} testid="project-filters-tags">
+          {#each availableTags as tag (tag)}
+            {@const tagSelected =
+              filters.tag.toLocaleLowerCase(locale) ===
+              tag.toLocaleLowerCase(locale)}
+            <FilterChip
+              label={tag}
+              selected={tagSelected}
+              testid="project-filter-tag"
+              onclick={() =>
+                applyFilters({ ...filters, tag: tagSelected ? "" : tag })}
+            >
+              {#snippet leading()}<NavIcon name="categories" />{/snippet}
+            </FilterChip>
+          {/each}
+        </FilterSection>
+      {/if}
+    </FiltersDialog>
     <FilterChip
       label={t("All", locale)}
       selected={allFilterSelected}
@@ -347,58 +382,28 @@
           })}
       />
     {/each}
-    <OwnerFilterChips
-      choice={filters.owner}
-      {owners}
-      {locale}
-      kind="project"
-      trash={{
-        selected: filters.trashed === "only",
-        ontoggle: () =>
-          applyFilters({
-            ...filters,
-            trashed: filters.trashed === "only" ? "" : "only",
-          }),
-      }}
-      onselect={(owner) => applyFilters({ ...filters, owner })}
+    <FilterChip
+      label={t("Trash", locale)}
+      selected={filters.trashed === "only"}
+      testid="project-filter-trash"
+      onclick={() =>
+        applyFilters({
+          ...filters,
+          trashed: filters.trashed === "only" ? "" : "only",
+        })}
     />
-    {#each availableCategories as category (category)}
-      <FilterChip
-        label={category}
-        selected={filters.category === category}
-        testid="project-filter-category"
-        onclick={() =>
-          applyFilters({
-            ...filters,
-            category: filters.category === category ? "" : category,
-          })}
-      />
-    {/each}
-    {#each availableTags as tag (tag)}
-      {@const tagSelected =
-        filters.tag.toLocaleLowerCase(locale) === tag.toLocaleLowerCase(locale)}
-      <FilterChip
-        label={tag}
-        selected={tagSelected}
-        testid="project-filter-tag"
-        onclick={() =>
-          applyFilters({ ...filters, tag: tagSelected ? "" : tag })}
-      >
-        {#snippet leading()}<NavIcon name="categories" />{/snippet}
-      </FilterChip>
-    {/each}
   </FilterChipRow>
 
-  {#if errorMessage}
+  {#if library.error}
     <div class="notice-error" role="alert">
-      <p>{errorMessage}</p>
-      <Button icon="reset" onclick={() => (reload += 1)}>
+      <p>{library.error}</p>
+      <Button icon="reset" onclick={() => library.reload()}>
         {t("Try again", locale)}
       </Button>
     </div>
   {/if}
 
-  {#if loadState === "loading"}
+  {#if library.status === "loading"}
     <LibraryGrid busy>
       {#each [1, 2, 3] as skeleton (skeleton)}
         <div class="library-skeleton" aria-hidden="true">
@@ -406,7 +411,7 @@
         </div>
       {/each}
     </LibraryGrid>
-  {:else if loadState === "ready" && items.length === 0}
+  {:else if library.status === "ready" && items.length === 0}
     <div class="empty-state" aria-live="polite">
       <EmptyArt icon="projects" tone="projects" />
       {#if hasFilters}
@@ -425,8 +430,8 @@
         </p>
       {/if}
     </div>
-  {:else if loadState === "ready"}
-    <LibraryGrid>
+  {:else if library.status === "ready"}
+    <LibraryGrid refreshing={library.refreshing}>
       {#each items as item (item.id)}
         <LibraryCard
           class="project-card"
@@ -435,7 +440,7 @@
           imageUrl={item.preview_url}
           name={item.name}
           meta={item.category}
-          updated={`${t("Updated", locale)} ${formatDate(item.updated_at)}`}
+          updated={`${t("Updated", locale)} ${formatDate(item.updated_at, locale, "short")}`}
           chips={item.tags}
           status={item.status}
           trashDaysLeft={trashDaysLeft(item)}
@@ -447,22 +452,22 @@
         />
       {/each}
     </LibraryGrid>
-    {#if meta.page > 1 || meta.has_more}
+    {#if library.meta.page > 1 || library.meta.has_more}
       <nav class="pagination" aria-label={t("Project pages", locale)}>
         <Button
           variant="secondary"
           icon="previous"
-          disabled={meta.page <= 1}
-          onclick={() => changePage(meta.page - 1)}
+          disabled={library.meta.page <= 1}
+          onclick={() => changePage(library.meta.page - 1)}
         >
           {t("Previous", locale)}
         </Button>
-        <span>{t("Page", locale)} {meta.page}</span>
+        <span>{t("Page", locale)} {library.meta.page}</span>
         <Button
           variant="secondary"
           icon="next"
-          disabled={!meta.has_more}
-          onclick={() => changePage(meta.page + 1)}
+          disabled={!library.meta.has_more}
+          onclick={() => changePage(library.meta.page + 1)}
         >
           {t("Next", locale)}
         </Button>

@@ -13,7 +13,7 @@
 <svelte:head><title>Stricknani · {t("More", locale)}</title></svelte:head>
 
 <section
-  class="more-page page-container page-container--compact"
+  class="more-page page-container page-container--narrow"
   aria-labelledby="more-title"
 >
   <PageHeader title={t("More", locale)} titleId="more-title" />
@@ -93,7 +93,6 @@
 
 <style>
   .more-page {
-    max-width: 40rem;
     display: grid;
     gap: 0.85rem;
   }
