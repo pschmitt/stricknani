@@ -130,7 +130,7 @@ async fn put_timer(
         TimerAction::Start => {
             sqlx::query(
                 "INSERT INTO project_timers(project_id, total_seconds, started_at, started_by) \
-                 SELECT ?, 0, ?, ? WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND \
+                 SELECT ?, 0, ?, ? WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND p.deleted_at IS NULL AND \
                  (p.owner_id = ? OR EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND u.is_admin = 1 AND u.active = 1) \
                  OR EXISTS (SELECT 1 FROM resource_shares s WHERE s.kind = 'project' AND s.resource_id = p.id AND s.user_id = ? AND s.role = 'editor'))) \
                  ON CONFLICT(project_id) DO UPDATE SET started_at = coalesce(project_timers.started_at, excluded.started_at), \
@@ -149,7 +149,7 @@ async fn put_timer(
         TimerAction::Stop => {
             sqlx::query(
                 "INSERT INTO project_timers(project_id, total_seconds, started_at) \
-                 SELECT ?, 0, NULL WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND \
+                 SELECT ?, 0, NULL WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND p.deleted_at IS NULL AND \
                  (p.owner_id = ? OR EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND u.is_admin = 1 AND u.active = 1) \
                  OR EXISTS (SELECT 1 FROM resource_shares s WHERE s.kind = 'project' AND s.resource_id = p.id AND s.user_id = ? AND s.role = 'editor'))) \
                  ON CONFLICT(project_id) DO UPDATE SET \
@@ -172,7 +172,7 @@ async fn put_timer(
             };
             sqlx::query(
                 "INSERT INTO project_timers(project_id, total_seconds, started_at) \
-                 SELECT ?, ?, NULL WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND \
+                 SELECT ?, ?, NULL WHERE EXISTS (SELECT 1 FROM projects p WHERE p.id = ? AND p.deleted_at IS NULL AND \
                  (p.owner_id = ? OR EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND u.is_admin = 1 AND u.active = 1) \
                  OR EXISTS (SELECT 1 FROM resource_shares s WHERE s.kind = 'project' AND s.resource_id = p.id AND s.user_id = ? AND s.role = 'editor'))) \
                  ON CONFLICT(project_id) DO UPDATE SET total_seconds = excluded.total_seconds, \
@@ -194,6 +194,8 @@ async fn put_timer(
         Err(_) => return internal_error(),
     };
     if result.rows_affected() == 0 {
+        // Release the write lock before the access check borrows another pool connection.
+        let _ = tx.rollback().await;
         return match resource_access::require(
             &state.app.pool,
             user_id,

@@ -29,7 +29,9 @@ fn now() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, true)
 }
 
-pub(crate) const MAX_PEOPLE_PAGE: i64 = 20;
+pub(crate) const MAX_PEOPLE_PAGE: i64 = 10;
+/// Shortest search text that lists accounts beyond the people already shared with.
+pub(crate) const MIN_PEOPLE_QUERY_CHARS: usize = 2;
 
 /// One (user, resource) pair whose visibility may change.
 pub(crate) type Candidate = (i64, ResourceKind, i64);
@@ -695,34 +697,60 @@ pub(crate) async fn leave_share(
 
 // --- people search ----------------------------------------------------------
 
-/// Search active accounts other than the caller by display name. Returns only
+/// Search active accounts other than the caller by the start of their display name. Returns only
 /// id, display name and avatar.
+///
+/// The directory is not enumerable: a search needs at least [`MIN_PEOPLE_QUERY_CHARS`]
+/// characters, a shorter non-empty one finds no one, and an empty one lists only the people the
+/// caller already shares resources with (in either direction).
 pub(crate) async fn search_people(
     state: &AppState,
     actor_id: i64,
     query: Option<&str>,
     page: i64,
 ) -> Result<PeoplePage, ShareError> {
-    let pattern = query
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(|value| {
-            let escaped: String = value
-                .chars()
-                .flat_map(|c| match c {
-                    '!' | '%' | '_' => vec!['!', c],
-                    _ => vec![c],
-                })
-                .collect();
-            format!("%{escaped}%")
+    let text = query.map(str::trim).unwrap_or_default();
+    let too_short = !text.is_empty() && text.chars().count() < MIN_PEOPLE_QUERY_CHARS;
+    if too_short {
+        return Ok(PeoplePage {
+            items: Vec::new(),
+            page,
+            per_page: MAX_PEOPLE_PAGE,
+            has_more: false,
         });
+    }
+    let pattern = (!text.is_empty()).then(|| {
+        let escaped: String = text
+            .chars()
+            .flat_map(|c| match c {
+                '!' | '%' | '_' => vec!['!', c],
+                _ => vec![c],
+            })
+            .collect();
+        format!("{escaped}%")
+    });
     // Only the part before the "@" is searchable: it is the display name.
     let rows = sqlx::query(
         "SELECT u.id, u.email, u.use_gravatar, a.filename AS avatar_filename \
          FROM users u LEFT JOIN user_avatars a ON a.user_id = u.id \
          WHERE u.active = 1 AND u.id <> ?1 \
-           AND (?2 IS NULL OR substr(u.email, 1, instr(u.email || '@', '@') - 1) \
-                LIKE ?2 ESCAPE '!') \
+           AND (CASE WHEN ?2 IS NOT NULL \
+                THEN substr(u.email, 1, instr(u.email || '@', '@') - 1) LIKE ?2 ESCAPE '!' \
+                ELSE EXISTS (SELECT 1 FROM resource_shares s \
+                             WHERE s.user_id = u.id AND ((s.kind = 'project' AND EXISTS \
+                                   (SELECT 1 FROM projects p WHERE p.id = s.resource_id \
+                                    AND p.owner_id = ?1)) \
+                                OR (s.kind = 'yarn' AND EXISTS \
+                                   (SELECT 1 FROM yarns y WHERE y.id = s.resource_id \
+                                    AND y.owner_id = ?1)))) \
+                  OR EXISTS (SELECT 1 FROM resource_shares s \
+                             WHERE s.user_id = ?1 AND ((s.kind = 'project' AND EXISTS \
+                                   (SELECT 1 FROM projects p WHERE p.id = s.resource_id \
+                                    AND p.owner_id = u.id)) \
+                                OR (s.kind = 'yarn' AND EXISTS \
+                                   (SELECT 1 FROM yarns y WHERE y.id = s.resource_id \
+                                    AND y.owner_id = u.id)))) \
+                END) \
          ORDER BY lower(u.email), u.id LIMIT ?3 OFFSET ?4",
     )
     .bind(actor_id)
