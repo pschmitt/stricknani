@@ -221,6 +221,13 @@ class FocusedAppSemanticsTest {
             )
             composeRule.onNodeWithTag("e2e-onboarding-server-url").performTextInput(baseUrl!!)
             composeRule.onNodeWithTag("onboarding-continue").performClick()
+            // The local http:// fixture asks to confirm the unencrypted connection first.
+            composeRule.waitUntil(30_000) {
+                hasTag("onboarding-cleartext-continue") || hasTag("onboarding-mode-manual")
+            }
+            if (hasTag("onboarding-cleartext-continue")) {
+                composeRule.onNodeWithTag("onboarding-cleartext-continue").performClick()
+            }
             composeRule.waitUntil(30_000) { hasTag("onboarding-mode-manual") }
             composeRule.onNodeWithTag("onboarding-mode-manual").performClick()
             composeRule.waitUntil(30_000) { hasTag("e2e-onboarding-api-token") }

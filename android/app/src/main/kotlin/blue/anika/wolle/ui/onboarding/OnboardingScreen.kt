@@ -331,7 +331,10 @@ private fun CleartextWarningDialog(host: String, onContinue: () -> Unit, onDismi
         title = { Text(stringResource(R.string.onboarding_cleartext_title)) },
         text = { Text(stringResource(R.string.onboarding_cleartext_text, host)) },
         confirmButton = {
-            TextButton(onClick = onContinue) {
+            TextButton(
+                onClick = onContinue,
+                modifier = Modifier.testTag("onboarding-cleartext-continue"),
+            ) {
                 Text(stringResource(R.string.onboarding_cleartext_continue))
             }
         },

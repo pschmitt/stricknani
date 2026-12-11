@@ -127,6 +127,15 @@ class StricknaniScreenshotTest {
             composeRule
                 .onNodeWithTag("onboarding-continue")
                 .performSemanticsAction(SemanticsActions.OnClick)
+            // The local http:// fixture asks to confirm the unencrypted connection first.
+            composeRule.waitUntil(30_000) {
+                hasTag("onboarding-cleartext-continue") || hasTag("onboarding-mode-manual")
+            }
+            if (hasTag("onboarding-cleartext-continue")) {
+                composeRule
+                    .onNodeWithTag("onboarding-cleartext-continue")
+                    .performSemanticsAction(SemanticsActions.OnClick)
+            }
             composeRule.waitUntil(30_000) { hasTag("onboarding-mode-manual") }
             composeRule
                 .onNodeWithTag("onboarding-mode-manual")

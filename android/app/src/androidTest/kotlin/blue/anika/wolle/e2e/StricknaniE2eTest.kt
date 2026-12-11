@@ -74,6 +74,7 @@ abstract class StricknaniE2eTest {
                 .onNodeWithTag("onboarding-continue")
                 .performScrollTo()
                 .performSemanticsAction(SemanticsActions.OnClick)
+            acceptCleartextWarning()
             composeRule.waitUntil(30_000) { hasTag("onboarding-mode-manual") }
             composeRule
                 .onNodeWithTag("onboarding-mode-manual")
@@ -112,6 +113,21 @@ abstract class StricknaniE2eTest {
         // before asserting fixture rows. The bottom-navigation label is the stable configured
         // state marker.
         waitForText("Projects", timeoutMillis = 120_000)
+    }
+
+    /**
+     * The fixture runs on plain http:// at a local address, so Continue first asks to confirm the
+     * unencrypted connection. Accept it when it shows; the sign-in page follows.
+     */
+    protected fun acceptCleartextWarning() {
+        composeRule.waitUntil(30_000) {
+            hasTag("onboarding-cleartext-continue") || hasTag("onboarding-mode-manual")
+        }
+        if (hasTag("onboarding-cleartext-continue")) {
+            composeRule
+                .onNodeWithTag("onboarding-cleartext-continue")
+                .performSemanticsAction(SemanticsActions.OnClick)
+        }
     }
 
     /**
