@@ -621,14 +621,24 @@ fn validate_endpoint(
     Ok(())
 }
 
+/// OIDC Discovery section 4: append `/.well-known/openid-configuration` to the
+/// issuer after dropping one trailing slash. `Url::join` would instead replace
+/// the last path segment of an issuer such as `https://id.example/oauth2/app`.
+fn discovery_url(issuer: &Url) -> Result<Url, ProviderError> {
+    let text = issuer.as_str();
+    Url::parse(&format!(
+        "{}/.well-known/openid-configuration",
+        text.strip_suffix('/').unwrap_or(text)
+    ))
+    .map_err(|_| ProviderError::Configuration)
+}
+
 async fn fetch_discovery_metadata(
     http: &SafeHttpClient,
     issuer: &IssuerUrl,
 ) -> Result<IssuerResponseMetadata, ProviderError> {
     let issuer_url = Url::parse(issuer.as_str()).map_err(|_| ProviderError::Configuration)?;
-    let discovery = issuer_url
-        .join(".well-known/openid-configuration")
-        .map_err(|_| ProviderError::Configuration)?;
+    let discovery = discovery_url(&issuer_url)?;
     let response = http.get(discovery).await?;
     let metadata: IssuerResponseMetadata =
         serde_json::from_slice(&response).map_err(|_| ProviderError::Unavailable)?;
@@ -765,6 +775,31 @@ mod tests {
     use sha2::{Digest, Sha256};
     use tokio::net::TcpListener;
     use tokio::sync::Mutex as AsyncMutex;
+
+    #[test]
+    fn discovery_url_keeps_the_issuer_path() {
+        let url = |issuer: &str| {
+            super::discovery_url(&Url::parse(issuer).unwrap())
+                .unwrap()
+                .to_string()
+        };
+        assert_eq!(
+            url("https://id.example.test/oauth2/openid/app"),
+            "https://id.example.test/oauth2/openid/app/.well-known/openid-configuration"
+        );
+        assert_eq!(
+            url("https://id.example.test/oauth2/openid/app/"),
+            "https://id.example.test/oauth2/openid/app/.well-known/openid-configuration"
+        );
+        assert_eq!(
+            url("https://auth.example.test/"),
+            "https://auth.example.test/.well-known/openid-configuration"
+        );
+        assert_eq!(
+            url("https://auth.example.test"),
+            "https://auth.example.test/.well-known/openid-configuration"
+        );
+    }
 
     fn issuer() -> IssuerUrl {
         IssuerUrl::new("https://auth.example.test/".to_owned()).unwrap()
