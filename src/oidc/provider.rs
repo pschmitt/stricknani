@@ -382,6 +382,7 @@ impl OidcProvider {
             .set_allowed_algs([
                 CoreJwsSigningAlgorithm::RsaSsaPkcs1V15Sha256,
                 CoreJwsSigningAlgorithm::RsaSsaPssSha256,
+                CoreJwsSigningAlgorithm::EcdsaP256Sha256,
             ])
             .set_issue_time_verifier_fn(|issued_at| {
                 if issued_at <= Utc::now() + chrono::TimeDelta::seconds(60) {
@@ -519,6 +520,7 @@ fn supports_configured_auth(metadata: &CoreProviderMetadata) -> bool {
                     alg,
                     CoreJwsSigningAlgorithm::RsaSsaPkcs1V15Sha256
                         | CoreJwsSigningAlgorithm::RsaSsaPssSha256
+                        | CoreJwsSigningAlgorithm::EcdsaP256Sha256
                 )
             })
 }
@@ -946,7 +948,7 @@ mod tests {
     async fn call_mock_callback_with_published_key(
         signing_key_pem: &str,
         published_key_pem: &str,
-        mut claims: MockClaims,
+        claims: MockClaims,
         max_auth_age_secs: Option<u64>,
         response_issuer_override: Option<&str>,
     ) -> (Result<String, ProviderError>, usize, usize, usize) {
@@ -956,6 +958,23 @@ mod tests {
         )
         .unwrap();
         let jwks = CoreJsonWebKeySet::new(vec![published_key.as_verification_key()]);
+        run_mock_callback(
+            jwks,
+            claims,
+            max_auth_age_secs,
+            response_issuer_override,
+            |c| sign_claims(signing_key_pem, c),
+        )
+        .await
+    }
+
+    async fn run_mock_callback(
+        jwks: CoreJsonWebKeySet,
+        mut claims: MockClaims,
+        max_auth_age_secs: Option<u64>,
+        response_issuer_override: Option<&str>,
+        sign: impl FnOnce(MockClaims) -> String,
+    ) -> (Result<String, ProviderError>, usize, usize, usize) {
         let mock = MockIssuer::start(jwks).await;
         let provider = OidcProvider::discover(mock.provider_config())
             .await
@@ -989,7 +1008,7 @@ mod tests {
         if claims.nonce.is_empty() {
             claims.nonce = nonce;
         }
-        *mock.state.token.lock().await = Some(sign_claims(signing_key_pem, claims));
+        *mock.state.token.lock().await = Some(sign(claims));
         let response_issuer = response_issuer_override.unwrap_or(&mock.base_url);
         let result = provider
             .callback("single-use-code", &state, Some(response_issuer), &binding)
@@ -1189,6 +1208,93 @@ mod tests {
         ));
         assert_eq!(wrong_response_issuer.1, 0);
         assert_eq!(wrong_response_issuer.3, 0);
+    }
+
+    fn es256_jwks_and_signer(kid: &str) -> (CoreJsonWebKeySet, impl FnOnce(MockClaims) -> String) {
+        use p256::ecdsa::signature::Signer;
+        use p256::ecdsa::{Signature, SigningKey};
+        let secret: [u8; 32] = rand::random();
+        let key = SigningKey::from_slice(&secret).unwrap();
+        let point = key.verifying_key().to_sec1_point(false);
+        let jwks: CoreJsonWebKeySet = serde_json::from_value(serde_json::json!({
+            "keys": [{
+                "kty": "EC", "crv": "P-256", "use": "sig", "alg": "ES256", "kid": kid,
+                "x": URL_SAFE_NO_PAD.encode(point.x().unwrap()),
+                "y": URL_SAFE_NO_PAD.encode(point.y().unwrap()),
+            }]
+        }))
+        .unwrap();
+        let kid = kid.to_owned();
+        let sign = move |claims: MockClaims| {
+            let header = serde_json::json!({"alg": "ES256", "typ": "JWT", "kid": kid});
+            let payload = serde_json::json!({
+                "iss": claims.issuer,
+                "aud": claims.audiences,
+                "exp": claims.expiration.timestamp(),
+                "iat": claims.issue_time.timestamp(),
+                "auth_time": claims.auth_time.map(|t| t.timestamp()),
+                "nonce": claims.nonce,
+                "sub": "stable-provider-subject",
+                "email": "person@example.test",
+                "email_verified": true,
+            });
+            let signing_input = format!(
+                "{}.{}",
+                URL_SAFE_NO_PAD.encode(header.to_string()),
+                URL_SAFE_NO_PAD.encode(payload.to_string())
+            );
+            let signature: Signature = key.sign(signing_input.as_bytes());
+            format!(
+                "{signing_input}.{}",
+                URL_SAFE_NO_PAD.encode(signature.to_bytes())
+            )
+        };
+        (jwks, sign)
+    }
+
+    #[tokio::test]
+    async fn es256_signed_id_tokens_are_accepted() {
+        let now = Utc::now();
+        let (jwks, sign) = es256_jwks_and_signer("mock-signing-key");
+        let (result, _, _, _) =
+            run_mock_callback(jwks, claims(String::new(), now), None, None, sign).await;
+        assert_eq!(result.unwrap(), "stable-provider-subject");
+
+        // A token signed by a different EC key than the published one is rejected.
+        let (jwks, _) = es256_jwks_and_signer("mock-signing-key");
+        let (_, other_sign) = es256_jwks_and_signer("mock-signing-key");
+        let (result, _, _, _) =
+            run_mock_callback(jwks, claims(String::new(), now), None, None, other_sign).await;
+        assert!(matches!(result, Err(ProviderError::InvalidToken)));
+    }
+
+    #[test]
+    fn discovery_accepts_es256_only_providers() {
+        let metadata = |algs: serde_json::Value| -> CoreProviderMetadata {
+            serde_json::from_value(serde_json::json!({
+                "issuer": "https://auth.example.test/",
+                "authorization_endpoint": "https://auth.example.test/authorize",
+                "token_endpoint": "https://auth.example.test/token",
+                "jwks_uri": "https://auth.example.test/jwks",
+                "response_types_supported": ["code"],
+                "subject_types_supported": ["public"],
+                "id_token_signing_alg_values_supported": algs,
+                "token_endpoint_auth_methods_supported": ["client_secret_basic"],
+            }))
+            .unwrap()
+        };
+        assert!(supports_configured_auth(&metadata(serde_json::json!([
+            "ES256"
+        ]))));
+        assert!(supports_configured_auth(&metadata(serde_json::json!([
+            "RS256"
+        ]))));
+        assert!(supports_configured_auth(&metadata(serde_json::json!([
+            "PS256"
+        ]))));
+        assert!(!supports_configured_auth(&metadata(serde_json::json!([
+            "HS256"
+        ]))));
     }
 
     #[test]
