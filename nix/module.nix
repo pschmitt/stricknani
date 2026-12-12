@@ -33,6 +33,9 @@ let
     // lib.optionalAttrs (cfg.oidc.nativeRedirectUris != null) {
       OIDC_NATIVE_REDIRECT_URIS = lib.concatStringsSep "," cfg.oidc.nativeRedirectUris;
     }
+    // lib.optionalAttrs (cfg.oidc.providerName != null) {
+      OIDC_PROVIDER_NAME = cfg.oidc.providerName;
+    }
   );
   loopbackBind = lib.hasPrefix "127." cfg.bindHost || cfg.bindHost == "::1";
   trustedHosts = lib.concatStringsSep "," (
@@ -429,6 +432,12 @@ in
         type = lib.types.enum [ "authelia" ];
         default = "authelia";
         description = "Configured OIDC provider identifier.";
+      };
+      providerName = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "Kanidm";
+        description = "Provider name shown on the sign-in button and in messages (OIDC_PROVIDER_NAME). Unset uses the neutral default \"Single sign-on\". Does not change providerId.";
       };
       issuer = lib.mkOption {
         type = lib.types.nullOr lib.types.str;

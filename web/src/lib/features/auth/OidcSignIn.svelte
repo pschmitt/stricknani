@@ -30,7 +30,7 @@
   let startError = $state("");
   let starting = $state<string | null>(null);
 
-  const providerName = $derived(options.oidc[0]?.name ?? "Authelia");
+  const providerName = $derived(options.oidc[0]?.name ?? "Single sign-on");
 
   onMount(() => {
     // Capture the result first, then drop the query so a reload stays clean.

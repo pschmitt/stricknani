@@ -75,7 +75,7 @@ struct AuthDiscovery {
 #[derive(Serialize)]
 struct ProviderSummary {
     id: String,
-    name: &'static str,
+    name: String,
 }
 
 #[derive(Serialize)]
@@ -142,7 +142,7 @@ async fn meta(State(state): State<ApiV2State>, headers: axum::http::HeaderMap) -
         .as_ref()
         .map(|runtime| ProviderSummary {
             id: runtime.provider_id().to_owned(),
-            name: "Authelia",
+            name: runtime.display_name().to_owned(),
         })
         .into_iter()
         .collect();

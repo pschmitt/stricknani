@@ -41,6 +41,8 @@ pub struct Config {
     pub oidc: Option<ProviderConfig>,
     /// Maximum lifetime for PATs minted from OIDC login.
     pub oidc_pat_ttl_seconds: u64,
+    /// Operator-facing provider label (`OIDC_PROVIDER_NAME`); neutral when unset.
+    pub oidc_provider_name: String,
     pub trusted_hosts: TrustedHosts,
     /// Reverse proxies whose `X-Forwarded-For` / `X-Real-IP` headers are believed
     /// (`TRUSTED_PROXIES`); empty trusts no header and keys limits on the TCP peer.
@@ -246,7 +248,7 @@ impl Config {
             Some("true" | "1") => true,
             _ => return Err(ConfigError("OIDC_ENABLED must be true or false")),
         };
-        let (oidc, oidc_pat_ttl_seconds) = if oidc_enabled {
+        let (oidc, oidc_pat_ttl_seconds, oidc_provider_name) = if oidc_enabled {
             if !secure_cookies {
                 return Err(ConfigError(
                     "SESSION_COOKIE_SECURE must be true when OIDC is enabled",
@@ -256,11 +258,15 @@ impl Config {
                 .as_deref()
                 .unwrap_or(DEFAULT_TRUSTED_HOSTS);
             let oidc = oidc_from_lookup(&mut get, trusted_hosts_raw)?;
-            (Some(oidc.0), oidc.1)
+            (Some(oidc.0), oidc.1, oidc_provider_name(&mut get)?)
         } else {
             // Disabled OIDC deliberately does not inspect provider environment
             // variables or open any provider files.
-            (None, DEFAULT_OIDC_PAT_TTL_SECONDS)
+            (
+                None,
+                DEFAULT_OIDC_PAT_TTL_SECONDS,
+                crate::oidc_http_state::DEFAULT_DISPLAY_NAME.to_owned(),
+            )
         };
         if !bind_ip.is_loopback() && !secure_cookies {
             return Err(ConfigError(
@@ -290,6 +296,7 @@ impl Config {
             ai,
             oidc,
             oidc_pat_ttl_seconds,
+            oidc_provider_name,
             trusted_hosts,
             trusted_proxies,
             android_app_links,
@@ -312,6 +319,22 @@ fn positive_limit(
             .filter(|number| *number > 0)
             .map(Some)
             .ok_or(ConfigError(message)),
+    }
+}
+
+/// Display name of the OIDC provider; blank or unset means the neutral default.
+fn oidc_provider_name(get: &mut impl FnMut(&str) -> Option<String>) -> Result<String, ConfigError> {
+    let name = get("OIDC_PROVIDER_NAME").unwrap_or_default();
+    let name = name.trim();
+    if name.chars().count() > 64 || name.chars().any(char::is_control) {
+        return Err(ConfigError(
+            "OIDC_PROVIDER_NAME must be at most 64 characters without control characters",
+        ));
+    }
+    if name.is_empty() {
+        Ok(crate::oidc_http_state::DEFAULT_DISPLAY_NAME.to_owned())
+    } else {
+        Ok(name.to_owned())
     }
 }
 
@@ -788,6 +811,22 @@ mod tests {
         );
         assert_eq!(config.oidc_pat_ttl_seconds, DEFAULT_OIDC_PAT_TTL_SECONDS);
         assert!(!format!("{config:?}").contains("synthetic-client-secret"));
+    }
+
+    #[test]
+    fn oidc_provider_name_defaults_to_neutral_and_is_validated() {
+        let name = |value: Option<&str>| {
+            super::oidc_provider_name(&mut |key| {
+                (key == "OIDC_PROVIDER_NAME")
+                    .then(|| value.map(str::to_owned))
+                    .flatten()
+            })
+        };
+        assert_eq!(name(None).unwrap(), "Single sign-on");
+        assert_eq!(name(Some("  ")).unwrap(), "Single sign-on");
+        assert_eq!(name(Some(" Kanidm ")).unwrap(), "Kanidm");
+        assert!(name(Some("bad\nname")).is_err());
+        assert!(name(Some(&"x".repeat(65))).is_err());
     }
 
     #[test]

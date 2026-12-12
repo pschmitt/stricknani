@@ -29,8 +29,8 @@ Android app. Your projects, yarn and photos stay on your own server.
   `blue.anika.wolle`, as signed APKs on
   [GitHub Releases](https://github.com/pschmitt/stricknani/releases). Connect it
   to your server with one tap from the web app (QR code or link).
-- **Sign-in**: email and password, plus optional OpenID Connect sign-in such
-  as Authelia. See
+- **Sign-in**: email and password, plus optional OpenID Connect sign-in
+  (provider name configurable with `OIDC_PROVIDER_NAME`). See
   [`docs/oidc-server-configuration.md`](docs/oidc-server-configuration.md).
 - **Profile pictures**: uploads, or Gravatar fetched by the server; it can be
   turned off per account and per instance.

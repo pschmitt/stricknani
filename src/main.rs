@@ -317,7 +317,8 @@ async fn serve() -> Result<(), &'static str> {
                 stricknani_server::oidc_http_state::OidcRuntime::from_config(provider_config)
                     .map_err(|_| "cannot initialize OIDC provider configuration")?
                     .with_pat_lifetime_seconds(config.oidc_pat_ttl_seconds)
-                    .map_err(|_| "invalid OIDC PAT lifetime")?;
+                    .map_err(|_| "invalid OIDC PAT lifetime")?
+                    .with_display_name(&config.oidc_provider_name);
             state.with_oidc(Arc::new(runtime))
         }
         None => state,

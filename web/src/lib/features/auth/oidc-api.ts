@@ -208,7 +208,7 @@ export function cleanOidcQuery(href: string): string | null {
 export function oidcLoginErrorMessage(
   error: OidcLoginError,
   locale: Locale,
-  providerName = "Authelia",
+  providerName = "Single sign-on",
 ): string {
   return error === "unlinked"
     ? t(

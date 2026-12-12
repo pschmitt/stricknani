@@ -30,7 +30,7 @@ pub(crate) struct AdminUser {
     pub(crate) active: bool,
     pub(crate) is_admin: bool,
     pub(crate) avatar_url: Option<String>,
-    /// How many single sign-on identities (Authelia) are linked to the account.
+    /// How many single sign-on identities are linked to the account.
     pub(crate) linked_identities: i64,
     /// Whether the account can sign in with a password (false for SSO-only accounts),
     /// so the reset dialog can offer to enable it.

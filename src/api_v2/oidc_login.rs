@@ -32,7 +32,7 @@ use super::{
 };
 
 const MAX_TOKEN_NAME_BYTES: usize = 128;
-const DEFAULT_TOKEN_NAME: &str = "Android (Authelia)";
+const DEFAULT_TOKEN_NAME: &str = "Android (single sign-on)";
 
 pub(super) fn router() -> Router<ApiV2State> {
     Router::new()
@@ -378,7 +378,7 @@ async fn browser_success(
 ) -> Response {
     let now = Utc::now().timestamp();
     let expires_at = now + SESSION_SECONDS;
-    let name = "Browser session (Authelia)";
+    let name = "Browser session (single sign-on)";
     let providers = state
         .app
         .oidc

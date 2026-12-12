@@ -48,7 +48,7 @@ async fn metadata_advertises_only_explicitly_configured_oidc_without_discovery()
         assert_eq!(value["data"]["user"], Value::Null);
         assert_eq!(value["data"]["auth"]["password"], true);
         let providers = if enabled {
-            json!([{"id":"authelia","name":"Authelia"}])
+            json!([{"id":"authelia","name":"Single sign-on"}])
         } else {
             json!([])
         };

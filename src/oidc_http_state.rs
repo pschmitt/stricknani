@@ -27,6 +27,8 @@ const GRANT_TTL: Duration = Duration::from_secs(60);
 const MAX_PENDING: usize = 4096;
 const MAX_GRANTS_PER_ACCOUNT: usize = 5;
 const PAT_TTL: i64 = 7 * 24 * 60 * 60;
+/// Neutral provider label shown in the UI unless the operator configures one.
+pub const DEFAULT_DISPLAY_NAME: &str = "Single sign-on";
 const PROVIDER_RETRY: Duration = Duration::from_secs(30);
 
 /// Shared API v2 OIDC runtime. Disabled unless explicitly attached to `AppState`.
@@ -36,6 +38,7 @@ pub struct OidcRuntime {
     provider: Arc<tokio::sync::Mutex<ProviderCache>>,
     inner: Arc<Mutex<RuntimeState>>,
     pat_lifetime_seconds: i64,
+    display_name: String,
 }
 
 struct ProviderCache {
@@ -170,6 +173,7 @@ impl OidcRuntime {
             })),
             inner: Arc::default(),
             pat_lifetime_seconds: PAT_TTL,
+            display_name: DEFAULT_DISPLAY_NAME.to_owned(),
         }
     }
 
@@ -185,6 +189,7 @@ impl OidcRuntime {
             })),
             inner: Arc::default(),
             pat_lifetime_seconds: PAT_TTL,
+            display_name: DEFAULT_DISPLAY_NAME.to_owned(),
         })
     }
 
@@ -226,6 +231,22 @@ impl OidcRuntime {
         }
         self.pat_lifetime_seconds = seconds as i64;
         Ok(self)
+    }
+
+    /// Set the human-readable provider name shown on buttons and messages.
+    /// Blank names keep the neutral default; the internal provider id is unaffected.
+    #[must_use]
+    pub fn with_display_name(mut self, name: &str) -> Self {
+        let name = name.trim();
+        if !name.is_empty() {
+            self.display_name = name.to_owned();
+        }
+        self
+    }
+
+    /// Human-readable provider name for user-facing text.
+    pub fn display_name(&self) -> &str {
+        &self.display_name
     }
 
     pub(crate) fn pat_lifetime_seconds(&self) -> i64 {
