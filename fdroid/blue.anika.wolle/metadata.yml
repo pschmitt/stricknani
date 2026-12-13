@@ -6,7 +6,7 @@ categories:
 description: |
   Stricknani is an offline-first Android client for your own self-hosted Stricknani server: your knitting projects and yarn stash, always in your pocket.
 
-  Connect in a few taps. Scan the "Connect the app" code on your Stricknani website, sign in with your email and password, or use your server's single sign-on provider (such as Authelia) if it offers one. Your account password is never stored in the app; it keeps a personal access token instead. Once connected, projects and yarn stash entries stay available on your device when you are offline and synchronize with your server when a connection is available.
+  Connect in a few taps. Scan the "Connect the app" code on your Stricknani website, sign in with your email and password, or use your server's single sign-on provider (such as Kanidm) if it offers one. Your account password is never stored in the app; it keeps a personal access token instead. Once connected, projects and yarn stash entries stay available on your device when you are offline and synchronize with your server when a connection is available.
 
   Features:
   • Browse and search knitting projects and yarn stash entries

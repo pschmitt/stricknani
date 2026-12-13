@@ -24,6 +24,11 @@ use zeroize::Zeroizing;
 use super::flow::{FlowBinding, FlowError, FlowStore};
 use super::types::ValidatedIdentity;
 
+/// Path of the OIDC callback route for a provider id.
+pub fn callback_path(provider_id: &str) -> String {
+    format!("/api/v2/auth/oidc/callback/{provider_id}")
+}
+
 const HTTP_TIMEOUT: Duration = Duration::from_secs(8);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 const MAX_AUTH_TIME_AGE_SECS: i64 = 5 * 60;
@@ -78,7 +83,7 @@ impl ProviderConfig {
             return Err(ProviderError::Configuration);
         }
         let callback = parse_https_url(&self.callback_uri, self.allow_http_for_tests)?;
-        if callback.path() != "/api/v2/auth/oidc/callback/authelia" || callback.query().is_some() {
+        if callback.path() != callback_path(&self.id) || callback.query().is_some() {
             return Err(ProviderError::Configuration);
         }
         for origin in &self.allowed_endpoint_origins {
@@ -163,7 +168,7 @@ impl OidcProvider {
         let issuer_url =
             IssuerUrl::new(config.issuer.clone()).map_err(|_| ProviderError::Configuration)?;
         let callback = parse_https_url(&config.callback_uri, config.allow_http_for_tests)?;
-        if callback.path() != "/api/v2/auth/oidc/callback/authelia" || callback.query().is_some() {
+        if callback.path() != callback_path(&config.id) || callback.query().is_some() {
             return Err(ProviderError::Configuration);
         }
         let callback_uri =

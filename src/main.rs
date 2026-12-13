@@ -288,10 +288,19 @@ async fn serve() -> Result<(), &'static str> {
     let pool = db::connect(&config.database_url)
         .await
         .map_err(|_| "cannot initialize Rust database")?;
-    let enabled_oidc_providers = if config.oidc.is_some() {
-        vec!["authelia".to_owned()]
-    } else {
-        Vec::new()
+    let enabled_oidc_providers = match &config.oidc {
+        Some(provider) => {
+            // Rename first: reconcile would treat a previous id as a removed provider.
+            stricknani_server::oidc_configuration_service::rename_providers(
+                &pool,
+                &config.oidc_previous_provider_ids,
+                &provider.id,
+            )
+            .await
+            .map_err(|_| "cannot rename OIDC provider id")?;
+            vec![provider.id.clone()]
+        }
+        None => Vec::new(),
     };
     stricknani_server::oidc_configuration_service::reconcile(&pool, &enabled_oidc_providers)
         .await

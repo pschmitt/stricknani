@@ -12,6 +12,69 @@ pub enum ConfigurationError {
     Database(#[from] sqlx::Error),
 }
 
+/// Rows moved by [`rename_providers`].
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct RenameReport {
+    pub identities: u64,
+    pub tokens: u64,
+    pub proofs: u64,
+}
+
+/// Rename stored provider ids from explicitly listed earlier ids to `current`,
+/// keeping every identity link and OIDC-origin token valid. Run it before
+/// [`reconcile`], which would otherwise treat the old id as a removed provider.
+///
+/// Never infers anything: with no `previous_ids` it does nothing. Idempotent,
+/// since rows already on `current` match nothing. One write transaction covers
+/// all tables. Identities move first because the `api_tokens` triggers require
+/// a token's provider id to match its identity's. Audit history is left as
+/// written.
+pub async fn rename_providers(
+    pool: &SqlitePool,
+    previous_ids: &[String],
+    current: &str,
+) -> Result<RenameReport, ConfigurationError> {
+    let mut report = RenameReport::default();
+    if previous_ids.is_empty() {
+        return Ok(report);
+    }
+    let mut tx = crate::db::begin_write(pool).await?;
+    for previous in previous_ids.iter().filter(|id| id.as_str() != current) {
+        report.identities +=
+            sqlx::query("UPDATE oidc_identities SET provider_id = ? WHERE provider_id = ?")
+                .bind(current)
+                .bind(previous)
+                .execute(&mut *tx)
+                .await?
+                .rows_affected();
+        report.tokens +=
+            sqlx::query("UPDATE api_tokens SET oidc_provider_id = ? WHERE oidc_provider_id = ?")
+                .bind(current)
+                .bind(previous)
+                .execute(&mut *tx)
+                .await?
+                .rows_affected();
+        report.proofs +=
+            sqlx::query("UPDATE auth_reauth_proofs SET provider_id = ? WHERE provider_id = ?")
+                .bind(current)
+                .bind(previous)
+                .execute(&mut *tx)
+                .await?
+                .rows_affected();
+    }
+    tx.commit().await?;
+    if report != RenameReport::default() {
+        tracing::info!(
+            identities = report.identities,
+            tokens = report.tokens,
+            proofs = report.proofs,
+            current,
+            "renamed OIDC provider id of stored rows"
+        );
+    }
+    Ok(report)
+}
+
 /// Revoke credentials for removed providers, preserving every active user's
 /// final login method. Call for configured IDs, never for discovery outcomes.
 ///
@@ -74,7 +137,7 @@ pub async fn reconcile(
 
 #[cfg(test)]
 mod tests {
-    use super::{ConfigurationError, reconcile};
+    use super::{ConfigurationError, RenameReport, reconcile, rename_providers};
     use sqlx::SqlitePool;
 
     async fn fixture(password_enabled: bool) -> (SqlitePool, i64) {
@@ -133,5 +196,80 @@ mod tests {
         .await
         .unwrap();
         assert_eq!(events, 1);
+    }
+
+    async fn token_state(pool: &SqlitePool) -> (i64, i64) {
+        sqlx::query_as(
+            "SELECT count(*), coalesce(sum(revoked_at IS NOT NULL), 0) FROM api_tokens \
+             WHERE auth_origin = 'oidc'",
+        )
+        .fetch_one(pool)
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn rename_keeps_link_and_tokens_and_reconcile_revokes_nothing() {
+        // Password disabled: the identity is the only login method.
+        let (pool, user) = fixture(false).await;
+        let report = rename_providers(&pool, &["authelia".to_owned()], "kanidm")
+            .await
+            .unwrap();
+        assert_eq!(
+            report,
+            RenameReport {
+                identities: 1,
+                tokens: 2,
+                proofs: 0
+            }
+        );
+        let linked: (String, String) =
+            sqlx::query_as("SELECT provider_id, subject FROM oidc_identities WHERE user_id = ?")
+                .bind(user)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(linked, ("kanidm".into(), "opaque-test-subject".into()));
+        let providers: Vec<String> = sqlx::query_scalar(
+            "SELECT DISTINCT oidc_provider_id FROM api_tokens WHERE auth_origin = 'oidc'",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(providers, ["kanidm"]);
+
+        reconcile(&pool, &["kanidm".to_owned()]).await.unwrap();
+        assert_eq!(token_state(&pool).await, (2, 0));
+        let events: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM auth_audit_events WHERE action = 'oidc_provider_tokens_revoked'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(events, 0);
+
+        // Idempotent: a second run (setting left in place) changes nothing.
+        let again = rename_providers(&pool, &["authelia".to_owned()], "kanidm")
+            .await
+            .unwrap();
+        assert_eq!(again, RenameReport::default());
+        assert_eq!(token_state(&pool).await, (2, 0));
+    }
+
+    #[tokio::test]
+    async fn without_previous_ids_a_changed_provider_id_behaves_as_before() {
+        let (pool, _) = fixture(true).await;
+        let report = rename_providers(&pool, &[], "kanidm").await.unwrap();
+        assert_eq!(report, RenameReport::default());
+        reconcile(&pool, &["kanidm".to_owned()]).await.unwrap();
+        assert_eq!(token_state(&pool).await, (2, 2));
+
+        // And with the final login method tied to the old id, startup stops.
+        let (pool, _) = fixture(false).await;
+        assert!(matches!(
+            reconcile(&pool, &["kanidm".to_owned()]).await,
+            Err(ConfigurationError::LastLoginMethod)
+        ));
+        assert_eq!(token_state(&pool).await, (2, 0));
     }
 }

@@ -11,8 +11,8 @@ Use this index to find the right document quickly.
 - `install.md`: container, Nix package, and development setup
 - `rust-nixos.md`: the NixOS module
 - `maintaining.md`: releases, deploys, translations, vendoring, and migrations
-- `oidc-server-configuration.md`, `oidc-authelia-settings.md`: OpenID Connect
-  sign-in on the server and in Authelia
+- `oidc-server-configuration.md`, `oidc-provider-settings.md`: OpenID Connect
+  sign-in on the server and at the identity provider (Kanidm, Authelia)
 
 ## APIs and contracts
 

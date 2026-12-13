@@ -1,6 +1,6 @@
 Stricknani ist ein Offline-first-Android-Client für deinen eigenen Stricknani-Server: deine Strickprojekte und dein Wollvorrat, immer dabei.
 
-Verbinden in wenigen Tipps. Scanne den Code unter "App verbinden" auf deiner Stricknani-Website, melde dich mit E-Mail und Passwort an oder nutze den Single-Sign-on-Anbieter deines Servers (z. B. Authelia), falls er einen anbietet. Dein Konto-Passwort wird nicht in der App gespeichert, stattdessen nutzt sie ein persönliches Zugriffstoken. Nach dem Verbinden bleiben Projekte und Wollvorrat auch offline auf deinem Gerät verfügbar und werden mit deinem Server abgeglichen, sobald eine Verbindung besteht.
+Verbinden in wenigen Tipps. Scanne den Code unter "App verbinden" auf deiner Stricknani-Website, melde dich mit E-Mail und Passwort an oder nutze den Single-Sign-on-Anbieter deines Servers (z. B. Kanidm), falls er einen anbietet. Dein Konto-Passwort wird nicht in der App gespeichert, stattdessen nutzt sie ein persönliches Zugriffstoken. Nach dem Verbinden bleiben Projekte und Wollvorrat auch offline auf deinem Gerät verfügbar und werden mit deinem Server abgeglichen, sobald eine Verbindung besteht.
 
 Funktionen:
 • Strickprojekte und Garne durchsuchen und ansehen

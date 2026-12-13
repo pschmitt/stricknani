@@ -16,6 +16,7 @@ const DEFAULT_BIND_HOST: &str = "127.0.0.1";
 const DEFAULT_BIND_PORT: u16 = 7674;
 const DEFAULT_TRUSTED_HOSTS: &str = "localhost,127.0.0.1,[::1]";
 const DEFAULT_OIDC_PAT_TTL_SECONDS: u64 = 7 * 24 * 60 * 60;
+const DEFAULT_OIDC_PROVIDER_ID: &str = "authelia";
 const MAX_OIDC_SECRET_BYTES: usize = 4096;
 const MAX_OIDC_NATIVE_REDIRECTS: usize = 16;
 const MAX_OIDC_NATIVE_REDIRECTS_BYTES: usize = 16 * 2048;
@@ -41,6 +42,9 @@ pub struct Config {
     pub oidc: Option<ProviderConfig>,
     /// Maximum lifetime for PATs minted from OIDC login.
     pub oidc_pat_ttl_seconds: u64,
+    /// Earlier provider ids (`OIDC_PROVIDER_PREVIOUS_IDS`) whose identities and
+    /// tokens are renamed to the configured id at startup.
+    pub oidc_previous_provider_ids: Vec<String>,
     /// Operator-facing provider label (`OIDC_PROVIDER_NAME`); neutral when unset.
     pub oidc_provider_name: String,
     pub trusted_hosts: TrustedHosts,
@@ -248,26 +252,28 @@ impl Config {
             Some("true" | "1") => true,
             _ => return Err(ConfigError("OIDC_ENABLED must be true or false")),
         };
-        let (oidc, oidc_pat_ttl_seconds, oidc_provider_name) = if oidc_enabled {
-            if !secure_cookies {
-                return Err(ConfigError(
-                    "SESSION_COOKIE_SECURE must be true when OIDC is enabled",
-                ));
-            }
-            let trusted_hosts_raw = trusted_hosts_raw
-                .as_deref()
-                .unwrap_or(DEFAULT_TRUSTED_HOSTS);
-            let oidc = oidc_from_lookup(&mut get, trusted_hosts_raw)?;
-            (Some(oidc.0), oidc.1, oidc_provider_name(&mut get)?)
-        } else {
-            // Disabled OIDC deliberately does not inspect provider environment
-            // variables or open any provider files.
-            (
-                None,
-                DEFAULT_OIDC_PAT_TTL_SECONDS,
-                crate::oidc_http_state::DEFAULT_DISPLAY_NAME.to_owned(),
-            )
-        };
+        let (oidc, oidc_pat_ttl_seconds, oidc_previous_provider_ids, oidc_provider_name) =
+            if oidc_enabled {
+                if !secure_cookies {
+                    return Err(ConfigError(
+                        "SESSION_COOKIE_SECURE must be true when OIDC is enabled",
+                    ));
+                }
+                let trusted_hosts_raw = trusted_hosts_raw
+                    .as_deref()
+                    .unwrap_or(DEFAULT_TRUSTED_HOSTS);
+                let oidc = oidc_from_lookup(&mut get, trusted_hosts_raw)?;
+                (Some(oidc.0), oidc.1, oidc.2, oidc_provider_name(&mut get)?)
+            } else {
+                // Disabled OIDC deliberately does not inspect provider environment
+                // variables or open any provider files.
+                (
+                    None,
+                    DEFAULT_OIDC_PAT_TTL_SECONDS,
+                    Vec::new(),
+                    crate::oidc_http_state::DEFAULT_DISPLAY_NAME.to_owned(),
+                )
+            };
         if !bind_ip.is_loopback() && !secure_cookies {
             return Err(ConfigError(
                 "SESSION_COOKIE_SECURE must be true when BIND_HOST is not loopback",
@@ -296,6 +302,7 @@ impl Config {
             ai,
             oidc,
             oidc_pat_ttl_seconds,
+            oidc_previous_provider_ids,
             oidc_provider_name,
             trusted_hosts,
             trusted_proxies,
@@ -341,7 +348,9 @@ fn oidc_provider_name(get: &mut impl FnMut(&str) -> Option<String>) -> Result<St
 fn oidc_from_lookup(
     get: &mut impl FnMut(&str) -> Option<String>,
     trusted_hosts: &str,
-) -> Result<(ProviderConfig, u64), ConfigError> {
+) -> Result<(ProviderConfig, u64, Vec<String>), ConfigError> {
+    let provider_id = oidc_provider_id(get("OIDC_PROVIDER_ID"), "OIDC_PROVIDER_ID")?;
+    let previous_ids = oidc_previous_ids(get("OIDC_PROVIDER_PREVIOUS_IDS"), &provider_id)?;
     let issuer = required_oidc_value(get, "OIDC_ISSUER")?;
     let client_id = oidc_client_id_from_lookup(get)?;
     if client_id.is_empty() || client_id.len() > 256 || client_id.chars().any(char::is_control) {
@@ -362,7 +371,7 @@ fn oidc_from_lookup(
         .transpose()?
         .unwrap_or(DEFAULT_OIDC_PAT_TTL_SECONDS);
     let provider = ProviderConfig {
-        id: "authelia".to_owned(),
+        id: provider_id,
         issuer,
         client_id,
         client_secret,
@@ -379,7 +388,55 @@ fn oidc_from_lookup(
             "OIDC callback authority must exactly match TRUSTED_HOSTS",
         ));
     }
-    Ok((provider, pat_ttl_seconds))
+    Ok((provider, pat_ttl_seconds, previous_ids))
+}
+
+/// Provider ids appear in the callback path and in stored rows: lowercase
+/// letters, digits and hyphens, at most 32 characters. Unset is `authelia`.
+fn oidc_provider_id(value: Option<String>, key: &'static str) -> Result<String, ConfigError> {
+    let Some(value) = value else {
+        return Ok(DEFAULT_OIDC_PROVIDER_ID.to_owned());
+    };
+    let value = value.trim();
+    if value.is_empty() {
+        return Ok(DEFAULT_OIDC_PROVIDER_ID.to_owned());
+    }
+    if value.len() > 32
+        || !value
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+    {
+        return Err(ConfigError(match key {
+            "OIDC_PROVIDER_ID" => {
+                "OIDC_PROVIDER_ID must be 1 to 32 characters of a-z, 0-9 and hyphen"
+            }
+            _ => {
+                "OIDC_PROVIDER_PREVIOUS_IDS entries must be 1 to 32 characters of a-z, 0-9 and hyphen"
+            }
+        }));
+    }
+    Ok(value.to_owned())
+}
+
+/// Comma-separated earlier provider ids to rename to the current one. Never
+/// inferred: unset means no rename, and the current id is not a valid entry.
+fn oidc_previous_ids(value: Option<String>, current: &str) -> Result<Vec<String>, ConfigError> {
+    let mut ids = Vec::new();
+    for part in value.as_deref().unwrap_or_default().split(',') {
+        if part.trim().is_empty() {
+            continue;
+        }
+        let id = oidc_provider_id(Some(part.to_owned()), "OIDC_PROVIDER_PREVIOUS_IDS")?;
+        if id == current {
+            return Err(ConfigError(
+                "OIDC_PROVIDER_PREVIOUS_IDS must not contain OIDC_PROVIDER_ID",
+            ));
+        }
+        if !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    Ok(ids)
 }
 
 fn oidc_client_id_from_lookup(
@@ -811,6 +868,51 @@ mod tests {
         );
         assert_eq!(config.oidc_pat_ttl_seconds, DEFAULT_OIDC_PAT_TTL_SECONDS);
         assert!(!format!("{config:?}").contains("synthetic-client-secret"));
+    }
+
+    #[test]
+    fn oidc_provider_id_defaults_and_previous_ids_are_explicit() {
+        let (_file, path) = oidc_secret(b"synthetic-client-secret\n");
+        let build = |extra: &[(&'static str, &str)]| {
+            let mut values = oidc_values(&path);
+            for (key, value) in extra {
+                values.retain(|(name, _)| name != key);
+                values.push((*key, (*value).to_owned()));
+            }
+            Config::from_lookup(|key| {
+                values
+                    .iter()
+                    .find(|(name, _)| *name == key)
+                    .map(|(_, value)| value.clone())
+            })
+        };
+        let callback =
+            |id: &str| format!("https://app.example.test/api/v2/auth/oidc/callback/{id}");
+        let kanidm = callback("kanidm");
+        let default = build(&[]).unwrap();
+        assert!(default.oidc_previous_provider_ids.is_empty());
+        let config = build(&[
+            ("OIDC_PROVIDER_ID", "kanidm"),
+            ("OIDC_PROVIDER_PREVIOUS_IDS", "authelia, old-idp,authelia"),
+            ("OIDC_CALLBACK_URI", &kanidm),
+        ])
+        .unwrap();
+        assert_eq!(config.oidc.as_ref().unwrap().id, "kanidm");
+        assert_eq!(config.oidc_previous_provider_ids, ["authelia", "old-idp"]);
+        // The callback path must follow the id.
+        assert!(build(&[("OIDC_PROVIDER_ID", "kanidm")]).is_err());
+        for bad in ["Kanidm", "ka_nidm", "ka.nidm", &"x".repeat(33)] {
+            assert!(build(&[("OIDC_PROVIDER_ID", bad), ("OIDC_CALLBACK_URI", &kanidm)]).is_err());
+        }
+        assert!(build(&[("OIDC_PROVIDER_PREVIOUS_IDS", "authelia")]).is_err());
+        assert!(
+            build(&[
+                ("OIDC_PROVIDER_ID", "kanidm"),
+                ("OIDC_PROVIDER_PREVIOUS_IDS", "Bad"),
+                ("OIDC_CALLBACK_URI", &kanidm),
+            ])
+            .is_err()
+        );
     }
 
     #[test]

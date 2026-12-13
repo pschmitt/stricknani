@@ -150,7 +150,7 @@ fun OnboardingScreen(
     val registering = creating && registrationOpen == true && mode == OnboardingMode.PASSWORD
     val uriHandler = LocalUriHandler.current
 
-    // Look for sign-in providers (Authelia) and open registration once the address settles.
+    // Look for sign-in providers (single sign-on) and open registration once the address settles.
     LaunchedEffect(serverUrl) { viewModel.onServerUrlChanged(serverUrl) }
 
     BackHandler(enabled = step == OnboardingStep.SIGN_IN && !isValidating) {

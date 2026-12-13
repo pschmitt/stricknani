@@ -2,22 +2,22 @@
 
 Contract for parallel server and client implementation under T124. This does
 not claim the endpoints are deployed. Codex owns server/security integration;
-Claude owns web/Android and the private Authelia configuration. Existing v1
-and password-login contracts remain available. Authelia login and linking on
+Claude owns web/Android and the private provider configuration. Existing v1
+and password-login contracts remain available. OIDC login and linking on
 both clients are production-cutover gates.
 
 All paths below start with `/api/v2`. JSON uses the normal `data`/`error`
-envelopes and `Cache-Control: no-store`. Provider ID is `authelia`. Callback
+envelopes and `Cache-Control: no-store`. Provider ID is configurable (`OIDC_PROVIDER_ID`, default `authelia`). Callback
 origins, client IDs and secrets are configured separately for preview and
 production; native return URIs are allowlisted by Stricknani, not registered
-as confidential-client redirects at Authelia.
+as confidential-client redirects at the provider.
 
 ## Discovery and linked accounts
 
 `GET /meta` adds:
 
 ```json
-{"data":{"auth":{"password":true,"oidc":[{"id":"authelia","name":"Authelia"}]}}}
+{"data":{"auth":{"password":true,"oidc":[{"id":"kanidm","name":"Kanidm"}]}}}
 ```
 
 This is an additive fragment: retain version, build ID, user and role fields,
@@ -53,12 +53,12 @@ token creation there reuses the `create_api_token` step-up above.
 | Android | `{provider, client: "android", redirect_uri, app_state, code_challenge, code_challenge_method: "S256"}` | No ambient browser session; app creates fresh state/verifier before calling |
 
 Both return `200 {data: {authorization_url, expires_at}}`; expiry is RFC3339.
-The URL points directly to Authelia. Browser start sets its Secure, HttpOnly,
+The URL points directly to the provider. Browser start sets its Secure, HttpOnly,
 SameSite=Lax flow-binding cookie before navigation. The server generates its
 own state, nonce and provider PKCE verifier independently from Android's proof.
 Only same-origin `/app/` return paths are accepted; default is `/app/`.
 
-`GET /auth/oidc/callback/authelia` is the registered provider redirect. Validate
+`GET /auth/oidc/callback/<provider id>` is the registered provider redirect. Validate
 flow/provider binding, nonce, signature, issuer, audience/azp, times and PKCE
 before local account lookup. Match local identity only by exact issuer/subject.
 Disabled local accounts cannot log in. Unknown identities receive the neutral

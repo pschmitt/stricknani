@@ -33,6 +33,12 @@ let
     // lib.optionalAttrs (cfg.oidc.nativeRedirectUris != null) {
       OIDC_NATIVE_REDIRECT_URIS = lib.concatStringsSep "," cfg.oidc.nativeRedirectUris;
     }
+    // {
+      OIDC_PROVIDER_ID = cfg.oidc.providerId;
+    }
+    // lib.optionalAttrs (cfg.oidc.previousProviderIds != [ ]) {
+      OIDC_PROVIDER_PREVIOUS_IDS = lib.concatStringsSep "," cfg.oidc.previousProviderIds;
+    }
     // lib.optionalAttrs (cfg.oidc.providerName != null) {
       OIDC_PROVIDER_NAME = cfg.oidc.providerName;
     }
@@ -429,9 +435,16 @@ in
     oidc = {
       enable = lib.mkEnableOption "OIDC sign-in for the Rust backend";
       providerId = lib.mkOption {
-        type = lib.types.enum [ "authelia" ];
+        type = lib.types.strMatching "[a-z0-9-]{1,32}";
         default = "authelia";
-        description = "Configured OIDC provider identifier.";
+        example = "kanidm";
+        description = "OIDC provider identifier (OIDC_PROVIDER_ID): lowercase letters, digits and hyphens, at most 32 characters. It is stored with linked identities and tokens and is the last segment of the callback path (/api/v2/auth/oidc/callback/<id>), so callbackUri must end with it. Changing it needs previousProviderIds, or existing links stop working and their tokens are revoked.";
+      };
+      previousProviderIds = lib.mkOption {
+        type = lib.types.listOf (lib.types.strMatching "[a-z0-9-]{1,32}");
+        default = [ ];
+        example = [ "authelia" ];
+        description = "Earlier provider ids (OIDC_PROVIDER_PREVIOUS_IDS) whose linked identities and tokens are renamed to providerId at startup, in one transaction, before provider reconciliation. Idempotent; remove it once the rename has run. Never inferred; empty does nothing.";
       };
       providerName = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
@@ -650,8 +663,15 @@ in
         message = "Set the Sentry DSN with services.stricknani.sentry.dsnFile, not extraConfig.";
       }
       {
-        assertion = !cfg.oidc.enable || cfg.oidc.providerId == "authelia";
-        message = "services.stricknani.oidc.providerId must be authelia.";
+        assertion = !lib.elem cfg.oidc.providerId cfg.oidc.previousProviderIds;
+        message = "services.stricknani.oidc.previousProviderIds must not contain providerId.";
+      }
+      {
+        assertion =
+          !cfg.oidc.enable
+          || cfg.oidc.callbackUri == null
+          || lib.hasSuffix "/api/v2/auth/oidc/callback/${cfg.oidc.providerId}" cfg.oidc.callbackUri;
+        message = "services.stricknani.oidc.callbackUri must end with /api/v2/auth/oidc/callback/<providerId>.";
       }
     ];
 

@@ -43,7 +43,7 @@ fun OidcFailure.message(context: Context, providerName: String): String =
     }
 
 /** The provider name to show when the server's list is not at hand. */
-const val DEFAULT_PROVIDER_NAME = "Authelia"
+const val DEFAULT_PROVIDER_NAME = "Single sign-on"
 
 /** Shows [failure] in the app-wide snackbar (an `error_*` string, so it gets the error badge). */
 fun MutationFeedback.showOidcFailure(failure: OidcFailure, providerName: String) {

@@ -37,7 +37,7 @@ const DEFAULT_TOKEN_NAME: &str = "Android (single sign-on)";
 pub(super) fn router() -> Router<ApiV2State> {
     Router::new()
         .route("/auth/oidc/start", post(start))
-        .route("/auth/oidc/callback/authelia", get(callback))
+        .route("/auth/oidc/callback/{provider}", get(callback))
         .route("/auth/oidc/exchange", post(exchange))
         .layer(DefaultBodyLimit::max(8 * 1024))
 }
@@ -228,6 +228,7 @@ struct CallbackQuery {
 
 async fn callback(
     State(state): State<ApiV2State>,
+    axum::extract::Path(provider): axum::extract::Path<String>,
     headers: HeaderMap,
     peer: Option<Extension<ConnectInfo<SocketAddr>>>,
     query: Result<axum::extract::Query<CallbackQuery>, axum::extract::rejection::QueryRejection>,
@@ -235,6 +236,11 @@ async fn callback(
     let Some(runtime) = state.app.oidc.as_ref() else {
         return oidc_disabled();
     };
+    // Only the configured provider id has a callback; any other id (including
+    // a retired one from OIDC_PROVIDER_PREVIOUS_IDS) is not routed.
+    if provider != runtime.provider_id() {
+        return oidc_disabled();
+    }
     let axum::extract::Query(query) = match query {
         Ok(query) => query,
         Err(_) => return callback_error_response(invalid_flow(), state.app.secure_cookies),

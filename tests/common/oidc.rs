@@ -96,12 +96,20 @@ impl MockOidcIssuer {
     }
 
     pub fn provider_config(&self, native_redirect_uris: Vec<String>) -> ProviderConfig {
+        self.provider_config_with_id("authelia", native_redirect_uris)
+    }
+
+    pub fn provider_config_with_id(
+        &self,
+        id: &str,
+        native_redirect_uris: Vec<String>,
+    ) -> ProviderConfig {
         ProviderConfig {
-            id: "authelia".into(),
+            id: id.into(),
             issuer: self.issuer.clone(),
             client_id: CLIENT_ID.into(),
             client_secret: Zeroizing::new("test-only-secret".into()),
-            callback_uri: "https://app.example.test/api/v2/auth/oidc/callback/authelia".into(),
+            callback_uri: format!("https://app.example.test/api/v2/auth/oidc/callback/{id}"),
             allowed_endpoint_origins: Vec::new(),
             native_redirect_uris,
             allow_http_for_tests: true,
