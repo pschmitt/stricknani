@@ -37,15 +37,6 @@ git_revision_prop := `rev=$(git rev-parse --short=8 HEAD 2>/dev/null) || exit 0;
 version_name_prop := `v=$(git describe --tags --match 'v[0-9]*' --abbrev=0 2>/dev/null) || exit 0; printf -- '-PversionName=%s' "${v#v}"`
 gradle_extra_props := git_revision_prop + " " + version_name_prop
 
-# Same physical fleet hardware the sibling apps deploy to (see AGENTS-shared.md) - confirmed
-# working here 2026-08-18 (just deploy-all installed blue.anika.wolle.debug, labeled "Stricknani",
-# on all three).
-zenfone_serial := `.just/android-app-ci/scripts/android-dev-env ZENFONE_SERIAL 2>/dev/null || true`
-mipad_host := `.just/android-app-ci/scripts/android-dev-env MIPAD_HOST 2>/dev/null || true`
-mipad_ssh_port := env_var_or_default("MIPAD_SSH_PORT", "8022")
-mipad_adb_port := env_var_or_default("MIPAD_ADB_PORT", "5555")
-px5_host := `.just/android-app-ci/scripts/android-dev-env PX5_HOST 2>/dev/null || true`
-
 # Release builds are signed with the persistent CI keystore (SNA-12), fetched from the rbw entry
 # below and staged on the build host only for the duration of the build - matches the sibling
 # apps' pattern exactly (see e.g. syncwich's justfile).
@@ -67,7 +58,7 @@ default:
 
 # Recipes shared across the app fleet: format/nix-fmt/nix-lint/screenshots-upload (common.just)
 # and the remote sync/build/deploy pipeline - sync/gradle/build/fetch/build-fetch/clean/lint/test
-# plus the zenfone-*/mipad-*/px5-*/deploy-all device recipes (single-module.just). Pulled in via a
+# plus the device-*/deploy/deploy-all adbhub recipes (devices.just + single-module.just). Pulled in via a
 # git submodule at .just/android-app-ci (tracking that repo's main branch); `just update-common`
 # (defined at the bottom of this file) refreshes it. The devShell's shellHook auto-runs
 # `git submodule update --init` on every `nix develop` entry, so a fresh git worktree never needs

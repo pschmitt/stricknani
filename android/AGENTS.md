@@ -118,8 +118,9 @@ author ("by You"). Recent changes and activity rows always name their actor.
 ## Physical test devices
 
 Use the fleet's approved test devices; see the private `brkn-infra` skill and shared doc for
-connection details and gotchas. `just deploy-all [variant]` builds, fetches,
-and installs on the configured targets. Release-build signing and Play Store
+connection details and gotchas. Devices are reached through adbhub (`adbhub devices`,
+`adbhub connect DEV`, `adbhub logcat DEV --app <package>`); `just deploy-all [variant]` builds,
+fetches, and installs on the configured targets (`just deploy DEV` on one). Release-build signing and Play Store
 parity are still deferred (SNA-12) - this only covers debug-build device installs.
 
 ## Architecture
