@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.8.2 - 2026-12-19
+
+- Dependencies: Rust (tokio, tracing, jni, tar, zip), npm minor and patch
+  updates, Sentry Android 8.69, Compose Rich Editor 1.3.0, kotlinx-datetime
+  0.9.0, androidx.activity 1.13.1, KSP 2.3.16 and lock file maintenance.
+  Rich Editor 1.3 removes a half-deleted picture chip itself; the Android test
+  now only requires the chip to be gone.
+
 ## 1.8.1 - 2026-12-19
 
 - Photo editor (web and Android): Save is available right away. Without any
