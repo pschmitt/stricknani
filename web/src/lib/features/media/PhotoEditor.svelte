@@ -120,9 +120,9 @@
   const altDirty = $derived(
     showDescription && altTextChanged(storedAlt, describedAs),
   );
-  const canSave = $derived(
-    ((natural !== null && !unchanged) || altDirty) && !saving,
-  );
+  // Saving without edits just closes: the photo is already stored, so nobody
+  // has to touch the crop to get past a freshly uploaded picture.
+  const canSave = $derived(natural !== null && !saving);
 
   $effect(() => {
     if (!dialog) return;
@@ -180,6 +180,10 @@
 
   async function save(): Promise<void> {
     if (!canSave) return;
+    if (unchanged && !altDirty) {
+      onClose();
+      return;
+    }
     const token = session.data?.csrf_token;
     if (!token) {
       errorMessage = t("The photo could not be saved.", locale);

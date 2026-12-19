@@ -351,16 +351,21 @@ fun PhotoEditorDialog(
                         }
                         Button(
                             onClick = {
-                                viewModel.save(
-                                    target,
-                                    request,
-                                    description.takeIf { altChanged },
-                                ) { saved ->
-                                    onSaved(saved)
+                                // Nothing edited: the photo is already stored, just close.
+                                if (request == null && !altChanged) {
                                     onDismiss()
+                                } else {
+                                    viewModel.save(
+                                        target,
+                                        request,
+                                        description.takeIf { altChanged },
+                                    ) { saved ->
+                                        onSaved(saved)
+                                        onDismiss()
+                                    }
                                 }
                             },
-                            enabled = request != null || altChanged,
+                            enabled = natural != null,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(stringResource(R.string.common_save))

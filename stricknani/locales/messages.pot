@@ -168,7 +168,7 @@ msgstr ""
 #: web/src/lib/features/admin/AdminResource.svelte:687
 #: web/src/lib/features/history/change-format.ts:127
 #: web/src/lib/features/history/change-format.ts:144
-#: web/src/lib/features/media/PhotoEditor.svelte:421
+#: web/src/lib/features/media/PhotoEditor.svelte:425
 #: web/src/lib/features/yarns/YarnDetail.svelte:472
 #: web/src/lib/features/yarns/YarnForm.svelte:1212
 msgid "Description"
@@ -1047,7 +1047,7 @@ msgstr ""
 #: web/src/lib/features/categories/CategoryManager.svelte:348
 #: web/src/lib/features/editor/ConflictDialog.svelte:57
 #: web/src/lib/features/gauge/SwatchSizeDialog.svelte:114
-#: web/src/lib/features/media/PhotoEditor.svelte:457
+#: web/src/lib/features/media/PhotoEditor.svelte:461
 #: web/src/lib/features/projects/ProjectEditor.svelte:2146
 #: web/src/lib/features/projects/ProjectEditor.svelte:2232
 #: web/src/lib/features/projects/ProjectReader.svelte:1500
@@ -1786,8 +1786,8 @@ msgstr ""
 msgid "Download for Android"
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:306
-#: web/src/lib/features/media/PhotoEditor.svelte:350
+#: web/src/lib/features/media/PhotoEditor.svelte:310
+#: web/src/lib/features/media/PhotoEditor.svelte:354
 msgid "Drag the corners to crop."
 msgstr ""
 
@@ -1857,7 +1857,7 @@ msgstr ""
 msgid "Edit as Markdown"
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:302
+#: web/src/lib/features/media/PhotoEditor.svelte:306
 #: web/src/lib/features/media/ProjectLightbox.svelte:268
 #: web/src/lib/features/media/ReorderableMedia.svelte:605
 #: web/src/lib/features/media/ReorderableMedia.svelte:606
@@ -4206,7 +4206,7 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:432
+#: web/src/lib/features/media/PhotoEditor.svelte:436
 msgid "Read aloud by screen readers and shown when the photo cannot load."
 msgstr ""
 
@@ -4474,7 +4474,7 @@ msgstr ""
 msgid "Request a new archive"
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:415
+#: web/src/lib/features/media/PhotoEditor.svelte:419
 msgid "Reset"
 msgstr ""
 
@@ -4660,7 +4660,7 @@ msgid "Role updated for {name}."
 msgstr ""
 
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:242
-#: web/src/lib/features/media/PhotoEditor.svelte:395
+#: web/src/lib/features/media/PhotoEditor.svelte:399
 msgid "Rotate left"
 msgstr ""
 
@@ -4669,7 +4669,7 @@ msgid "Rotate photo"
 msgstr ""
 
 #: web/src/lib/features/account/AvatarEditorDialog.svelte:250
-#: web/src/lib/features/media/PhotoEditor.svelte:405
+#: web/src/lib/features/media/PhotoEditor.svelte:409
 msgid "Rotate right"
 msgstr ""
 
@@ -4698,7 +4698,7 @@ msgstr ""
 
 #: web/src/lib/features/auth/PasskeysSection.svelte:332
 #: web/src/lib/features/categories/CategoryManager.svelte:338
-#: web/src/lib/features/media/PhotoEditor.svelte:466
+#: web/src/lib/features/media/PhotoEditor.svelte:470
 msgid "Save"
 msgstr ""
 
@@ -4780,7 +4780,7 @@ msgstr ""
 msgid "Saved. What you removed is in the trash for 90 days."
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:445
+#: web/src/lib/features/media/PhotoEditor.svelte:449
 msgid "Saving photo…"
 msgstr ""
 
@@ -5107,11 +5107,11 @@ msgstr ""
 #: web/src/routes/privacy/+page.svelte:86
 msgid ""
 "Single sign-on: if the operator enables sign-in through an OpenID Connect"
-" provider and you link it to your account, the server "
-"stores the provider's identifier for you (issuer and subject) and the "
-"email address the provider confirmed, so it can recognise you. The "
-"provider handles the sign-in itself under its own terms. You can unlink "
-"it in your account settings."
+" provider and you link it to your account, the server stores the "
+"provider's identifier for you (issuer and subject) and the email address "
+"the provider confirmed, so it can recognise you. The provider handles the"
+" sign-in itself under its own terms. You can unlink it in your account "
+"settings."
 msgstr ""
 
 #: web/src/lib/features/imports/import-draft.ts:247
@@ -5799,8 +5799,8 @@ msgstr ""
 msgid "The people with access could not be loaded."
 msgstr ""
 
-#: web/src/lib/features/media/PhotoEditor.svelte:185
-#: web/src/lib/features/media/PhotoEditor.svelte:200
+#: web/src/lib/features/media/PhotoEditor.svelte:189
+#: web/src/lib/features/media/PhotoEditor.svelte:204
 msgid "The photo could not be saved."
 msgstr ""
 
