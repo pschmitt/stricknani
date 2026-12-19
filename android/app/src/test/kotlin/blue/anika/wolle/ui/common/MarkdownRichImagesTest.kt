@@ -89,7 +89,9 @@ class MarkdownRichImagesTest {
                 .range
         // Backspace removes the last chip character only.
         state.removeTextRange(TextRange(range.last, range.last + 1))
-        assertTrue(MarkdownRich.dropDamagedPictures(state))
+        // Rich Editor 1.3 removes an atomic chip as one unit itself; older versions left a
+        // damaged chip for dropDamagedPictures to clean up. Either way the chip must be gone.
+        MarkdownRich.dropDamagedPictures(state)
         assertEquals("ab  **cd**", MarkdownRich.toMarkdown(state))
         assertTrue(!MarkdownRich.dropDamagedPictures(state))
         // An untouched chip stays.
