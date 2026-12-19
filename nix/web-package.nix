@@ -12,7 +12,7 @@ buildNpmPackage rec {
   version = (lib.importTOML ../Cargo.toml).package.version;
   src = ../web;
   nodejs = nodejs_26;
-  npmDepsHash = "sha256-Nshi0hT0TBWEuGYOQ3Xt+KrnSWuPzz7nr1Zp0Tw0IoQ=";
+  npmDepsHash = "sha256-Zaaddo5dnixGU94OLFlldwS5b8ATmr13Lrg8tCr2CvM=";
   npmBuildScript = "build";
   env = {
     STRICKNANI_GIT_REVISION = gitRevision;
