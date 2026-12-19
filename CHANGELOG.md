@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.8.1 - 2026-12-19
+
 - Photo editor (web and Android): Save is available right away. Without any
   crop, rotation or description change it just closes, so a freshly uploaded
   photo no longer needs a crop interaction to get past the dialog.
