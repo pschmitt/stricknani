@@ -46,7 +46,7 @@ kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0-0.6.x-compat"
 kotlinx-serialization = "1.13.0"
-ksp = "2.3.15"
+ksp = "2.3.16"
 markdown-renderer = "0.46.0"
 # The markdown renderer's own parser; used directly to turn project text into HTML for printing.
 jetbrains-markdown = "0.7.18"
