@@ -60,7 +60,7 @@ shizuku = "13.1.5"
 sentry = "8.69.0"
 sentry-gradle-plugin = "6.29.0"
 timber = "5.0.1"
-zxing-core = "3.5.4"
+zxing-core = "3.6.0"
 
 [libraries]
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "androidx-activity" }
