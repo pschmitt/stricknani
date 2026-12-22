@@ -107,6 +107,71 @@ async fn browse_requests_use_the_longer_browse_timeout() {
     assert_eq!(answer["pageKind"], "yarn");
 }
 
+/// Answers with the given contents in turn and keeps the requests.
+struct ScriptedAi {
+    answers: Mutex<Vec<&'static str>>,
+    bodies: Mutex<Vec<Value>>,
+}
+
+impl AiTransport for ScriptedAi {
+    fn post<'a>(
+        &'a self,
+        _endpoint: &'a Url,
+        _key: &'a ApiKey,
+        body: &'a Value,
+    ) -> Pin<Box<dyn Future<Output = Result<Value, AiError>> + Send + 'a>> {
+        Box::pin(async move {
+            self.bodies.lock().unwrap().push(body.clone());
+            let content = self.answers.lock().unwrap().remove(0);
+            Ok(json!({"choices": [{"message": {"content": content}}]}))
+        })
+    }
+}
+
+fn scripted(answers: Vec<&'static str>) -> (AiClient, Arc<ScriptedAi>) {
+    let transport = Arc::new(ScriptedAi {
+        answers: Mutex::new(answers),
+        bodies: Mutex::new(Vec::new()),
+    });
+    let config = AiConfig::from_lookup(true, |key| (key == "AI_API_KEY").then(|| "k".to_owned()))
+        .unwrap()
+        .unwrap();
+    (
+        AiClient::with_transport(config, transport.clone()),
+        transport,
+    )
+}
+
+#[tokio::test]
+async fn an_answer_without_its_last_bracket_needs_no_second_request() {
+    let (client, transport) = scripted(vec![r#"{"project":{"name":"Scarf"}"#]);
+    let answer = client.complete_json("s", "u").await.unwrap();
+    assert_eq!(answer["project"]["name"], "Scarf");
+    assert_eq!(transport.bodies.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn an_unreadable_answer_is_sent_back_once() {
+    let cut = r#"{"project":{"name":"Sca"#;
+    let (client, transport) = scripted(vec![cut, r#"{"project":{"name":"Scarf"}}"#]);
+    let answer = client.complete_json("s", "u").await.unwrap();
+    assert_eq!(answer["project"]["name"], "Scarf");
+    let bodies = transport.bodies.lock().unwrap().clone();
+    assert_eq!(bodies.len(), 2);
+    let messages = bodies[1]["messages"].as_array().unwrap();
+    assert_eq!(messages.len(), 4);
+    assert_eq!(messages[2]["role"], "assistant");
+    assert_eq!(messages[2]["content"], cut);
+    assert_eq!(messages[3]["role"], "user");
+
+    let (client, transport) = scripted(vec![cut, cut]);
+    assert_eq!(
+        client.complete_json("s", "u").await.unwrap_err(),
+        AiError::InvalidJson
+    );
+    assert_eq!(transport.bodies.lock().unwrap().len(), 2);
+}
+
 #[test]
 fn prompt_has_url_and_browse_rules_only_when_browsing() {
     let draft = empty_draft();

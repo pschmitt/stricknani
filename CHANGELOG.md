@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Imports: an AI answer that only lacks its last closing brackets is repaired,
+  and an unreadable one is sent back to the model once, within the same time
+  limit. Before, either one threw the whole AI result away.
+
 ## 1.8.2 - 2026-12-19
 
 - Dependencies: Rust (tokio, tracing, jni, tar, zip), npm minor and patch

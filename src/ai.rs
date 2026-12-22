@@ -15,7 +15,10 @@ use thiserror::Error;
 use url::{Host, Url};
 use zeroize::Zeroizing;
 
-use crate::import_document::{ProjectImportDraft, StepImportDraft, YarnImportDraft};
+use crate::{
+    import_document::{ProjectImportDraft, StepImportDraft, YarnImportDraft},
+    url_import::ai_merge::parse_answer,
+};
 
 const MAX_TEXT_CHARS: usize = 12_000;
 const MAX_IMAGE_BYTES: usize = 2_000_000;
@@ -25,6 +28,7 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 const DEFAULT_BROWSE_TIMEOUT: Duration = Duration::from_secs(180);
 const MAX_DRAFT_BYTES: usize = 128 * 1024;
 const MAX_NORMALIZE_CHARS: usize = 40_000;
+const RETRY_PROMPT: &str = "Your answer is not one valid JSON object. Send it again, complete and with the same content, as valid JSON only. Do not open the page again.";
 
 /// A supported OpenAI-compatible chat-completions provider.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -443,19 +447,12 @@ impl AiClient {
             "temperature": 0.1,
             "response_format": {"type": "json_object"}
         });
-        let response = self
-            .transport
-            .post(&self.config.endpoint, &self.config.api_key, &body)
-            .await?;
-        let raw = response
-            .pointer("/choices/0/message/content")
-            .and_then(Value::as_str)
-            .ok_or(AiError::InvalidResponse)?;
-        if raw.len() > MAX_RESPONSE_BYTES {
-            return Err(AiError::ResponseTooLarge);
-        }
+        let limit = self.config.timeout.max(self.config.browse_timeout);
+        let answer = tokio::time::timeout(limit, self.ask_json(body))
+            .await
+            .map_err(|_| AiError::Timeout)??;
         let output: AiDraftResponse =
-            serde_json::from_str(raw).map_err(|_| AiError::InvalidJson)?;
+            serde_json::from_value(answer).map_err(|_| AiError::InvalidJson)?;
         Ok(merge_response(input.draft.clone(), output))
     }
 }
@@ -497,13 +494,39 @@ impl AiClient {
             "temperature": 0.0,
             "response_format": {"type": "json_object"}
         });
-        let response = tokio::time::timeout(
-            timeout,
-            self.transport
-                .post(&self.config.endpoint, &self.config.api_key, &body),
-        )
-        .await
-        .map_err(|_| AiError::Timeout)??;
+        // Both requests of `ask_json` share the limit, so a retry never prolongs an import.
+        tokio::time::timeout(timeout, self.ask_json(body))
+            .await
+            .map_err(|_| AiError::Timeout)?
+    }
+
+    /// Send a chat request and parse the JSON object in the answer. When there is none, the model
+    /// gets its answer back once and is asked to correct it, which needs no second page visit.
+    async fn ask_json(&self, mut body: Value) -> Result<Value, AiError> {
+        let raw = self.ask(&body).await?;
+        if let Some(answer) = parse_answer(&raw) {
+            return Ok(answer);
+        }
+        tracing::warn!(
+            component = "imports",
+            length = raw.len(),
+            "imports.ai_answer_unreadable"
+        );
+        if raw.chars().count() > MAX_NORMALIZE_CHARS {
+            return Err(AiError::InvalidJson);
+        }
+        if let Some(messages) = body["messages"].as_array_mut() {
+            messages.push(json!({"role": "assistant", "content": raw}));
+            messages.push(json!({"role": "user", "content": RETRY_PROMPT}));
+        }
+        parse_answer(&self.ask(&body).await?).ok_or(AiError::InvalidJson)
+    }
+
+    async fn ask(&self, body: &Value) -> Result<String, AiError> {
+        let response = self
+            .transport
+            .post(&self.config.endpoint, &self.config.api_key, body)
+            .await?;
         let raw = response
             .pointer("/choices/0/message/content")
             .and_then(Value::as_str)
@@ -511,7 +534,7 @@ impl AiClient {
         if raw.len() > MAX_RESPONSE_BYTES {
             return Err(AiError::ResponseTooLarge);
         }
-        crate::url_import::ai_merge::parse_answer(raw).ok_or(AiError::InvalidJson)
+        Ok(raw.to_owned())
     }
 }
 

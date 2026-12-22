@@ -187,7 +187,10 @@ fn link_list(draft: &ImportDocumentDraft) -> String {
     }
 }
 
-/// Parse a model reply that may be wrapped in prose or code fences.
+/// Closing brackets [`parse_answer`] may add to an answer that lacks them.
+const MAX_ADDED_BRACKETS: usize = 3;
+
+/// Parse a model reply that may be wrapped in prose or code fences, or lack its last brackets.
 pub fn parse_answer(raw: &str) -> Option<Value> {
     let trimmed = raw.trim();
     let start = trimmed.find('{')?;
@@ -195,8 +198,50 @@ pub fn parse_answer(raw: &str) -> Option<Value> {
     if end < start {
         return None;
     }
-    let value: Value = serde_json::from_str(&trimmed[start..=end]).ok()?;
+    let body = &trimmed[start..=end];
+    let value: Value = serde_json::from_str(body)
+        .ok()
+        .or_else(|| close_brackets(body, &trimmed[end + 1..]))?;
     value.is_object().then_some(value)
+}
+
+/// Models sometimes leave the last closing brackets off a long answer. Adds up to
+/// [`MAX_ADDED_BRACKETS`] of them when nothing else is missing: `rest`, the text after the last
+/// `}`, must hold no further content, otherwise the answer was cut off and part of the pattern
+/// would be lost silently.
+fn close_brackets(body: &str, rest: &str) -> Option<Value> {
+    if !rest
+        .chars()
+        .all(|c| c.is_whitespace() || matches!(c, ']' | '`'))
+    {
+        return None;
+    }
+    let mut open = Vec::new();
+    let mut in_string = false;
+    let mut escaped = false;
+    for c in body.chars() {
+        if in_string {
+            match c {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match c {
+            '"' => in_string = true,
+            '{' => open.push('}'),
+            '[' => open.push(']'),
+            '}' | ']' if open.pop() != Some(c) => return None,
+            _ => {}
+        }
+    }
+    if in_string || open.is_empty() || open.len() > MAX_ADDED_BRACKETS {
+        return None;
+    }
+    let closed: String = body.chars().chain(open.into_iter().rev()).collect();
+    serde_json::from_str(&closed).ok()
 }
 
 fn clean(value: Option<&Value>, max: usize) -> Option<String> {
@@ -774,6 +819,35 @@ mod tests {
             parse_answer("Here you go:\n```json\n{\"yarn\": {\"name\": \"x\"}}\n```").unwrap();
         assert_eq!(parsed["yarn"]["name"], "x");
         assert!(parse_answer("no json here").is_none());
+    }
+
+    #[test]
+    fn missing_closing_brackets_are_added() {
+        for raw in [
+            r#"{"project":{"name":"a } \" {","steps":[{"title":"x"}]}"#,
+            "```json\n{\"project\":{\"name\":\"a } \\\" {\",\"steps\":[{\"title\":\"x\"}]\n```",
+            r#"{"project":{"name":"a } \" {","steps":[{"title":"x"}"#,
+        ] {
+            let parsed = parse_answer(raw).unwrap_or_else(|| panic!("not repaired: {raw}"));
+            assert_eq!(parsed["project"]["name"], "a } \" {");
+            assert_eq!(parsed["project"]["steps"][0]["title"], "x");
+        }
+    }
+
+    #[test]
+    fn answers_cut_off_in_the_middle_are_not_repaired() {
+        for raw in [
+            // The second step is incomplete: dropping it would lose instructions.
+            r#"{"steps":[{"title":"x"},{"title":"y","description":"Knit 2"#,
+            r#"{"steps":[{"title":"x"},"#,
+            // Ends inside a string that happens to contain a bracket.
+            r#"{"title":"x}"#,
+            // Wrong, not missing.
+            r#"{"steps":[{"title":"x"}}"#,
+            r#"{"a":{"b":{"c":{"d":{"e":1}"#,
+        ] {
+            assert!(parse_answer(raw).is_none(), "repaired: {raw}");
+        }
     }
 
     #[test]
