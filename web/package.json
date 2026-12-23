@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@sentry/svelte": "11.29.0",
-    "markdown-it": "15.2.0",
+    "markdown-it": "15.2.1",
     "prosemirror-commands": "1.7.3",
     "prosemirror-history": "1.5.3",
     "prosemirror-inputrules": "1.7.0",
