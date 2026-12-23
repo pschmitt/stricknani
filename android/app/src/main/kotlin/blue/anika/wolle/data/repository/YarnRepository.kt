@@ -34,6 +34,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -139,8 +141,16 @@ constructor(
         yarnDao.getById(it)
     }
 
-    /** Same as [sync], but says which items changed (for the sync notification). */
-    suspend fun syncDetailed(): ItemSyncResult = if (capabilities.useV2()) syncV2() else syncV1()
+    /**
+     * Same as [sync], but says which items changed (for the sync notification). One pull at a time:
+     * a pull-to-refresh during a background sync waits for it and then only asks for what changed
+     * since, instead of both reading the same cursor and downloading everything twice.
+     */
+    suspend fun syncDetailed(): ItemSyncResult = syncLock.withLock {
+        if (capabilities.useV2()) syncV2() else syncV1()
+    }
+
+    private val syncLock = Mutex()
 
     private suspend fun syncV1(): ItemSyncResult {
         // A v1 server has no scope: it only ever serves the user's own items.
@@ -527,7 +537,7 @@ constructor(
     suspend fun replayPhotoUpload(id: Int, upload: PendingUpload) {
         val file = pendingUploadStore.multipart(upload)
         replayMediaChange(id) {
-            if (capabilities.useV2()) yarnsV2Api.uploadPhoto(id, file)
+            if (capabilities.useV2()) yarnsV2Api.uploadPhoto(id, file, upload.idempotencyKey)
             else yarnsApi.uploadPhoto(id, file)
             pendingUploadStore.delete(upload)
         }

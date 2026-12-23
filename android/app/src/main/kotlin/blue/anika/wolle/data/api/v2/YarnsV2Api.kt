@@ -59,6 +59,7 @@ interface YarnsV2Api {
     suspend fun uploadPhoto(
         @Path("yarnId") yarnId: Int,
         @Part file: MultipartBody.Part,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
     ): V2Envelope<YarnPhotoDto>
 
     @DELETE("api/v2/yarns/{yarnId}/photos/{photoId}")

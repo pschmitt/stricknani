@@ -89,6 +89,7 @@ interface ProjectsV2Api {
         @Path("projectId") projectId: Int,
         @Part file: MultipartBody.Part,
         @Part("alt_text") altText: RequestBody? = null,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
     ): V2Envelope<ImageDto>
 
     @Multipart
@@ -98,6 +99,7 @@ interface ProjectsV2Api {
         @Path("stepId") stepId: Int,
         @Part file: MultipartBody.Part,
         @Part("alt_text") altText: RequestBody? = null,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
     ): V2Envelope<ImageDto>
 
     @Multipart
@@ -105,6 +107,7 @@ interface ProjectsV2Api {
     suspend fun uploadAttachment(
         @Path("projectId") projectId: Int,
         @Part file: MultipartBody.Part,
+        @Header("Idempotency-Key") idempotencyKey: String? = null,
     ): V2Envelope<AttachmentDto>
 
     @DELETE("api/v2/projects/{projectId}/attachments/{attachmentId}")

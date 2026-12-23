@@ -32,6 +32,11 @@ import blue.anika.wolle.data.uploads.PendingUpload
 import blue.anika.wolle.data.uploads.PendingUploadStore
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
+import java.util.Collections
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -41,6 +46,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -166,7 +172,7 @@ class QueuedWriteReplayTest {
     private fun pendingFile() =
         PendingUpload(
             path =
-                File.createTempFile("upload", ".jpg", context.cacheDir)
+                File(context.cacheDir, "${UUID.randomUUID()}-photo.jpg")
                     .apply { writeText("photo") }
                     .absolutePath,
             fileName = "photo.jpg",
@@ -286,6 +292,29 @@ class QueuedWriteReplayTest {
         assertEquals(1, database.pendingMutationDao().countAll())
     }
 
+    @Test
+    fun `an upload resent after a lost response is stored once`() = runBlocking {
+        projects.queueTitleImageUpload(PROJECT_ID, pendingFile())
+        projects.queueAttachmentUpload(PROJECT_ID, pendingFile())
+        yarns.queuePhotoUpload(YARN_ID, pendingFile())
+        server.loseUploadResponses = 3
+
+        repeat(4) { engine.replayAll() }
+
+        assertEquals(3, server.project.images.size)
+        assertEquals(2, server.project.attachments.size)
+        assertEquals(3, server.yarn.photos.size)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `two pulls at once do not download the same changes twice`() = runBlocking {
+        listOf(async(Dispatchers.IO) { projects.sync() }, async(Dispatchers.IO) { projects.sync() })
+            .awaitAll()
+
+        assertEquals(listOf(null, stamp(1)), server.projectPulls)
+    }
+
     private companion object {
         const val PROJECT_ID = 7
         const val YARN_ID = 9
@@ -300,6 +329,15 @@ private class VersionedServer(private val json: Json) {
 
     /** Runs once while an update, order or photo upload is in flight, before it is answered. */
     var duringNextUpdate: (suspend () -> Unit)? = null
+
+    /** This many uploads are stored, but the connection drops before the app hears of it. */
+    var loseUploadResponses = 0
+
+    /** What each upload key stored, as the real server remembers it. */
+    private val uploadsByKey = mutableMapOf<String, MockResponse>()
+
+    /** The `since` of every pull of projects. */
+    val projectPulls: MutableList<String?> = Collections.synchronizedList(mutableListOf())
 
     @Volatile
     var project =
@@ -336,10 +374,17 @@ private class VersionedServer(private val json: Json) {
     private fun next() = stamp(++version)
 
     private fun answer(request: RecordedRequest): MockResponse {
-        val path = request.path!!.removePrefix("/api/v2")
+        val path = request.requestUrl!!.encodedPath.removePrefix("/api/v2")
         val id = path.substringAfterLast('/').toIntOrNull()
         return when ("${request.method} ${path.replace(Regex("/\\d+$"), "/#")}") {
             "GET /meta" -> data("""{"user":{"id":1,"email":"knitter@example.test"}}""")
+            "GET /sync/projects" -> {
+                projectPulls += request.requestUrl!!.queryParameter("since")
+                Thread.sleep(200)
+                data(
+                    """{"updated":[],"deleted_ids":[],"server_time":"${stamp(1)}","next_cursor":null,"full_resync_required":false}"""
+                )
+            }
             "GET /projects/#" -> data(encoder.encodeToString(project))
             "GET /yarns/#" -> data(encoder.encodeToString(yarn))
             "PUT /projects/#" -> {
@@ -389,25 +434,40 @@ private class VersionedServer(private val json: Json) {
                 yarn = yarn.copy(photos = yarn.photos.filterNot { it.id == id }, updatedAt = next())
                 MockResponse().setResponseCode(204)
             }
-            "POST /projects/7/images/title" -> {
-                inFlight()
-                val added = image(100 + version)
-                project = project.copy(images = project.images + added, updatedAt = next())
-                data(encoder.encodeToString(added))
-            }
-            "POST /projects/7/attachments" -> {
-                val added = attachment(100 + version)
-                project =
-                    project.copy(attachments = project.attachments + added, updatedAt = next())
-                data(encoder.encodeToString(added))
-            }
-            "POST /yarns/9/photos" -> {
-                val added = photo(100 + version)
-                yarn = yarn.copy(photos = yarn.photos + added, updatedAt = next())
-                data(encoder.encodeToString(added))
-            }
+            "POST /projects/7/images/title" ->
+                upload(request) {
+                    inFlight()
+                    val added = image(100 + version)
+                    project = project.copy(images = project.images + added, updatedAt = next())
+                    data(encoder.encodeToString(added))
+                }
+            "POST /projects/7/attachments" ->
+                upload(request) {
+                    val added = attachment(100 + version)
+                    project =
+                        project.copy(attachments = project.attachments + added, updatedAt = next())
+                    data(encoder.encodeToString(added))
+                }
+            "POST /yarns/9/photos" ->
+                upload(request) {
+                    val added = photo(100 + version)
+                    yarn = yarn.copy(photos = yarn.photos + added, updatedAt = next())
+                    data(encoder.encodeToString(added))
+                }
             else -> MockResponse().setResponseCode(404).setBody("{}")
         }
+    }
+
+    private fun upload(request: RecordedRequest, store: () -> MockResponse): MockResponse {
+        val key = request.getHeader("Idempotency-Key")
+        uploadsByKey[key]?.let {
+            return it
+        }
+        val stored = store()
+        if (key != null) uploadsByKey[key] = stored
+        if (loseUploadResponses == 0) return stored
+        loseUploadResponses--
+        return MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
     }
 
     private fun inFlight() {

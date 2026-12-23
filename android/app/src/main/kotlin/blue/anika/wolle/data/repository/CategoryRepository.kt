@@ -17,6 +17,8 @@ import blue.anika.wolle.data.db.entity.SyncStateEntity
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 
 private const val ENTITY_TYPE = "category"
@@ -58,17 +60,19 @@ constructor(
     /**
      * Refreshes the category cache and reports whether its contents changed: a cursor-paged delta
      * from `/api/v2/sync/categories`, or the v1 full list on servers without v2 (or without that
-     * route: 404/405 falls back to v1).
+     * route: 404/405 falls back to v1). One refresh at a time, as for projects and yarns.
      */
-    suspend fun sync(): Boolean {
-        if (!capabilities.useV2()) return syncV1()
-        return try {
+    suspend fun sync(): Boolean = syncLock.withLock {
+        if (!capabilities.useV2()) return@withLock syncV1()
+        try {
             syncV2()
         } catch (failure: HttpException) {
             if (failure.code() != 404 && failure.code() != 405) throw failure
             syncV1()
         }
     }
+
+    private val syncLock = Mutex()
 
     private suspend fun syncV1(): Boolean {
         val cursor = syncStateDao.getCursor(ENTITY_TYPE)
