@@ -38,4 +38,10 @@ interface YarnDao {
         """
     )
     suspend fun getForeignIds(currentUserId: Long): List<Int>
+
+    /** Paths of the list photos, most recently changed items first. */
+    @Query(
+        "SELECT previewUrl FROM yarns WHERE previewUrl IS NOT NULL ORDER BY updatedAt DESC LIMIT :limit"
+    )
+    suspend fun recentPreviewUrls(limit: Int): List<String>
 }

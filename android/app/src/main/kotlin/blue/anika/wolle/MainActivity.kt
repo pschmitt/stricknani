@@ -54,6 +54,7 @@ import blue.anika.wolle.data.settings.SettingsRepository
 import blue.anika.wolle.data.settings.ThemeMode
 import blue.anika.wolle.data.update.UpdateAvailableNotifier
 import blue.anika.wolle.sync.SyncNotifier
+import blue.anika.wolle.sync.SyncScheduler
 import blue.anika.wolle.sync.syncedRoute
 import blue.anika.wolle.ui.common.CrashReportDialog
 import blue.anika.wolle.ui.common.DeviceUnlock
@@ -110,6 +111,7 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var apiCapabilities: ApiCapabilities
     @Inject lateinit var mediaUrlResolver: MediaUrlResolver
     @Inject lateinit var appVisibility: AppVisibility
+    @Inject lateinit var syncScheduler: SyncScheduler
     @Inject lateinit var impersonationController: ImpersonationController
     @Inject lateinit var deviceUnlock: DeviceUnlock
 
@@ -269,6 +271,7 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         appVisibility.started()
+        syncScheduler.syncOnReturn()
     }
 
     override fun onStop() {

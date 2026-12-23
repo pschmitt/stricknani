@@ -33,7 +33,6 @@ import blue.anika.wolle.data.drafts.EditorDraftStore
 import blue.anika.wolle.data.export.LocalMoveCoordinator
 import blue.anika.wolle.data.impersonation.ImpersonationController
 import blue.anika.wolle.data.impersonation.SessionMode
-import blue.anika.wolle.data.repository.EVERYONE_FILTER_KEY
 import blue.anika.wolle.data.repository.ProjectRepository
 import blue.anika.wolle.data.repository.YarnRepository
 import blue.anika.wolle.data.settings.AppLanguage
@@ -47,9 +46,9 @@ import blue.anika.wolle.data.update.UpdateChannel
 import blue.anika.wolle.data.update.UpdateCheckResult
 import blue.anika.wolle.data.update.UpdateChecker
 import blue.anika.wolle.data.update.checkCurrentBuild
-import blue.anika.wolle.data.util.DateTimeUtils
 import blue.anika.wolle.sync.SyncScheduler
 import blue.anika.wolle.sync.WriteReplayEngine
+import blue.anika.wolle.sync.lastCompleteSyncMillis
 import blue.anika.wolle.ui.common.ReadingTextSize
 import blue.anika.wolle.ui.common.RefreshController
 import blue.anika.wolle.ui.common.canReapplyConflict
@@ -180,17 +179,13 @@ constructor(
     }
 
     /**
-     * Most recent of the per-entity-type sync cursors (SNA-7's `SyncStateEntity`), or null if
-     * nothing has synced yet.
+     * When categories, yarns and projects were all last up to date, or null before the first
+     * complete sync; see [lastCompleteSyncMillis].
      */
     val lastSyncedMillis: StateFlow<Long?> =
         syncStateDao
             .observeAll()
-            .map { states ->
-                states
-                    .filter { it.entityType != EVERYONE_FILTER_KEY }
-                    .maxOfOrNull { DateTimeUtils.parseToEpochMillis(it.cursor) }
-            }
+            .map(::lastCompleteSyncMillis)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     val failedMutations: StateFlow<List<PendingMutationEntity>> =

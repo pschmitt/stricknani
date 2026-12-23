@@ -41,6 +41,24 @@ counterpart there once created, since that work lands in `stricknani/`, not `and
 
 ## Now
 
+## SNA-115: Sync without lost edits, false conflicts and long waits
+
+Status: mostly done (2026-12-24, Claude; server and unit tests pass, not yet tried on a phone)
+
+- [x] Keep an edit made while the previous edit of the same item is being sent.
+- [x] Do not reject an edit as outdated because of the user's own photo or attachment changes.
+- [x] A server error on one item holds back only that item, not the whole queue.
+- [x] A new edit does not wait behind the retry delay (15 minutes and up) of an earlier one.
+- [x] Sync when returning to the app after five minutes, not only when the process starts.
+- [x] Sync yarns and projects even if categories fail; "Last refreshed" shows the kind furthest behind.
+- [x] An upload resent after a lost response is stored once (`Idempotency-Key`; needs the server
+      from the same commit, older servers ignore the header).
+- [x] Pull-to-refresh sends queued edits first.
+- [x] Load list photos for offline use on unmetered networks (200 projects and 200 yarns).
+- [x] Pulls that overlap run one after the other instead of downloading the same changes twice.
+- [ ] Try it on a phone against a server that has the change.
+- Web parity: not applicable, the web app has no offline queue. Its uploads may send the same header.
+
 ## SNA-114: Shared projects in Continue knitting
 
 Status: mostly done (2026-11-12, Codex; focused checks pass, CI and APK delivery pending)

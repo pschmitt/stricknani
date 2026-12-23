@@ -55,6 +55,7 @@ constructor(
     private val appVisibility: AppVisibility,
     private val detailCardOrder: DetailCardOrderRepository,
     private val dataEpochGuard: DataEpochGuard,
+    private val syncScheduler: SyncScheduler,
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
@@ -83,9 +84,11 @@ constructor(
         var yarnResult = ItemSyncResult.None
         var projectResult = ItemSyncResult.None
         val failure =
-            runSyncStep("categories") { categoryRepository.sync() }
-                ?: runSyncStep("yarns") { yarnResult = yarnRepository.syncDetailed() }
-                ?: runSyncStep("projects") { projectResult = projectRepository.syncDetailed() }
+            firstFailureOfAll(
+                { runSyncStep("categories") { categoryRepository.sync() } },
+                { runSyncStep("yarns") { yarnResult = yarnRepository.syncDetailed() } },
+                { runSyncStep("projects") { projectResult = projectRepository.syncDetailed() } },
+            )
         // The per-user detail-card order is shared with the web app; failures keep the cache.
         try {
             detailCardOrder.sync()
@@ -96,6 +99,7 @@ constructor(
         }
         // An import the server finished while the app was away (safety net for ImportDraftsWorker).
         runCatching { importDrafts.announceFinished(importNotifier, appVisibility.visible) }
+        syncScheduler.prefetchThumbnails()
         val changes = SyncChanges.of(projects = projectResult.changed, yarns = yarnResult.changed)
 
         if (failure != null) {
@@ -175,6 +179,13 @@ constructor(
         private const val MAX_RETRY_ATTEMPTS = 3
     }
 }
+
+/**
+ * Runs every step, also after one failed: a problem with the categories must not keep yarns and
+ * projects outdated. Returns the first failure, which decides whether the run is retried.
+ */
+internal suspend fun firstFailureOfAll(vararg steps: suspend () -> Throwable?): Throwable? =
+    steps.map { it() }.firstOrNull { it != null }
 
 internal fun shouldNotifySyncCompletion(notifyOnChange: Boolean, hasChanges: Boolean): Boolean =
     notifyOnChange && hasChanges

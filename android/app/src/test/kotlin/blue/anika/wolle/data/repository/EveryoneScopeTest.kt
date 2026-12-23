@@ -75,6 +75,8 @@ class EveryoneScopeTest {
                         !isSharedWithMe(it.accessShareRole ?: it.accessRole, it.accessDerived)
                 }
                 .map { it.id }
+
+        override suspend fun recentPreviewUrls(limit: Int) = emptyList<String>()
     }
 
     private class FakeYarns(initial: List<YarnEntity>) : YarnDao {
@@ -108,6 +110,8 @@ class EveryoneScopeTest {
                         !isSharedWithMe(it.accessRole, it.accessDerived)
                 }
                 .map { it.id }
+
+        override suspend fun recentPreviewUrls(limit: Int) = emptyList<String>()
     }
 
     private fun project(
