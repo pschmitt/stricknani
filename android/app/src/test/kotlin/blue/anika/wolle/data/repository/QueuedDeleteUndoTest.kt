@@ -165,6 +165,12 @@ private class FakeOutbox : PendingMutationDao {
         rows.removeAll { it.id == id }
     }
 
+    override suspend fun deleteIfUnchanged(id: Long, sentPayloadJson: String?): Int {
+        val before = rows.size
+        rows.removeAll { it.id == id && it.payloadJson == sentPayloadJson }
+        return before - rows.size
+    }
+
     override suspend fun setError(id: Long, message: String?) =
         update(id) {
             it.copy(lastErrorMessage = message)

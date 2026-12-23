@@ -23,7 +23,7 @@ class ProjectMediaOrderRebaseTest {
             )
 
         assertTrue(
-            request.rebaseExpectedUpdatedAtAfterMediaOrder(
+            request.rebaseExpectedUpdatedAtAfterMediaChange(
                 before,
                 before.copy(updatedAt = "server-v2", images = reordered),
             ) == request.copy(expectedUpdatedAt = "server-v2")
@@ -36,7 +36,7 @@ class ProjectMediaOrderRebaseTest {
 
         assertTrue(
             ProjectWriteRequest(name = "Local edit", expectedUpdatedAt = "server-v0")
-                .rebaseExpectedUpdatedAtAfterMediaOrder(
+                .rebaseExpectedUpdatedAtAfterMediaChange(
                     before,
                     before.copy(updatedAt = "server-v2", images = before.images.reversed()),
                 ) == null
@@ -49,7 +49,7 @@ class ProjectMediaOrderRebaseTest {
 
         assertTrue(
             ProjectWriteRequest(name = "Local edit", expectedUpdatedAt = before.updatedAt)
-                .rebaseExpectedUpdatedAtAfterMediaOrder(
+                .rebaseExpectedUpdatedAtAfterMediaChange(
                     before,
                     before.copy(
                         updatedAt = "server-v2",
@@ -66,7 +66,7 @@ class ProjectMediaOrderRebaseTest {
 
         assertTrue(
             ProjectWriteRequest(name = "Local edit", expectedUpdatedAt = before.updatedAt)
-                .rebaseExpectedUpdatedAtAfterMediaOrder(
+                .rebaseExpectedUpdatedAtAfterMediaChange(
                     before,
                     before.copy(
                         updatedAt = "server-v2",

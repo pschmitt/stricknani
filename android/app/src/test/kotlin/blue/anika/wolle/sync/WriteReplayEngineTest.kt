@@ -96,6 +96,12 @@ private class FakePendingMutationDao : PendingMutationDao {
         rows.value = rows.value.filter { it.id != id }
     }
 
+    override suspend fun deleteIfUnchanged(id: Long, sentPayloadJson: String?): Int {
+        val before = rows.value.size
+        rows.value = rows.value.filterNot { it.id == id && it.payloadJson == sentPayloadJson }
+        return before - rows.value.size
+    }
+
     override suspend fun setError(id: Long, message: String?) =
         update(id) { it.copy(lastErrorMessage = message) }
 
@@ -273,11 +279,69 @@ class WriteReplayEngineTest {
     }
 
     @Test
+    fun `an item the server fails on does not hold up other items`() = runBlocking {
+        val broken = dao.add(localId = 1)
+        val dependent = dao.add(MutationOperation.DELETE, localId = 1)
+        val restore =
+            dao.add(
+                MutationOperation.TRASH_RESTORE,
+                localId = 1,
+                entityType = MutationEntityType.TRASH,
+            )
+        val healthy = dao.add(localId = 2)
+        dispatcher.behaviour = { if (it.localId == 1) throw http(500) }
+
+        assertTrue(engine.replayAll())
+
+        assertEquals(listOf(broken.id, healthy.id), dispatcher.replayed.map { it.id })
+        assertEquals(1, dao.row(broken.id)!!.attemptCount)
+        assertFalse(dao.row(broken.id)!!.isFailed)
+        assertNotNull(dao.row(dependent.id))
+        assertNotNull(dao.row(restore.id))
+        assertNull(dao.row(healthy.id))
+    }
+
+    @Test
+    fun `a payload replaced while it is sent stays queued and is sent next`() = runBlocking {
+        val edit = dao.add(localId = 1)
+        var attempt = 0
+        dispatcher.behaviour = {
+            if (attempt++ == 0) dao.replacePayload(edit.id, """{"name":"newer"}""")
+        }
+
+        assertFalse(engine.replayAll())
+
+        assertEquals(
+            listOf("{}", """{"name":"newer"}"""),
+            dispatcher.replayed.map { it.payloadJson },
+        )
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `a refusal of the older edit does not fail the newer one`() = runBlocking {
+        val edit = dao.add(localId = 1)
+        var attempt = 0
+        dispatcher.behaviour = {
+            if (attempt++ == 0) {
+                dao.replacePayload(edit.id, """{"name":"valid"}""")
+                throw http(422)
+            }
+        }
+
+        assertFalse(engine.replayAll())
+
+        assertEquals(2, dispatcher.replayed.size)
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
     fun `rate limiting and timeouts are transient`() {
         assertEquals(ReplayFailureDisposition.Transient, classifyReplayFailure(http(429)))
         assertEquals(ReplayFailureDisposition.Transient, classifyReplayFailure(http(408)))
         assertEquals(ReplayFailureDisposition.Transient, classifyReplayFailure(http(401)))
         assertEquals(ReplayFailureDisposition.Transient, classifyReplayFailure(http(502)))
+        assertEquals(ReplayFailureDisposition.ServerError, classifyReplayFailure(http(500)))
         assertEquals(ReplayFailureDisposition.Transient, classifyReplayFailure(IOException()))
         assertEquals(ReplayFailureDisposition.Terminal, classifyReplayFailure(http(400)))
         assertEquals(ReplayFailureDisposition.Terminal, classifyReplayFailure(http(422)))

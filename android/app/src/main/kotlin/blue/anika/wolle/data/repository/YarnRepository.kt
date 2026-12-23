@@ -31,6 +31,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.decodeFromString
@@ -99,13 +100,15 @@ constructor(
 
     /** Refreshes one yarn and returns its detail so a detail screen can refresh linked projects. */
     suspend fun refreshOne(id: Int): YarnRefreshResult {
-        val detail =
-            if (capabilities.useV2()) yarnsV2Api.getYarn(id).data.toV1() else yarnsApi.getYarn(id)
+        val detail = fetchYarn(id)
         val refreshed = detail.toEntity(json)
         val changed = yarnDao.getById(id)?.let { it != refreshed } ?: true
         yarnDao.upsertAll(listOf(refreshed))
         return YarnRefreshResult(detail = detail, changed = changed)
     }
+
+    private suspend fun fetchYarn(id: Int): YarnDto =
+        if (capabilities.useV2()) yarnsV2Api.getYarn(id).data.toV1() else yarnsApi.getYarn(id)
 
     /** See `ProjectRepository.toggleFavorite`'s kdoc - same optimistic-with-rollback pattern. */
     suspend fun toggleFavorite(entity: YarnEntity, wasFavorite: Boolean) {
@@ -377,11 +380,58 @@ constructor(
      * action is dropped by returning normally and the yarn is re-read. Other failures stay queued.
      */
     suspend fun replayPhotoOrder(id: Int, order: PendingMediaOrder) {
-        if (!sendMediaOrder { yarnsV2Api.reorderPhotos(id, MediaOrderRequest(order.ids)) }) {
-            Timber.i("Dropped queued photo order for yarn $id")
+        replayMediaChange(id) {
+            if (!sendMediaOrder { yarnsV2Api.reorderPhotos(id, MediaOrderRequest(order.ids)) }) {
+                Timber.i("Dropped queued photo order for yarn $id")
+            }
         }
-        runCatching { refreshOne(id) }
     }
+
+    /**
+     * Sends one media change and shows its result. The change moves the yarn's timestamp, so the
+     * yarn is read before and after: an edit that waits behind it, or that is made while the file
+     * uploads, is then based on the new version instead of conflicting with our own change.
+     */
+    private suspend fun replayMediaChange(id: Int, send: suspend () -> Unit) {
+        val before = fetchYarnOrNull(id)
+        send()
+        // Already applied: a failed read must not keep it queued. Without it, a waiting edit keeps
+        // its original timestamp, so a genuine conflict is still detected.
+        val after = fetchYarnOrNull(id) ?: return
+        database.withTransaction {
+            val queued = queuedUpdate(id)
+            if (before != null && queued != null) {
+                queued.second.rebaseExpectedUpdatedAtAfterMediaChange(before, after)?.let {
+                    pendingMutationDao.replacePayload(queued.first, json.encodeToString(it))
+                }
+            }
+            val entity = after.toEntity(json)
+            yarnDao.upsertAll(listOf(queued?.second?.applyTo(entity, json) ?: entity))
+        }
+    }
+
+    /** The waiting edit of this yarn, with its queue id. */
+    private suspend fun queuedUpdate(id: Int): Pair<Long, YarnWriteRequest>? {
+        val row =
+            pendingMutationDao.getReplayable(
+                MutationEntityType.YARN,
+                MutationOperation.UPDATE,
+                id,
+            ) ?: return null
+        val request =
+            runCatching { json.decodeFromString<YarnWriteRequest>(row.payloadJson!!) }.getOrNull()
+                ?: return null
+        return row.id to request
+    }
+
+    private suspend fun fetchYarnOrNull(id: Int): YarnDto? =
+        try {
+            fetchYarn(id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
 
     /**
      * The caller left (or otherwise lost) this item: drops the local row and its cached media at
@@ -436,7 +486,22 @@ constructor(
         val updated =
             if (capabilities.useV2()) yarnsV2Api.updateYarn(id, request).data.toV1()
             else yarnsApi.updateYarn(id, request)
-        yarnDao.upsertAll(listOf(updated.toEntity(json)))
+        database.withTransaction {
+            val entity = updated.toEntity(json)
+            // Edited again while this request was running: keep showing and queueing the newer
+            // edit, based on the version that was just written.
+            val newer = queuedUpdate(id)?.takeIf { it.second != request }
+            if (newer != null) {
+                val rebased = newer.second.copy(expectedUpdatedAt = updated.updatedAt)
+                pendingMutationDao.replacePayload(newer.first, json.encodeToString(rebased))
+                yarnDao.upsertAll(listOf(rebased.applyTo(entity, json)))
+            } else {
+                // Sent, so it leaves the queue in the same step: an edit made from here on is based
+                // on the new version and gets its own entry.
+                queuedUpdate(id)?.let { pendingMutationDao.delete(it.first) }
+                yarnDao.upsertAll(listOf(entity))
+            }
+        }
     }
 
     /** See `ProjectRepository.adoptRemoteProject`'s kdoc - same SNA-33 conflict-adoption role. */
@@ -461,22 +526,24 @@ constructor(
     /** Called only by [blue.anika.wolle.sync.WriteReplayWorker]. */
     suspend fun replayPhotoUpload(id: Int, upload: PendingUpload) {
         val file = pendingUploadStore.multipart(upload)
-        if (capabilities.useV2()) yarnsV2Api.uploadPhoto(id, file)
-        else yarnsApi.uploadPhoto(id, file)
-        pendingUploadStore.delete(upload)
-        runCatching { refreshOne(id) }
+        replayMediaChange(id) {
+            if (capabilities.useV2()) yarnsV2Api.uploadPhoto(id, file)
+            else yarnsApi.uploadPhoto(id, file)
+            pendingUploadStore.delete(upload)
+        }
     }
 
     /** Photo deletion is idempotent: a 404 means the photo is already gone. */
     suspend fun replayPhotoDelete(id: Int, photoId: Int) {
         removePhotoFromLocalDetail(id, photoId)
-        try {
-            if (capabilities.useV2()) yarnsV2Api.deletePhoto(id, photoId)
-            else yarnsApi.deletePhoto(yarnId = id, photoId = photoId)
-        } catch (e: HttpException) {
-            if (e.code() != 404) throw e
+        replayMediaChange(id) {
+            try {
+                if (capabilities.useV2()) yarnsV2Api.deletePhoto(id, photoId)
+                else yarnsApi.deletePhoto(yarnId = id, photoId = photoId)
+            } catch (e: HttpException) {
+                if (e.code() != 404) throw e
+            }
         }
-        runCatching { refreshOne(id) }
     }
 
     private suspend fun removePhotoFromLocalDetail(yarnId: Int, photoId: Int) {

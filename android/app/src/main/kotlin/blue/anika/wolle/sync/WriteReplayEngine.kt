@@ -36,8 +36,11 @@ fun interface ReplayFailureReporter {
 
 /** What a failed replay means for the queue. */
 internal enum class ReplayFailureDisposition {
-    /** Try again later: offline, timeouts, server errors, rate limiting, expired credentials. */
+    /** Nothing gets through right now (offline, rate limited, signed out): try all later. */
     Transient,
+
+    /** The server failed on this request: try it later, but it says little about other items. */
+    ServerError,
 
     /** The request itself can never succeed: skip the row, keep going, let the user decide. */
     Terminal,
@@ -46,7 +49,8 @@ internal enum class ReplayFailureDisposition {
 /**
  * 4xx answers other than 408/429 (and 401, which a new sign-in fixes) and every non-network
  * exception (a payload that does not decode, an unknown operation) are terminal; they would fail
- * the same way on every retry and must not block the rows behind them.
+ * the same way on every retry and must not block the rows behind them. 502 to 504 come from a proxy
+ * in front of a server that is down, so they stop the pass like a missing connection.
  */
 internal fun classifyReplayFailure(failure: Throwable): ReplayFailureDisposition =
     when (failure) {
@@ -54,9 +58,10 @@ internal fun classifyReplayFailure(failure: Throwable): ReplayFailureDisposition
             when (failure.code()) {
                 401,
                 408,
-                429 -> ReplayFailureDisposition.Transient
+                429,
+                in 502..504 -> ReplayFailureDisposition.Transient
                 in 400..499 -> ReplayFailureDisposition.Terminal
-                else -> ReplayFailureDisposition.Transient
+                else -> ReplayFailureDisposition.ServerError
             }
         is IOException -> ReplayFailureDisposition.Transient
         else -> ReplayFailureDisposition.Terminal
@@ -93,52 +98,72 @@ constructor(
         var retryLater = false
         // Creates that failed for good: later mutations against their temp id stay queued.
         val blockedTempIds = mutableSetOf<Pair<String, Int>>()
+        // Items the server failed on in this pass: their later mutations may depend on the failed
+        // one, so they wait. Keyed by id alone because a queued restore from the trash carries its
+        // own entity type but must stay behind the delete of the same item.
+        val waitingIds = mutableSetOf<Int>()
         // Re-read each row after the previous mutation. A CREATE can reassign the local temp id
         // on all later mutations, so replaying the initial snapshot would target the old id.
         for (queuedMutation in pendingMutationDao.getAll()) {
-            val mutation = pendingMutationDao.getById(queuedMutation.id) ?: continue
-            if (mutation.isConflict || mutation.isFailed) continue
-            val key = mutation.entityType to mutation.localId
-            if (mutation.localId < 0 && key in blockedTempIds) continue
-            try {
-                dispatcher.replay(mutation)
-                pendingMutationDao.delete(mutation.id)
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (conflict: ConflictException) {
-                pendingMutationDao.markConflict(mutation.id, conflict.message!!)
-                reporter.report(
-                    mutation,
-                    SyncFailureClass.CONFLICT,
-                    conflict.httpStatus,
-                    conflict.stackTrace.toList(),
-                )
-                // Not retryLater: resolved, not pending - nothing to retry.
-                if (mutation.isUnsyncedCreate()) blockedTempIds += key
-            } catch (failure: Exception) {
-                when (handleFailure(mutation, failure)) {
+            var mutation = pendingMutationDao.getById(queuedMutation.id)
+            while (mutation != null && !mutation.isConflict && !mutation.isFailed) {
+                if (mutation.localId in waitingIds) break
+                val key = mutation.entityType to mutation.localId
+                if (mutation.localId < 0 && key in blockedTempIds) break
+                when (send(mutation)) {
+                    Outcome.Sent -> break
+                    // The user changed it again while it was being sent.
+                    Outcome.Superseded -> mutation = pendingMutationDao.getById(mutation.id)
                     Outcome.Resolved,
-                    Outcome.Skipped -> if (mutation.isUnsyncedCreate()) blockedTempIds += key
-                    Outcome.RetryLater -> {
-                        retryLater = true
-                        // Later mutations may depend on this one (an UPDATE/DELETE or media
-                        // upload following an offline CREATE): keep insertion order
-                        // meaningful by leaving the remainder untouched for the next pass.
+                    Outcome.Skipped -> {
+                        if (mutation.isUnsyncedCreate()) blockedTempIds += key
                         break
                     }
+                    Outcome.RetryItemLater -> {
+                        retryLater = true
+                        waitingIds += mutation.localId
+                        break
+                    }
+                    // Nothing behind this row would get through either.
+                    Outcome.RetryQueueLater -> return@withLock true
                 }
             }
         }
         retryLater
     }
 
+    private suspend fun send(mutation: PendingMutationEntity): Outcome =
+        try {
+            dispatcher.replay(mutation)
+            val removed = pendingMutationDao.deleteIfUnchanged(mutation.id, mutation.payloadJson)
+            if (removed == 0 && pendingMutationDao.getById(mutation.id) != null) Outcome.Superseded
+            else Outcome.Sent
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (conflict: ConflictException) {
+            pendingMutationDao.markConflict(mutation.id, conflict.message!!)
+            reporter.report(
+                mutation,
+                SyncFailureClass.CONFLICT,
+                conflict.httpStatus,
+                conflict.stackTrace.toList(),
+            )
+            // Not retried: resolved, not pending.
+            Outcome.Resolved
+        } catch (failure: Exception) {
+            handleFailure(mutation, failure)
+        }
+
     private fun PendingMutationEntity.isUnsyncedCreate() =
         operation == MutationOperation.CREATE && localId < 0
 
     private enum class Outcome {
+        Sent,
+        Superseded,
         Resolved,
         Skipped,
-        RetryLater,
+        RetryItemLater,
+        RetryQueueLater,
     }
 
     private suspend fun handleFailure(
@@ -184,9 +209,17 @@ constructor(
         return when (classifyReplayFailure(failure)) {
             ReplayFailureDisposition.Transient -> {
                 pendingMutationDao.recordAttemptFailure(mutation.id, message)
-                Outcome.RetryLater
+                Outcome.RetryQueueLater
+            }
+            ReplayFailureDisposition.ServerError -> {
+                pendingMutationDao.recordAttemptFailure(mutation.id, message)
+                Outcome.RetryItemLater
             }
             ReplayFailureDisposition.Terminal -> {
+                // The refusal was about the older edit; the newer one deserves its own answer.
+                if (pendingMutationDao.getById(mutation.id)?.payloadJson != mutation.payloadJson) {
+                    return Outcome.Superseded
+                }
                 pendingMutationDao.markFailed(mutation.id, message)
                 Outcome.Skipped
             }

@@ -536,29 +536,46 @@ constructor(
      * is dropped by returning normally, and the project is re-read so the cache shows the server's
      * order. Any other failure propagates and stays queued.
      */
-    private suspend fun replayMediaOrder(id: Int, send: suspend () -> Unit) {
-        val queuedUpdate =
+    private suspend fun replayMediaOrder(id: Int, send: suspend () -> Unit) =
+        replayMediaChange(id) {
+            if (!sendMediaOrder(send)) Timber.i("Dropped queued media order for project $id")
+        }
+
+    /**
+     * Sends one media change and shows its result. The change moves the project's timestamp, so the
+     * project is read before and after: an edit that waits behind it, or that is made while the
+     * file uploads, is then based on the new version instead of conflicting with our own change.
+     */
+    private suspend fun replayMediaChange(id: Int, send: suspend () -> Unit) {
+        val before = fetchProjectOrNull(id)
+        send()
+        // Already applied: a failed read must not keep it queued. Without it, a waiting edit keeps
+        // its original timestamp, so a genuine conflict is still detected.
+        val after = fetchProjectOrNull(id) ?: return
+        database.withTransaction {
+            val queued = queuedUpdate(id)
+            if (before != null && queued != null) {
+                queued.second.rebaseExpectedUpdatedAtAfterMediaChange(before, after)?.let {
+                    pendingMutationDao.replacePayload(queued.first, json.encodeToString(it))
+                }
+            }
+            val entity = after.toEntity(json)
+            projectDao.upsertAll(listOf(queued?.second?.applyTo(entity, json) ?: entity))
+        }
+    }
+
+    /** The waiting edit of this project, with its queue id. */
+    private suspend fun queuedUpdate(id: Int): Pair<Long, ProjectWriteRequest>? {
+        val row =
             pendingMutationDao.getReplayable(
                 MutationEntityType.PROJECT,
                 MutationOperation.UPDATE,
                 id,
-            )
-        val before = queuedUpdate?.let { fetchProjectOrNull(id) }
-        if (!sendMediaOrder(send)) {
-            Timber.i("Dropped queued media order for project $id")
-            fetchProjectOrNull(id)?.let { projectDao.upsertAll(listOf(it.toEntity(json))) }
-            return
-        }
-
-        val after = queuedUpdate?.let { fetchProjectOrNull(id) }
-        if (after != null) {
-            if (before != null) rebaseQueuedUpdateAfterMediaOrder(id, before, after)
-            projectDao.upsertAll(listOf(after.toEntity(json)))
-        } else {
-            // The order has already been sent. A failed optional read must not keep it queued;
-            // retain the update's original timestamp so a genuine conflict is still detected.
-            fetchProjectOrNull(id)?.let { projectDao.upsertAll(listOf(it.toEntity(json))) }
-        }
+            ) ?: return null
+        val request =
+            runCatching { json.decodeFromString<ProjectWriteRequest>(row.payloadJson!!) }
+                .getOrNull() ?: return null
+        return row.id to request
     }
 
     private suspend fun fetchProjectOrNull(id: Int): ProjectDto? =
@@ -569,34 +586,6 @@ constructor(
         } catch (_: Exception) {
             null
         }
-
-    private suspend fun rebaseQueuedUpdateAfterMediaOrder(
-        id: Int,
-        before: ProjectDto,
-        after: ProjectDto,
-    ) {
-        database.withTransaction {
-            val latest =
-                pendingMutationDao.getReplayable(
-                    MutationEntityType.PROJECT,
-                    MutationOperation.UPDATE,
-                    id,
-                ) ?: return@withTransaction
-            val request =
-                try {
-                    json.decodeFromString<ProjectWriteRequest>(latest.payloadJson!!)
-                } catch (_: Exception) {
-                    return@withTransaction
-                }
-            val rebased =
-                request.rebaseExpectedUpdatedAtAfterMediaOrder(before, after)
-                    ?: return@withTransaction
-            pendingMutationDao.replacePayload(
-                latest.id,
-                json.encodeToString(rebased),
-            )
-        }
-    }
 
     /**
      * The caller left (or otherwise lost) this item: drops the local row and its cached media at
@@ -652,7 +641,22 @@ constructor(
         val updated =
             if (capabilities.useV2()) projectsV2Api.updateProject(id, request).data.toV1()
             else projectsApi.updateProject(id, request)
-        projectDao.upsertAll(listOf(updated.toEntity(json)))
+        database.withTransaction {
+            val entity = updated.toEntity(json)
+            // Edited again while this request was running: keep showing and queueing the newer
+            // edit, based on the version that was just written.
+            val newer = queuedUpdate(id)?.takeIf { it.second != request }
+            if (newer != null) {
+                val rebased = newer.second.copy(expectedUpdatedAt = updated.updatedAt)
+                pendingMutationDao.replacePayload(newer.first, json.encodeToString(rebased))
+                projectDao.upsertAll(listOf(rebased.applyTo(entity, json)))
+            } else {
+                // Sent, so it leaves the queue in the same step: an edit made from here on is based
+                // on the new version and gets its own entry.
+                queuedUpdate(id)?.let { pendingMutationDao.delete(it.first) }
+                projectDao.upsertAll(listOf(entity))
+            }
+        }
     }
 
     /**
@@ -721,10 +725,11 @@ constructor(
     suspend fun replayTitleImageUpload(id: Int, upload: PendingUpload) {
         val file = pendingUploadStore.multipart(upload)
         val altText = upload.altText.toRequestBody("text/plain".toMediaType())
-        if (capabilities.useV2()) projectsV2Api.uploadTitleImage(id, file, altText)
-        else projectsApi.uploadTitleImage(projectId = id, file = file, altText = altText)
-        pendingUploadStore.delete(upload)
-        runCatching { refreshOne(id) }
+        replayMediaChange(id) {
+            if (capabilities.useV2()) projectsV2Api.uploadTitleImage(id, file, altText)
+            else projectsApi.uploadTitleImage(projectId = id, file = file, altText = altText)
+            pendingUploadStore.delete(upload)
+        }
     }
 
     /** Resolves the current server step by its editor position, then uploads its image. */
@@ -735,25 +740,27 @@ constructor(
                 ?: error("Project step $stepIndex no longer exists")
         val file = pendingUploadStore.multipart(upload)
         val altText = upload.altText.toRequestBody("text/plain".toMediaType())
-        if (capabilities.useV2()) projectsV2Api.uploadStepImage(id, step.id, file, altText)
-        else
-            projectsApi.uploadStepImage(
-                projectId = id,
-                stepId = step.id,
-                file = file,
-                altText = altText,
-            )
-        pendingUploadStore.delete(upload)
-        runCatching { refreshOne(id) }
+        replayMediaChange(id) {
+            if (capabilities.useV2()) projectsV2Api.uploadStepImage(id, step.id, file, altText)
+            else
+                projectsApi.uploadStepImage(
+                    projectId = id,
+                    stepId = step.id,
+                    file = file,
+                    altText = altText,
+                )
+            pendingUploadStore.delete(upload)
+        }
     }
 
     /** Called only by [blue.anika.wolle.sync.WriteReplayWorker]. */
     suspend fun replayAttachmentUpload(id: Int, upload: PendingUpload) {
         val file = pendingUploadStore.multipart(upload)
-        if (capabilities.useV2()) projectsV2Api.uploadAttachment(id, file)
-        else projectsApi.uploadAttachment(projectId = id, file = file)
-        pendingUploadStore.delete(upload)
-        runCatching { refreshOne(id) }
+        replayMediaChange(id) {
+            if (capabilities.useV2()) projectsV2Api.uploadAttachment(id, file)
+            else projectsApi.uploadAttachment(projectId = id, file = file)
+            pendingUploadStore.delete(upload)
+        }
     }
 
     /**
@@ -761,25 +768,27 @@ constructor(
      * desired end state for this queued mutation.
      */
     suspend fun replayAttachmentDelete(id: Int, attachmentId: Int) {
-        try {
-            if (capabilities.useV2()) projectsV2Api.deleteAttachment(id, attachmentId)
-            else projectsApi.deleteAttachment(projectId = id, attachmentId = attachmentId)
-        } catch (e: HttpException) {
-            if (e.code() != 404) throw e
+        replayMediaChange(id) {
+            try {
+                if (capabilities.useV2()) projectsV2Api.deleteAttachment(id, attachmentId)
+                else projectsApi.deleteAttachment(projectId = id, attachmentId = attachmentId)
+            } catch (e: HttpException) {
+                if (e.code() != 404) throw e
+            }
         }
-        runCatching { refreshOne(id) }
     }
 
     /** Image deletion is idempotent: a 404 means it is already gone. */
     suspend fun replayImageDelete(id: Int, imageId: Int) {
         removeImageFromLocalDetail(id, imageId)
-        try {
-            if (capabilities.useV2()) projectsV2Api.deleteImage(id, imageId)
-            else projectsApi.deleteImage(projectId = id, imageId = imageId)
-        } catch (e: HttpException) {
-            if (e.code() != 404) throw e
+        replayMediaChange(id) {
+            try {
+                if (capabilities.useV2()) projectsV2Api.deleteImage(id, imageId)
+                else projectsApi.deleteImage(projectId = id, imageId = imageId)
+            } catch (e: HttpException) {
+                if (e.code() != 404) throw e
+            }
         }
-        runCatching { refreshOne(id) }
     }
 
     private suspend fun removeImageFromLocalDetail(projectId: Int, imageId: Int) {

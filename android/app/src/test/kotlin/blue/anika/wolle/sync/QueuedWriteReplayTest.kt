@@ -1,0 +1,457 @@
+package blue.anika.wolle.sync
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import blue.anika.wolle.data.api.ApiCapabilities
+import blue.anika.wolle.data.api.ProjectsApi
+import blue.anika.wolle.data.api.SyncApi
+import blue.anika.wolle.data.api.YarnsApi
+import blue.anika.wolle.data.api.dto.AttachmentDto
+import blue.anika.wolle.data.api.dto.ImageDto
+import blue.anika.wolle.data.api.dto.ProjectDto
+import blue.anika.wolle.data.api.dto.ProjectWriteRequest
+import blue.anika.wolle.data.api.dto.YarnDto
+import blue.anika.wolle.data.api.dto.YarnPhotoDto
+import blue.anika.wolle.data.api.dto.YarnWriteRequest
+import blue.anika.wolle.data.api.v2.MediaOrderRequest
+import blue.anika.wolle.data.api.v2.MetaV2Api
+import blue.anika.wolle.data.api.v2.ProjectsV2Api
+import blue.anika.wolle.data.api.v2.SyncV2Api
+import blue.anika.wolle.data.api.v2.TrashV2Api
+import blue.anika.wolle.data.api.v2.YarnsV2Api
+import blue.anika.wolle.data.db.AppDatabase
+import blue.anika.wolle.data.media.MediaCacheEvictor
+import blue.anika.wolle.data.repository.EveryoneScope
+import blue.anika.wolle.data.repository.ProjectRepository
+import blue.anika.wolle.data.repository.TrashRepository
+import blue.anika.wolle.data.repository.YarnRepository
+import blue.anika.wolle.data.repository.toEntity
+import blue.anika.wolle.data.uploads.PendingUpload
+import blue.anika.wolle.data.uploads.PendingUploadStore
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import retrofit2.Retrofit
+
+/**
+ * The whole way of a queued write: the real repositories, Room, dispatcher and engine against a
+ * server that, like the real one, moves `updated_at` on every change of an item or its media and
+ * rejects an update based on an older one.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class QueuedWriteReplayTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        explicitNulls = false
+    }
+    private val server = VersionedServer(json)
+    private lateinit var database: AppDatabase
+    private lateinit var projects: ProjectRepository
+    private lateinit var yarns: YarnRepository
+    private lateinit var engine: WriteReplayEngine
+
+    @Before
+    fun setUp() {
+        database =
+            Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+        server.http.start()
+        val retrofit =
+            Retrofit.Builder()
+                .baseUrl(server.http.url("/"))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+                .build()
+        val capabilities = ApiCapabilities(retrofit.create(MetaV2Api::class.java)) { "server\nkey" }
+        val queue = database.pendingMutationDao()
+        val scope =
+            EveryoneScope(
+                capabilities,
+                database.syncStateDao(),
+                database.projectDao(),
+                database.yarnDao(),
+                queue,
+            )
+        val evictor =
+            object : MediaCacheEvictor {
+                override suspend fun evict(paths: Collection<String>) = Unit
+            }
+        val uploads = PendingUploadStore(context)
+        val projectsV2 = retrofit.create(ProjectsV2Api::class.java)
+        val yarnsV2 = retrofit.create(YarnsV2Api::class.java)
+        projects =
+            ProjectRepository(
+                database,
+                database.projectDao(),
+                database.syncStateDao(),
+                retrofit.create(SyncApi::class.java),
+                retrofit.create(SyncV2Api::class.java),
+                retrofit.create(ProjectsApi::class.java),
+                projectsV2,
+                capabilities,
+                queue,
+                uploads,
+                json,
+                scope,
+                evictor,
+            )
+        yarns =
+            YarnRepository(
+                database,
+                database.yarnDao(),
+                database.syncStateDao(),
+                retrofit.create(SyncApi::class.java),
+                retrofit.create(SyncV2Api::class.java),
+                retrofit.create(YarnsApi::class.java),
+                yarnsV2,
+                capabilities,
+                queue,
+                uploads,
+                json,
+                scope,
+                evictor,
+            )
+        val trash =
+            TrashRepository(
+                retrofit.create(TrashV2Api::class.java),
+                projectsV2,
+                yarnsV2,
+                capabilities,
+            )
+        engine =
+            WriteReplayEngine(
+                queue,
+                RepositoryWriteDispatcher(projects, yarns, trash, json),
+                { _, _, _, _ -> },
+            )
+        runBlocking {
+            database.projectDao().upsertAll(listOf(server.project.toEntity(json)))
+            database.yarnDao().upsertAll(listOf(server.yarn.toEntity(json)))
+        }
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+        server.http.shutdown()
+    }
+
+    private suspend fun queue() = database.pendingMutationDao().getAll()
+
+    private suspend fun cachedProject() = projects.decodeDetail(database.projectDao().getById(7)!!)
+
+    private suspend fun cachedYarn() = yarns.decodeDetail(database.yarnDao().getById(9)!!)
+
+    private fun pendingFile() =
+        PendingUpload(
+            path =
+                File.createTempFile("upload", ".jpg", context.cacheDir)
+                    .apply { writeText("photo") }
+                    .absolutePath,
+            fileName = "photo.jpg",
+            contentType = "image/jpeg",
+        )
+
+    @Test
+    fun `an edit made while the previous one is sent is sent too`() = runBlocking {
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "First"))
+        server.duringNextUpdate = {
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Second"))
+        }
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Second", server.project.name)
+        assertEquals("Second", cachedProject().name)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `a yarn edit made while the previous one is sent is sent too`() = runBlocking {
+        yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "First"))
+        server.duringNextUpdate = {
+            yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Second"))
+        }
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Second", server.yarn.name)
+        assertEquals("Second", cachedYarn().name)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `an order changed while the previous one is sent is sent too`() = runBlocking {
+        projects.queueTitleImageOrder(PROJECT_ID, listOf(12, 11))
+        server.duringNextUpdate = {
+            projects.queueTitleImageOrder(PROJECT_ID, listOf(11, 12))
+        }
+
+        assertFalse(engine.replayAll())
+
+        assertEquals(listOf(11, 12), server.project.images.map { it.id })
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `deleting a photo before editing the project is not a conflict with oneself`() =
+        runBlocking {
+            projects.queueImageDelete(PROJECT_ID, 11)
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.project.name)
+            assertEquals(listOf(12), server.project.images.map { it.id })
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit saved while a photo uploads is not a conflict with oneself`() = runBlocking {
+        projects.queueTitleImageUpload(PROJECT_ID, pendingFile())
+        server.duringNextUpdate = {
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+        }
+
+        engine.replayAll()
+        // What was typed stays visible until it is sent.
+        assertEquals("Edited", cachedProject().name)
+        assertFalse(engine.replayAll())
+
+        assertEquals("Edited", server.project.name)
+        assertEquals(3, server.project.images.size)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `adding photos and removing a file before an edit is not a conflict with oneself`() =
+        runBlocking {
+            projects.queueTitleImageUpload(PROJECT_ID, pendingFile())
+            projects.queueAttachmentDelete(PROJECT_ID, 21)
+            projects.queueAttachmentUpload(PROJECT_ID, pendingFile())
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.project.name)
+            assertEquals(3, server.project.images.size)
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `changing yarn photos before an edit is not a conflict with oneself`() = runBlocking {
+        yarns.queuePhotoDelete(YARN_ID, 31)
+        yarns.queuePhotoUpload(YARN_ID, pendingFile())
+        yarns.queuePhotoOrder(YARN_ID, listOf(32))
+        yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Edited"))
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Edited", server.yarn.name)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `an edit made elsewhere is still a conflict after an own photo change`() = runBlocking {
+        projects.queueImageDelete(PROJECT_ID, 11)
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+        server.project = server.project.copy(description = "From the web", updatedAt = stamp(50))
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Cardigan", server.project.name)
+        assertEquals("From the web", cachedProject().description)
+        assertTrue(queue().isEmpty())
+        assertEquals(1, database.pendingMutationDao().countAll())
+    }
+
+    private companion object {
+        const val PROJECT_ID = 7
+        const val YARN_ID = 9
+    }
+}
+
+/** One project and one yarn, with the version check of `src/projects.rs` and `src/yarns.rs`. */
+private class VersionedServer(private val json: Json) {
+    val http = MockWebServer()
+    private val encoder = Json { encodeDefaults = true }
+    private var version = 1
+
+    /** Runs once while an update, order or photo upload is in flight, before it is answered. */
+    var duringNextUpdate: (suspend () -> Unit)? = null
+
+    @Volatile
+    var project =
+        ProjectDto(
+            id = 7,
+            name = "Cardigan",
+            isAiEnhanced = false,
+            isFavorite = false,
+            createdAt = stamp(0),
+            updatedAt = stamp(1),
+            images = listOf(image(11), image(12)),
+            attachments = listOf(attachment(21)),
+        )
+
+    @Volatile
+    var yarn =
+        YarnDto(
+            id = 9,
+            name = "Merino",
+            isAiEnhanced = false,
+            isFavorite = false,
+            createdAt = stamp(0),
+            updatedAt = stamp(1),
+            photos = listOf(photo(31), photo(32)),
+        )
+
+    init {
+        http.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = answer(request)
+            }
+    }
+
+    private fun next() = stamp(++version)
+
+    private fun answer(request: RecordedRequest): MockResponse {
+        val path = request.path!!.removePrefix("/api/v2")
+        val id = path.substringAfterLast('/').toIntOrNull()
+        return when ("${request.method} ${path.replace(Regex("/\\d+$"), "/#")}") {
+            "GET /meta" -> data("""{"user":{"id":1,"email":"knitter@example.test"}}""")
+            "GET /projects/#" -> data(encoder.encodeToString(project))
+            "GET /yarns/#" -> data(encoder.encodeToString(yarn))
+            "PUT /projects/#" -> {
+                val body = json.decodeFromString<ProjectWriteRequest>(request.body.readUtf8())
+                inFlight()
+                if (body.expectedUpdatedAt != project.updatedAt)
+                    return conflict(encoder.encodeToString(project))
+                project = project.copy(name = body.name, updatedAt = next())
+                data(encoder.encodeToString(project))
+            }
+            "PUT /yarns/#" -> {
+                val body = json.decodeFromString<YarnWriteRequest>(request.body.readUtf8())
+                inFlight()
+                if (body.expectedUpdatedAt != yarn.updatedAt)
+                    return conflict(encoder.encodeToString(yarn))
+                yarn = yarn.copy(name = body.name, updatedAt = next())
+                data(encoder.encodeToString(yarn))
+            }
+            "PUT /projects/7/images/order" -> {
+                val ids = json.decodeFromString<MediaOrderRequest>(request.body.readUtf8()).ids
+                inFlight()
+                project =
+                    project.copy(
+                        images = ids.map { wanted -> project.images.first { it.id == wanted } },
+                        updatedAt = next(),
+                    )
+                data("""{"ids":$ids,"updated_at":"${project.updatedAt}"}""")
+            }
+            "PUT /yarns/9/photos/order" -> MockResponse().setResponseCode(422).setBody("{}")
+            "DELETE /projects/7/images/#" -> {
+                project =
+                    project.copy(
+                        images = project.images.filterNot { it.id == id },
+                        updatedAt = next(),
+                    )
+                MockResponse().setResponseCode(204)
+            }
+            "DELETE /projects/7/attachments/#" -> {
+                project =
+                    project.copy(
+                        attachments = project.attachments.filterNot { it.id == id },
+                        updatedAt = next(),
+                    )
+                MockResponse().setResponseCode(204)
+            }
+            "DELETE /yarns/9/photos/#" -> {
+                yarn = yarn.copy(photos = yarn.photos.filterNot { it.id == id }, updatedAt = next())
+                MockResponse().setResponseCode(204)
+            }
+            "POST /projects/7/images/title" -> {
+                inFlight()
+                val added = image(100 + version)
+                project = project.copy(images = project.images + added, updatedAt = next())
+                data(encoder.encodeToString(added))
+            }
+            "POST /projects/7/attachments" -> {
+                val added = attachment(100 + version)
+                project =
+                    project.copy(attachments = project.attachments + added, updatedAt = next())
+                data(encoder.encodeToString(added))
+            }
+            "POST /yarns/9/photos" -> {
+                val added = photo(100 + version)
+                yarn = yarn.copy(photos = yarn.photos + added, updatedAt = next())
+                data(encoder.encodeToString(added))
+            }
+            else -> MockResponse().setResponseCode(404).setBody("{}")
+        }
+    }
+
+    private fun inFlight() {
+        val action = duringNextUpdate ?: return
+        duringNextUpdate = null
+        runBlocking { action() }
+    }
+
+    private fun data(body: String) = MockResponse().setBody("""{"data":$body}""")
+
+    private fun conflict(current: String) =
+        MockResponse()
+            .setResponseCode(409)
+            .setBody("""{"error":{"code":"conflict","message":"newer","current":$current}}""")
+
+    private fun image(id: Int) =
+        ImageDto(
+            id = id,
+            url = "/media/$id.jpg",
+            thumbnailUrl = "/media/thumb-$id.jpg",
+            altText = "",
+            imageType = "title",
+            isTitleImage = true,
+            isStitchSample = false,
+        )
+
+    private fun attachment(id: Int) =
+        AttachmentDto(
+            id = id,
+            filename = "$id.pdf",
+            originalFilename = "pattern.pdf",
+            contentType = "application/pdf",
+            sizeBytes = 5,
+            url = "/media/$id.pdf",
+        )
+
+    private fun photo(id: Int) =
+        YarnPhotoDto(
+            id = id,
+            url = "/media/$id.jpg",
+            thumbnailUrl = "/media/thumb-$id.jpg",
+            altText = "",
+            isPrimary = false,
+        )
+}
+
+private fun stamp(version: Int) = "2026-01-01T00:%02d:%02dZ".format(version / 60, version % 60)

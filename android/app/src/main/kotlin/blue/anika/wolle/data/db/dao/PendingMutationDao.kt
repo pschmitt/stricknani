@@ -80,6 +80,14 @@ interface PendingMutationDao {
 
     @Query("DELETE FROM pending_mutations WHERE id = :id") suspend fun delete(id: Long)
 
+    /**
+     * Takes a sent write out of the queue, unless a newer local edit replaced its payload while the
+     * request was running ([replacePayload]): that edit still has to be sent. Returns the number of
+     * rows removed.
+     */
+    @Query("DELETE FROM pending_mutations WHERE id = :id AND payloadJson IS :sentPayloadJson")
+    suspend fun deleteIfUnchanged(id: Long, sentPayloadJson: String?): Int
+
     @Query("UPDATE pending_mutations SET lastErrorMessage = :message WHERE id = :id")
     suspend fun setError(id: Long, message: String?)
 
