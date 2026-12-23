@@ -330,7 +330,10 @@ async fn expired_keys_are_purged_and_the_table_is_unique_per_user_and_kind() {
     .bind(user)
     .execute(&pool)
     .await;
-    assert!(invalid_kind.is_err(), "only project and yarn keys exist");
+    assert!(
+        invalid_kind.is_err(),
+        "only project, yarn and media keys exist"
+    );
 
     let removed = stricknani_server::idempotency::purge_expired_idempotency_keys(&pool)
         .await

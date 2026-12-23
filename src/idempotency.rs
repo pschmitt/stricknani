@@ -1,6 +1,6 @@
-//! Idempotent creates for API v2 (`Idempotency-Key` request header).
+//! Idempotent creates and media uploads for API v2 (`Idempotency-Key` request header).
 //!
-//! A client may resend a create after a lost response. When the request carries a key, the key is
+//! A client may resend one after a lost response. When the request carries a key, the key is
 //! stored with the new resource in the same transaction; a repeat with the same user, kind and key
 //! returns the existing resource (same status and body shape as the original create).
 
@@ -83,6 +83,8 @@ pub(crate) fn key_reused_response() -> Response {
 pub(crate) enum Kind {
     Project,
     Yarn,
+    /// An uploaded image, attachment or yarn photo; the resource is a `media_files` row.
+    Media,
 }
 
 impl Kind {
@@ -90,6 +92,7 @@ impl Kind {
         match self {
             Self::Project => "project",
             Self::Yarn => "yarn",
+            Self::Media => "media",
         }
     }
 }

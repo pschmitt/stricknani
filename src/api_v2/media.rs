@@ -226,6 +226,7 @@ fn media_error(error: MediaOperationError) -> Response {
             "Multipart upload is invalid",
         ),
         MediaOperationError::Upload(UploadError::InvalidEdit) => invalid_edit(),
+        MediaOperationError::KeyReused => crate::idempotency::key_reused_response(),
         MediaOperationError::InvalidAltText => super::api_error(
             StatusCode::UNPROCESSABLE_ENTITY,
             "validation_error",
@@ -265,6 +266,10 @@ async fn upload_title_image(
         Ok(user_id) => user_id,
         Err(error) => return *error,
     };
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
     let multipart = match multipart {
         Ok(multipart) => multipart,
         Err(error) => return multipart_error(error),
@@ -275,8 +280,8 @@ async fn upload_title_image(
         crate::resource_access::Surface::V2,
         project_id,
         None,
-        "title",
         multipart,
+        key.as_ref(),
     )
     .await
     {
@@ -295,6 +300,10 @@ async fn upload_step_image(
         Ok(user_id) => user_id,
         Err(error) => return *error,
     };
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
     let multipart = match multipart {
         Ok(multipart) => multipart,
         Err(error) => return multipart_error(error),
@@ -305,8 +314,8 @@ async fn upload_step_image(
         crate::resource_access::Surface::V2,
         project_id,
         Some(step_id),
-        "step",
         multipart,
+        key.as_ref(),
     )
     .await
     {
@@ -325,6 +334,10 @@ async fn upload_attachment(
         Ok(user_id) => user_id,
         Err(error) => return *error,
     };
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
     let multipart = match multipart {
         Ok(multipart) => multipart,
         Err(error) => return multipart_error(error),
@@ -335,6 +348,7 @@ async fn upload_attachment(
         crate::resource_access::Surface::V2,
         project_id,
         multipart,
+        key.as_ref(),
     )
     .await
     {
@@ -353,6 +367,10 @@ async fn upload_yarn_photo(
         Ok(user_id) => user_id,
         Err(error) => return *error,
     };
+    let key = match crate::idempotency::from_headers(&headers) {
+        Ok(key) => key,
+        Err(()) => return crate::idempotency::invalid_key_response(),
+    };
     let multipart = match multipart {
         Ok(multipart) => multipart,
         Err(error) => return multipart_error(error),
@@ -363,6 +381,7 @@ async fn upload_yarn_photo(
         crate::resource_access::Surface::V2,
         yarn_id,
         multipart,
+        key.as_ref(),
     )
     .await
     {

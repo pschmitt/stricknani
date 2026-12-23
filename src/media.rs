@@ -623,6 +623,7 @@ fn legacy_media_error(error: MediaOperationError) -> Response {
         MediaOperationError::QuotaExceeded => {
             error_response(StatusCode::PAYLOAD_TOO_LARGE, "quota_exceeded")
         }
+        MediaOperationError::KeyReused => crate::idempotency::key_reused_response(),
         MediaOperationError::InvalidAltText => error_response(
             StatusCode::UNPROCESSABLE_ENTITY,
             "The description is too long",
@@ -695,6 +696,8 @@ pub(crate) enum MediaOperationError {
     Upload(UploadError),
     /// The owner's media quota (`USER_MEDIA_QUOTA_MB`) is used up.
     QuotaExceeded,
+    /// The upload's idempotency key belongs to media that is gone or to another item.
+    KeyReused,
     /// The new description is longer than `MAX_ALT_TEXT_BYTES`.
     InvalidAltText,
     Database,
@@ -1232,8 +1235,8 @@ async fn upload_title_image(
         crate::resource_access::Surface::V1,
         project_id,
         None,
-        "title",
         multipart,
+        None,
     )
     .await
     {
@@ -1258,8 +1261,8 @@ async fn upload_step_image(
         crate::resource_access::Surface::V1,
         project_id,
         Some(step_id),
-        "step",
         multipart,
+        None,
     )
     .await
     {
@@ -1268,15 +1271,44 @@ async fn upload_step_image(
     }
 }
 
+/// The media an earlier upload with this key stored, for a client that resends after a lost
+/// response. Call inside the write transaction, before anything is checked or changed.
+async fn earlier_upload(
+    conn: &mut sqlx::SqliteConnection,
+    actor_id: i64,
+    key: Option<&crate::idempotency::IdempotencyKey>,
+    belongs: impl Fn(&MediaRow) -> bool,
+) -> Result<Option<MediaRow>, MediaOperationError> {
+    let Some(key) = key else {
+        return Ok(None);
+    };
+    let kind = crate::idempotency::Kind::Media;
+    let Some(id) = crate::idempotency::lookup(&mut *conn, actor_id, kind, key)
+        .await
+        .map_err(|_| MediaOperationError::Database)?
+    else {
+        return Ok(None);
+    };
+    sqlx::query_as::<_, MediaRow>("SELECT * FROM media_files WHERE id = ?")
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+        .map_err(|_| MediaOperationError::Database)?
+        .filter(belongs)
+        .map(Some)
+        .ok_or(MediaOperationError::KeyReused)
+}
+
 pub(crate) async fn upload_project_image(
     state: &AppState,
     actor_id: i64,
     surface: crate::resource_access::Surface,
     project_id: i64,
     step_id: Option<i64>,
-    kind: &'static str,
     multipart: Multipart,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<ImageResponse, MediaOperationError> {
+    let kind = if step_id.is_some() { "step" } else { "title" };
     let user_id = match editable_owner(
         &state.pool,
         actor_id,
@@ -1347,6 +1379,23 @@ pub(crate) async fn upload_project_image(
             return Err(MediaOperationError::Database);
         }
     };
+    match earlier_upload(&mut tx, actor_id, key, |row| {
+        row.project_id == Some(project_id) && row.kind != "attachment"
+    })
+    .await
+    {
+        Ok(None) => {}
+        Ok(Some(row)) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Ok(image_dto(&row));
+        }
+        Err(error) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(error);
+        }
+    }
     match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, prepared.bytes.len() as i64)
         .await
     {
@@ -1464,6 +1513,21 @@ pub(crate) async fn upload_project_image(
             return Err(MediaOperationError::Database);
         }
     };
+    if let Some(key) = key
+        && crate::idempotency::record(
+            &mut tx,
+            actor_id,
+            crate::idempotency::Kind::Media,
+            key,
+            media_id,
+        )
+        .await
+        .is_err()
+    {
+        let _ = tx.rollback().await;
+        cleanup_saved_files(&root, "projects", project_id, &files).await;
+        return Err(MediaOperationError::Database);
+    }
     if crate::audit::record_with_media(
         &mut tx,
         actor_id,
@@ -1764,6 +1828,7 @@ async fn upload_attachment(
         crate::resource_access::Surface::V1,
         project_id,
         multipart,
+        None,
     )
     .await
     {
@@ -1778,6 +1843,7 @@ pub(crate) async fn upload_project_attachment(
     surface: crate::resource_access::Surface,
     project_id: i64,
     multipart: Multipart,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<AttachmentResponse, MediaOperationError> {
     let user_id = match editable_owner(
         &state.pool,
@@ -1810,6 +1876,7 @@ pub(crate) async fn upload_project_attachment(
         upload.original_filename,
         upload.claimed_content_type.as_deref(),
         upload.bytes,
+        key,
     )
     .await
 }
@@ -1838,10 +1905,12 @@ pub(crate) async fn persist_imported_attachment(
         original_filename,
         claimed_content_type,
         bytes,
+        None,
     )
     .await
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn store_project_attachment(
     state: &AppState,
     actor_id: i64,
@@ -1850,6 +1919,7 @@ async fn store_project_attachment(
     original_filename: String,
     claimed_content_type: Option<&str>,
     bytes: Vec<u8>,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<AttachmentResponse, MediaOperationError> {
     let root = match media_root(state) {
         Ok(root) => root,
@@ -1873,6 +1943,23 @@ async fn store_project_attachment(
             return Err(MediaOperationError::Database);
         }
     };
+    match earlier_upload(&mut tx, actor_id, key, |row| {
+        row.project_id == Some(project_id) && row.kind == "attachment"
+    })
+    .await
+    {
+        Ok(None) => {}
+        Ok(Some(row)) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Ok(attachment_dto(&row));
+        }
+        Err(error) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "projects", project_id, &files).await;
+            return Err(error);
+        }
+    }
     match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, bytes.len() as i64).await {
         Ok(true) => {}
         Ok(false) => {
@@ -1942,6 +2029,21 @@ async fn store_project_attachment(
             return Err(MediaOperationError::Database);
         }
     };
+    if let Some(key) = key
+        && crate::idempotency::record(
+            &mut tx,
+            actor_id,
+            crate::idempotency::Kind::Media,
+            key,
+            media_id,
+        )
+        .await
+        .is_err()
+    {
+        let _ = tx.rollback().await;
+        cleanup_saved_files(&root, "projects", project_id, &files).await;
+        return Err(MediaOperationError::Database);
+    }
     if crate::audit::record_with_media(
         &mut tx,
         actor_id,
@@ -2009,6 +2111,7 @@ async fn upload_yarn_photo(
         crate::resource_access::Surface::V1,
         yarn_id,
         multipart,
+        None,
     )
     .await
     {
@@ -2023,6 +2126,7 @@ pub(crate) async fn upload_yarn_photo_for_owner(
     surface: crate::resource_access::Surface,
     yarn_id: i64,
     multipart: Multipart,
+    key: Option<&crate::idempotency::IdempotencyKey>,
 ) -> Result<YarnPhotoResponse, MediaOperationError> {
     let user_id = match editable_owner(
         &state.pool,
@@ -2073,6 +2177,19 @@ pub(crate) async fn upload_yarn_photo_for_owner(
             return Err(MediaOperationError::Database);
         }
     };
+    match earlier_upload(&mut tx, actor_id, key, |row| row.yarn_id == Some(yarn_id)).await {
+        Ok(None) => {}
+        Ok(Some(row)) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "yarns", yarn_id, &files).await;
+            return Ok(yarn_photo_dto(&row));
+        }
+        Err(error) => {
+            let _ = tx.rollback().await;
+            cleanup_saved_files(&root, "yarns", yarn_id, &files).await;
+            return Err(error);
+        }
+    }
     match crate::quota::media_allowed(&mut tx, &state.quotas, user_id, prepared.bytes.len() as i64)
         .await
     {
@@ -2182,6 +2299,21 @@ pub(crate) async fn upload_yarn_photo_for_owner(
             return Err(MediaOperationError::Database);
         }
     };
+    if let Some(key) = key
+        && crate::idempotency::record(
+            &mut tx,
+            actor_id,
+            crate::idempotency::Kind::Media,
+            key,
+            media_id,
+        )
+        .await
+        .is_err()
+    {
+        let _ = tx.rollback().await;
+        cleanup_saved_files(&root, "yarns", yarn_id, &files).await;
+        return Err(MediaOperationError::Database);
+    }
     if crate::audit::record_with_media(
         &mut tx,
         actor_id,

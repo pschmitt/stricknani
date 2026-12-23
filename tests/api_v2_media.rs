@@ -1839,3 +1839,74 @@ async fn regenerating_thumbnails_turns_old_sideways_ones_upright() {
     let thumbnail = image::open(&thumbnails[0]).unwrap();
     assert!(thumbnail.height() > thumbnail.width());
 }
+
+/// The offline queue of the Android app resends an upload whose response got lost.
+#[tokio::test]
+async fn a_resent_upload_with_the_same_key_is_stored_once() {
+    let fixture = fixture().await;
+    let (session, csrf) = signed_in(
+        &fixture.app,
+        "media-owner@example.test",
+        "media-owner-password",
+    )
+    .await;
+    let png = png_bytes();
+    let upload = async |path: String, key: Option<&'static str>| {
+        let mut request = multipart_request(MultipartSpec {
+            method: "POST",
+            path: &path,
+            session: &session,
+            csrf: Some(&csrf),
+            origin: Some(ORIGIN),
+            file_name: "photo.png",
+            content_type: "image/png",
+            bytes: &png,
+            alt_text: None,
+        });
+        if let Some(key) = key {
+            request
+                .headers_mut()
+                .insert("idempotency-key", key.parse().unwrap());
+        }
+        let response = fixture.app.clone().oneshot(request).await.unwrap();
+        (response.status(), json(response).await)
+    };
+    let stored = async || {
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM media_files")
+            .fetch_one(&fixture.pool)
+            .await
+            .unwrap()
+    };
+    let title = format!("/projects/{}/images/title", fixture.project_id);
+    let attachment = format!("/projects/{}/attachments", fixture.project_id);
+    let photo = format!("/yarns/{}/photos", fixture.yarn_id);
+
+    for (path, key) in [
+        (&title, "title-key"),
+        (&attachment, "attachment-key"),
+        (&photo, "photo-key"),
+    ] {
+        let before = stored().await;
+        let (status, first) = upload(path.clone(), Some(key)).await;
+        assert_eq!(status, StatusCode::CREATED, "{path}");
+        let (status, second) = upload(path.clone(), Some(key)).await;
+        assert_eq!(status, StatusCode::CREATED, "{path}");
+        assert_eq!(first, second, "{path}");
+        assert_eq!(stored().await, before + 1, "{path}");
+    }
+
+    // Without a key (older apps, the web) every upload is a new one, as before.
+    let before = stored().await;
+    upload(title.clone(), None).await;
+    upload(title.clone(), None).await;
+    assert_eq!(stored().await, before + 2);
+
+    // A key belongs to one item, and a malformed one is refused.
+    let (status, body) = upload(photo.clone(), Some("title-key")).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(body["error"]["code"], "idempotency_key_reused");
+    let (status, body) = upload(photo.clone(), Some("not valid")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["error"]["code"], "invalid_idempotency_key");
+    assert_eq!(stored().await, before + 2);
+}

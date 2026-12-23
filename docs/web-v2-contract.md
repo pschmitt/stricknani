@@ -479,6 +479,11 @@ bootstrap rather than `401`.
 header so a client (the Android offline queue) can resend a create after a lost
 response without making a duplicate. Categories are not covered: their names
 are unique, so a resend answers `409`.
+The media uploads (`POST /projects/{id}/images/title`,
+`/projects/{id}/steps/{step_id}/images`, `/projects/{id}/attachments` and
+`/yarns/{id}/photos`) accept it as well; a server that does not know it there
+ignores it. A key used for one item answers `409 idempotency_key_reused` on
+another.
 `GET /api/v2/meta` reports `idempotent_create: true` on servers that honour the
 header; older servers ignore it.
 
@@ -486,10 +491,10 @@ header; older servers ignore it.
   repeated header) is `400 invalid_idempotency_key`. Without the header every
   request creates.
 - The key is stored with the new resource in the same transaction. A repeat from
-  the same user, for the same kind (project or yarn), returns the existing
+  the same user, for the same kind (project, yarn or media), returns the existing
   resource with the original status (`201`) and body shape; the request body of
   the repeat is not compared and nothing is changed. Keys of different users
-  never collide, and project and yarn keys are separate.
+  never collide, and project, yarn and media keys are separate.
 - If the resource was deleted or trashed in the meantime, the repeat is
   `409 idempotency_key_reused`.
 - Keys are forgotten after seven days
