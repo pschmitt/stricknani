@@ -14,6 +14,7 @@ import blue.anika.wolle.data.repository.ProjectRepository
 import blue.anika.wolle.data.repository.TrashRepository
 import blue.anika.wolle.data.repository.toTrashFailure
 import blue.anika.wolle.data.settings.SettingsRepository
+import blue.anika.wolle.sync.QueuedWriteSender
 import blue.anika.wolle.ui.common.MutationFeedback
 import blue.anika.wolle.ui.common.OwnerBadgeData
 import blue.anika.wolle.ui.common.OwnerChoice
@@ -97,6 +98,7 @@ constructor(
     private val settingsRepository: SettingsRepository,
     private val trashRepository: TrashRepository,
     private val everyoneScope: EveryoneScope,
+    private val queuedWrites: QueuedWriteSender,
 ) : ViewModel() {
 
     /**
@@ -460,6 +462,7 @@ constructor(
     fun refresh(trigger: RefreshTrigger = RefreshTrigger.UserInitiated) {
         if (trigger != RefreshTrigger.Automatic) retryTrash()
         refreshController.refresh(trigger = trigger) {
+            queuedWrites.sendBeforeRefresh(trigger)
             categoryRepository.sync()
             projectRepository.sync()
         }

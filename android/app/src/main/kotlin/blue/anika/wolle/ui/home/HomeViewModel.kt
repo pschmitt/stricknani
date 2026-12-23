@@ -22,6 +22,7 @@ import blue.anika.wolle.data.update.AppUpdate
 import blue.anika.wolle.data.update.UpdateCheckResult
 import blue.anika.wolle.data.update.UpdateChecker
 import blue.anika.wolle.data.update.checkCurrentBuild
+import blue.anika.wolle.sync.QueuedWriteSender
 import blue.anika.wolle.sync.SyncScheduler
 import blue.anika.wolle.ui.common.OwnerChoice
 import blue.anika.wolle.ui.common.RefreshController
@@ -80,6 +81,7 @@ constructor(
     private val mediaUrlResolver: MediaUrlResolver,
     private val pendingMutationDao: PendingMutationDao,
     private val syncScheduler: SyncScheduler,
+    private val queuedWrites: QueuedWriteSender,
     private val updateChecker: UpdateChecker,
     private val appPreferences: AppPreferencesRepository,
     private val settingsRepository: SettingsRepository,
@@ -243,6 +245,7 @@ constructor(
         checkForUpdate()
         if (!settingsRepository.sessionExpired.value) activityController.reload()
         refreshController.refresh(trigger = trigger) {
+            queuedWrites.sendBeforeRefresh(trigger)
             categoryRepository.sync()
             val projectsChanged = projectRepository.sync()
             val yarnsChanged = yarnRepository.sync()
