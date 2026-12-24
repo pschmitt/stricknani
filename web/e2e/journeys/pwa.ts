@@ -1270,32 +1270,20 @@ async function runAcceptance(
       await registration.update();
     });
     markStage("waiting for failed candidate rollback");
-    const rolledBack = await secondTab.evaluate(() => {
-      const w = window as PwaWindow;
-      if (w.__pwaInstallStates?.includes("redundant")) {
-        return Promise.resolve(true);
-      }
-      return new Promise<boolean>((resolveRollback) => {
-        const registrationPromise =
-          navigator.serviceWorker.getRegistration("/app/");
-        const timer = setTimeout(() => resolveRollback(false), 15000);
-        void registrationPromise.then((registration) => {
-          const worker = registration?.installing;
-          if (!worker) {
-            clearTimeout(timer);
-            resolveRollback(false);
-            return;
-          }
-          const checkState = () => {
-            if (worker.state !== "redundant") return;
-            clearTimeout(timer);
-            resolveRollback(true);
-          };
-          worker.addEventListener("statechange", checkState);
-          checkState();
-        });
-      });
-    });
+    // Ask the recorded states only: a worker that has already failed is no longer
+    // the registration's installing worker.
+    const rolledBack = await secondTab
+      .waitForFunction(
+        () =>
+          (window as PwaWindow).__pwaInstallStates?.includes("redundant") ===
+          true,
+        undefined,
+        { timeout: 15_000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
     if (!rolledBack) {
       const state = await secondTab.evaluate(async (prefix: string) => {
         const registration =
