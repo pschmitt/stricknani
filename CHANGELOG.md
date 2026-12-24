@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.9.0 - 2026-12-24
+
+- Android: a photo or file whose upload reply got lost is stored once, not once
+  per attempt. The API accepts an `Idempotency-Key` on media uploads
+  (migration 0043); older apps keep working.
+- Android: edits no longer get lost or end up as "Changed somewhere else"
+  because of the app's own uploads, deletions or an edit that was being sent at
+  the same time. Real changes from another device are still reported.
+- Android: one item the server refuses no longer holds up all other changes.
+- Android: pulling down to refresh sends waiting changes first, a new edit no
+  longer waits for the retry delay of an older one, and returning to the app
+  syncs again after five minutes.
+- Android: list photos of the newest projects and yarns are loaded on unmetered
+  networks, so the lists have photos offline.
 - Imports: an AI answer that only lacks its last closing brackets is repaired,
   and an unreadable one is sent back to the model once, within the same time
   limit. Before, either one threw the whole AI result away.
