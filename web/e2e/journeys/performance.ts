@@ -432,9 +432,16 @@ async function authStorageState(
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
+  // Every signed-out session response replaces the login CSRF cookie. Let the
+  // app's own startup request finish first, or it can replace the cookie
+  // between the script's session and login requests (HTTP 403).
+  const appSession = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/v2/session",
+  );
   await page.goto(`${browserOrigin}/app/login`, {
     waitUntil: "domcontentloaded",
   });
+  await (await appSession).finished();
   const result: unknown = await page.evaluate(fn(AUTH_SCRIPT), {
     email: env.STRICKNANI_TEST_EMAIL,
     password: env.STRICKNANI_TEST_PASSWORD,
