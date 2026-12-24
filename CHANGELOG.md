@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- AI assistants can read and change projects and yarns through a Model Context
+  Protocol server at `/mcp`, signed in with a normal API token. It is off by
+  default: set `MCP_ENABLED=true` or `services.stricknani.mcp.enable`. See
+  `docs/mcp.md`.
+
 ## 1.9.0 - 2026-12-24
 
 - Android: a photo or file whose upload reply got lost is stored once, not once

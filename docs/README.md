@@ -17,6 +17,7 @@ Use this index to find the right document quickly.
 ## APIs and contracts
 
 - `web-v2-contract.md`: browser and native API v2
+- `mcp.md`: the MCP server for AI assistants
 - [project-timer-api.md](project-timer-api.md): shared project stopwatch contract
 - `web-v2-audit-contract.md`: audit resources and history
 - `oidc-v2-contract.md`: OpenID Connect API v2 flows

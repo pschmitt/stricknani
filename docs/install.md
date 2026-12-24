@@ -61,7 +61,8 @@ the audit log key on the client address, which the server reads from
 `X-Forwarded-For` / `X-Real-IP` only when the connection comes from a listed
 proxy. Unset, every client shares the proxy's address and a few failed sign-ins
 lock everybody out.
-Registration, external imports, AI, OCR, and Wayback are disabled by default.
+Registration, external imports, AI, OCR, Wayback, and the [MCP server](mcp.md)
+are disabled by default.
 To let people create their own accounts (web and Android), set
 `SIGNUP_ENABLED=true`. While it is off, the sign-in page and the Android
 app show a card that points to this repository and offers a setup prompt for an

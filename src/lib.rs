@@ -39,6 +39,7 @@ mod limits;
 pub mod local;
 #[cfg(target_os = "android")]
 mod local_jni;
+mod mcp;
 pub mod media;
 pub mod media_ids;
 pub mod ocr;
@@ -187,16 +188,21 @@ fn app_with_services_and_web_root(
         web_router = web_router.route("/yarn/{id}", get(android_yarn_deep_link));
     }
 
+    let api_v2 = api_v2::router_with_optional_services(
+        state.clone(),
+        worker_path.clone(),
+        ai.clone(),
+        ocr.clone(),
+    );
+    let mcp = if state.mcp_enabled {
+        mcp::router(state.clone(), api_v2.clone())
+    } else {
+        Router::new()
+    };
+
     app_with_web_root(web_root.clone())
-        .nest(
-            "/api/v2",
-            api_v2::router_with_optional_services(
-                state.clone(),
-                worker_path.clone(),
-                ai.clone(),
-                ocr.clone(),
-            ),
-        )
+        .nest("/api/v2", api_v2)
+        .merge(mcp)
         .merge(web_router)
         .merge(archive_service::router(
             core.clone(),

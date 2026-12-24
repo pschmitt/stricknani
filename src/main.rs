@@ -310,6 +310,7 @@ async fn serve() -> Result<(), &'static str> {
         .with_secure_cookies(config.secure_cookies)
         .with_signup_enabled(config.signup_enabled)
         .with_archive_enabled(config.archive_enabled)
+        .with_mcp_enabled(config.mcp_enabled)
         .with_quotas(config.quotas)
         .with_ocr_enabled(config.ocr_enabled)
         .with_gravatar(stricknani_server::gravatar::GravatarSettings::enabled(

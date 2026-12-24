@@ -34,6 +34,8 @@ pub struct Config {
     pub signup_enabled: bool,
     pub gravatar_enabled: bool,
     pub archive_enabled: bool,
+    /// Serve the Model Context Protocol endpoint (`MCP_ENABLED`, off by default).
+    pub mcp_enabled: bool,
     /// Optional operator-configured error reporting (Sentry); inactive without a DSN.
     pub error_reporting: ErrorReportingSettings,
     /// Validated provider configuration, absent unless `AI_ENABLED=true`.
@@ -180,6 +182,11 @@ impl Config {
             Some("true" | "1") => true,
             _ => return Err(ConfigError("WAYBACK_ENABLED must be true or false")),
         };
+        let mcp_enabled = match get("MCP_ENABLED").as_deref() {
+            None | Some("false" | "0") => false,
+            Some("true" | "1") => true,
+            _ => return Err(ConfigError("MCP_ENABLED must be true or false")),
+        };
         let quotas = crate::quota::Quotas::new(
             positive_limit(
                 get("USER_MEDIA_QUOTA_MB"),
@@ -298,6 +305,7 @@ impl Config {
             signup_enabled,
             gravatar_enabled,
             archive_enabled,
+            mcp_enabled,
             error_reporting,
             ai,
             oidc,

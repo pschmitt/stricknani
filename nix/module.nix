@@ -295,6 +295,12 @@ in
       description = "Let the server fetch public web pages for importing projects and yarns from a link, and download the pictures found there. Sets EXTERNAL_IMPORTS_ENABLED. Pages are fetched with address checks that block private networks.";
     };
 
+    mcp.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Serve a Model Context Protocol endpoint at `/mcp`, so AI assistants can read and change a user's projects and yarns with one of the user's API tokens. Sets MCP_ENABLED.";
+    };
+
     ai = {
       enable = lib.mkOption {
         type = lib.types.bool;
@@ -705,6 +711,7 @@ in
           GRAVATAR_ENABLED = lib.boolToString cfg.gravatar.enable;
           SIGNUP_ENABLED = lib.boolToString cfg.registration.enable;
           EXTERNAL_IMPORTS_ENABLED = lib.boolToString cfg.imports.enable;
+          MCP_ENABLED = lib.boolToString cfg.mcp.enable;
           AI_ENABLED = lib.boolToString cfg.ai.enable;
         }
         // {

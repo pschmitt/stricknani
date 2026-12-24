@@ -337,6 +337,10 @@ parsing and merge rules, and the web and Android review forms and save payloads.
 Verify that a value from the source reaches the saved resource and that missing
 source data leaves optional fields empty.
 
+The MCP server needs the same care: add the field to the lists and schemas in
+`src/mcp/tools.rs`. Its updates write the whole item back, so a field missing
+there is cleared by every update (`docs/mcp.md`).
+
 ### Web Dependencies
 
 - The web app (`web/`) is a SvelteKit project and the only browser UI; the Rust server serves

@@ -82,6 +82,7 @@ Set up a private Stricknani instance for me. Stricknani is a self-hosted knittin
 | OpenID Connect sign-in | [`docs/oidc-server-configuration.md`](docs/oidc-server-configuration.md), [`docs/oidc-provider-settings.md`](docs/oidc-provider-settings.md) |
 | Web app and PWA | [`web/README.md`](web/README.md), [`docs/rust-pwa.md`](docs/rust-pwa.md) |
 | Web API v2 contract | [`docs/web-v2-contract.md`](docs/web-v2-contract.md) |
+| MCP server for AI assistants | [`docs/mcp.md`](docs/mcp.md) |
 | Android app | [`android/AGENTS.md`](android/AGENTS.md), [`docs/android-v2-parity.md`](docs/android-v2-parity.md) |
 | All documents | [`docs/README.md`](docs/README.md) |
 | Contributor instructions | [`AGENTS.md`](AGENTS.md) |

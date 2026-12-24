@@ -35,6 +35,8 @@ pub struct AppState {
     pub secure_cookies: bool,
     pub signup_enabled: bool,
     pub archive_enabled: bool,
+    /// Serve the Model Context Protocol endpoint (`/mcp`).
+    pub mcp_enabled: bool,
     pub ocr_enabled: bool,
     pub gravatar: crate::gravatar::GravatarSettings,
     pub error_reporting: crate::error_reporting::ErrorReportingSettings,
@@ -75,6 +77,12 @@ impl AppState {
     /// Enable durable archive jobs; disabled candidates never enqueue requests.
     pub fn with_archive_enabled(mut self, enabled: bool) -> Self {
         self.archive_enabled = enabled;
+        self
+    }
+
+    /// Serve `/mcp`, where AI assistants use the library with an API token.
+    pub fn with_mcp_enabled(mut self, enabled: bool) -> Self {
+        self.mcp_enabled = enabled;
         self
     }
 
@@ -140,6 +148,7 @@ impl AppState {
             secure_cookies: false,
             signup_enabled: false,
             archive_enabled: false,
+            mcp_enabled: false,
             ocr_enabled: false,
             gravatar: crate::gravatar::GravatarSettings::default(),
             error_reporting: crate::error_reporting::ErrorReportingSettings::default(),
