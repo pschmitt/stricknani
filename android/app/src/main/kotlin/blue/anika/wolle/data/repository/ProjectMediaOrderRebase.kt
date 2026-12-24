@@ -11,7 +11,8 @@ import blue.anika.wolle.data.api.dto.YarnWriteRequest
  *
  * Changing media moves the project's concurrency timestamp, so an edit queued before would be
  * rejected as outdated although nobody else touched the project. Any other changed field can be a
- * remote edit and must keep the queued update's original precondition.
+ * remote edit and must keep the queued update's original precondition. Only what an edit can
+ * overwrite counts: the favorite mark, the link's archive state and the sharing are not part of it.
  */
 internal fun ProjectWriteRequest.rebaseExpectedUpdatedAtAfterMediaChange(
     before: ProjectDto,
@@ -23,6 +24,10 @@ internal fun ProjectWriteRequest.rebaseExpectedUpdatedAtAfterMediaChange(
                     updatedAt = after.updatedAt,
                     images = after.images,
                     attachments = after.attachments,
+                    isFavorite = after.isFavorite,
+                    linkArchive = after.linkArchive,
+                    owner = after.owner,
+                    access = after.access,
                 ) == after
         }
         ?.copy(expectedUpdatedAt = after.updatedAt)
@@ -34,6 +39,13 @@ internal fun YarnWriteRequest.rebaseExpectedUpdatedAtAfterMediaChange(
 ): YarnWriteRequest? =
     takeIf {
             expectedUpdatedAt == before.updatedAt &&
-                before.copy(updatedAt = after.updatedAt, photos = after.photos) == after
+                before.copy(
+                    updatedAt = after.updatedAt,
+                    photos = after.photos,
+                    isFavorite = after.isFavorite,
+                    linkArchive = after.linkArchive,
+                    owner = after.owner,
+                    access = after.access,
+                ) == after
         }
         ?.copy(expectedUpdatedAt = after.updatedAt)

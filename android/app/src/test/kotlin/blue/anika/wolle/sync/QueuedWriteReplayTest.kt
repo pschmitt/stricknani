@@ -42,6 +42,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -87,6 +88,8 @@ class QueuedWriteReplayTest {
         val retrofit =
             Retrofit.Builder()
                 .baseUrl(server.http.url("/"))
+                // A dropped connection reaches the app, instead of OkHttp repeating the request.
+                .client(OkHttpClient.Builder().retryOnConnectionFailure(false).build())
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
         val capabilities = ApiCapabilities(retrofit.create(MetaV2Api::class.java)) { "server\nkey" }
@@ -297,13 +300,149 @@ class QueuedWriteReplayTest {
         projects.queueTitleImageUpload(PROJECT_ID, pendingFile())
         projects.queueAttachmentUpload(PROJECT_ID, pendingFile())
         yarns.queuePhotoUpload(YARN_ID, pendingFile())
-        server.loseUploadResponses = 3
+        server.loseResponses = 3
 
         repeat(4) { engine.replayAll() }
 
         assertEquals(3, server.project.images.size)
         assertEquals(2, server.project.attachments.size)
         assertEquals(3, server.yarn.photos.size)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `an edit after a photo whose answer got lost is not a conflict with oneself`() =
+        runBlocking {
+            // As in the editor: the photo is sent at once, and queued on Save because that failed.
+            val photo = pendingFile()
+            server.loseResponses = 1
+            assertTrue(runCatching { projects.uploadTitleImageNow(PROJECT_ID, photo) }.isFailure)
+            assertEquals(3, server.project.images.size)
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+            projects.queueTitleImageUpload(PROJECT_ID, photo)
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.project.name)
+            assertEquals(3, server.project.images.size)
+            assertEquals(server.project, cachedProject())
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit without the photo whose answer got lost is not a conflict with oneself`() =
+        runBlocking {
+            server.loseResponses = 1
+            runCatching { projects.uploadTitleImageNow(PROJECT_ID, pendingFile()) }
+            // The photo was taken out of the form again, so nothing about it is queued.
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.project.name)
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit behind queued media whose answers got lost is not a conflict with oneself`() =
+        runBlocking {
+            projects.queueAttachmentUpload(PROJECT_ID, pendingFile())
+            projects.queueImageDelete(PROJECT_ID, 11)
+            projects.queueTitleImageOrder(PROJECT_ID, listOf(12))
+            projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+            // Each of the three is applied, but heard of only when it is sent again.
+            repeat(3) {
+                server.loseResponses = 1
+                assertTrue(engine.replayAll())
+            }
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.project.name)
+            assertEquals(2, server.project.attachments.size)
+            assertEquals(listOf(12), server.project.images.map { it.id })
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `a yarn edit before a photo whose answer got lost is not a conflict with oneself`() =
+        runBlocking {
+            yarns.queuePhotoUpload(YARN_ID, pendingFile())
+            server.loseResponses = 1
+            assertTrue(engine.replayAll())
+            yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Edited"))
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.yarn.name)
+            assertEquals(3, server.yarn.photos.size)
+            assertEquals(server.yarn, cachedYarn())
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit is not a conflict when the yarn could not be read after its photo`() =
+        runBlocking {
+            yarns.queuePhotoUpload(YARN_ID, pendingFile())
+            yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Edited"))
+            server.loseReadAfterUpload = true
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Edited", server.yarn.name)
+            assertEquals(3, server.yarn.photos.size)
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit made elsewhere is still a conflict after a lost photo answer`() = runBlocking {
+        val photo = pendingFile()
+        server.loseResponses = 1
+        runCatching { projects.uploadTitleImageNow(PROJECT_ID, photo) }
+        server.project = server.project.copy(description = "From the web", updatedAt = stamp(50))
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+        projects.queueTitleImageUpload(PROJECT_ID, photo)
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Cardigan", server.project.name)
+        assertEquals("From the web", cachedProject().description)
+        assertEquals(3, server.project.images.size)
+        assertTrue(queue().isEmpty())
+        assertEquals(1, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `a yarn edit made elsewhere is still a conflict after a lost photo answer`() = runBlocking {
+        yarns.queuePhotoUpload(YARN_ID, pendingFile())
+        server.loseResponses = 1
+        assertTrue(engine.replayAll())
+        server.yarn = server.yarn.copy(notes = "From the web", updatedAt = stamp(50))
+        yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Edited"))
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Merino", server.yarn.name)
+        assertEquals("From the web", cachedYarn().notes)
+        assertTrue(queue().isEmpty())
+        assertEquals(1, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `an unread version does not turn an edit into a conflict while offline`() = runBlocking {
+        val photo = pendingFile()
+        server.loseResponses = 1
+        runCatching { projects.uploadTitleImageNow(PROJECT_ID, photo) }
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+        projects.queueTitleImageUpload(PROJECT_ID, photo)
+        // The refusal arrives, then the connection is gone before the project can be read.
+        server.loseReads = 1
+
+        assertTrue(engine.replayAll())
+        assertEquals(2, queue().size)
+        assertFalse(engine.replayAll())
+
+        assertEquals("Edited", server.project.name)
         assertEquals(0, database.pendingMutationDao().countAll())
     }
 
@@ -330,8 +469,14 @@ private class VersionedServer(private val json: Json) {
     /** Runs once while an update, order or photo upload is in flight, before it is answered. */
     var duringNextUpdate: (suspend () -> Unit)? = null
 
-    /** This many uploads are stored, but the connection drops before the app hears of it. */
-    var loseUploadResponses = 0
+    /** This many media changes are applied, but the connection drops before the app hears of it. */
+    var loseResponses = 0
+
+    /** This many reads of the project or the yarn fail. */
+    var loseReads = 0
+
+    /** The next upload is answered, but the read that follows it fails. */
+    var loseReadAfterUpload = false
 
     /** What each upload key stored, as the real server remembers it. */
     private val uploadsByKey = mutableMapOf<String, MockResponse>()
@@ -367,7 +512,30 @@ private class VersionedServer(private val json: Json) {
     init {
         http.dispatcher =
             object : Dispatcher() {
-                override fun dispatch(request: RecordedRequest): MockResponse = answer(request)
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val response = answer(request)
+                    val path = request.requestUrl!!.encodedPath
+                    val isMedia =
+                        request.method != "GET" &&
+                            listOf("/images/", "/photos", "/attachments").any { it in path }
+                    if (request.method == "POST" && loseReadAfterUpload) {
+                        loseReadAfterUpload = false
+                        loseReads = 1
+                    }
+                    if (isMedia && loseResponses > 0) {
+                        loseResponses--
+                        return dropped()
+                    }
+                    if (
+                        request.method == "GET" &&
+                            path.contains(Regex("/(projects|yarns)/\\d+$")) &&
+                            loseReads > 0
+                    ) {
+                        loseReads--
+                        return dropped()
+                    }
+                    return response
+                }
             }
     }
 
@@ -465,10 +633,10 @@ private class VersionedServer(private val json: Json) {
         }
         val stored = store()
         if (key != null) uploadsByKey[key] = stored
-        if (loseUploadResponses == 0) return stored
-        loseUploadResponses--
-        return MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
+        return stored
     }
+
+    private fun dropped() = MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
 
     private fun inFlight() {
         val action = duringNextUpdate ?: return

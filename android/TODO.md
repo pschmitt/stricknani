@@ -56,6 +56,8 @@ Status: mostly done (2026-12-24, Claude; server and unit tests pass, not yet tri
 - [x] Pull-to-refresh sends queued edits first.
 - [x] Load list photos for offline use on unmetered networks (200 projects and 200 yarns).
 - [x] Pulls that overlap run one after the other instead of downloading the same changes twice.
+- [x] An edit is not rejected as outdated after an own photo or file change whose answer got lost:
+      it is compared with the version it was made on, and a real edit made elsewhere still conflicts.
 - [ ] Try it on a phone against a server that has the change.
 - Web parity: not applicable, the web app has no offline queue. Its uploads may send the same header.
 

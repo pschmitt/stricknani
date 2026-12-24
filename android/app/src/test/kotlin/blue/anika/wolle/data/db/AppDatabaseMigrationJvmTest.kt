@@ -31,7 +31,14 @@ class AppDatabaseMigrationJvmTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private val allMigrations =
-        arrayOf(MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+        arrayOf(
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8,
+            MIGRATION_8_9,
+        )
 
     /** Creates [name] at [version] from the exported schema, then lets [seed] insert rows. */
     private fun createAt(version: Int, name: String, seed: (SQLiteDatabase) -> Unit) {
@@ -117,6 +124,26 @@ class AppDatabaseMigrationJvmTest {
                     assertEquals(0, c.getInt(5))
                     assertEquals(0, c.getInt(6))
                 }
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun migrate8To9_keepsAQueuedEditWithoutABase() = runBlocking {
+        createAt(8, "m89") { db ->
+            db.execSQL(
+                "INSERT INTO pending_mutations (entityType, operation, localId, payloadJson, " +
+                    "createdAt, lastErrorMessage, isConflict, attemptCount) " +
+                    "VALUES ('project', 'update', 5, '{}', 2000, 'timeout', 0, 2)"
+            )
+        }
+        val database = open("m89")
+        try {
+            val queued = database.pendingMutationDao().getAll().single()
+            assertEquals("{}", queued.payloadJson)
+            assertEquals(2, queued.attemptCount)
+            assertEquals(null, queued.baseJson)
         } finally {
             database.close()
         }

@@ -8,6 +8,7 @@ import blue.anika.wolle.data.db.MIGRATION_4_5
 import blue.anika.wolle.data.db.MIGRATION_5_6
 import blue.anika.wolle.data.db.MIGRATION_6_7
 import blue.anika.wolle.data.db.MIGRATION_7_8
+import blue.anika.wolle.data.db.MIGRATION_8_9
 import blue.anika.wolle.data.db.dao.CategoryDao
 import blue.anika.wolle.data.db.dao.PendingMutationDao
 import blue.anika.wolle.data.db.dao.ProjectDao
@@ -49,6 +50,7 @@ object DatabaseModule {
                 MIGRATION_5_6,
                 MIGRATION_6_7,
                 MIGRATION_7_8,
+                MIGRATION_8_9,
             )
             .fallbackToDestructiveMigrationFrom(true, 1, 2)
             // An older build cannot read a newer schema and a downgrade has no migration path;

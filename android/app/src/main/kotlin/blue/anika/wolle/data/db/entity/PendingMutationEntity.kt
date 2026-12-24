@@ -29,6 +29,21 @@ object MutationOperation {
     const val PROJECT_TITLE_IMAGE_ORDER = "project_title_image_order"
     const val PROJECT_STEP_IMAGE_ORDER = "project_step_image_order"
     const val YARN_PHOTO_ORDER = "yarn_photo_order"
+
+    /** Changes of an item's photos and files; each one moves the item's version on the server. */
+    val MEDIA_CHANGES =
+        listOf(
+            PROJECT_TITLE_IMAGE_UPLOAD,
+            PROJECT_STEP_IMAGE_UPLOAD,
+            PROJECT_ATTACHMENT_UPLOAD,
+            PROJECT_ATTACHMENT_DELETE,
+            PROJECT_IMAGE_DELETE,
+            PROJECT_TITLE_IMAGE_ORDER,
+            PROJECT_STEP_IMAGE_ORDER,
+            YARN_PHOTO_UPLOAD,
+            YARN_PHOTO_DELETE,
+            YARN_PHOTO_ORDER,
+        )
 }
 
 /**
@@ -74,4 +89,11 @@ data class PendingMutationEntity(
      * instead of retrying it forever. The user can Retry or Dismiss it.
      */
     @ColumnInfo(defaultValue = "0") val isFailed: Boolean = false,
+    /**
+     * The item as the server last sent it when a queued [MutationOperation.UPDATE] was made (its
+     * detail JSON). When the server's version moved because of an own photo or file change whose
+     * answer got lost, comparing with it tells that apart from an edit made elsewhere. `null` for
+     * other operations and for edits queued by app versions before the column existed.
+     */
+    val baseJson: String? = null,
 )

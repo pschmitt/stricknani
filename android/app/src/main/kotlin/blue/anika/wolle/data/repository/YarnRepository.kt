@@ -29,6 +29,7 @@ import blue.anika.wolle.data.uploads.PendingUploadStore
 import blue.anika.wolle.data.util.DateTimeUtils
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -68,6 +69,14 @@ constructor(
     private val everyoneScope: EveryoneScope,
     private val mediaCacheEvictor: MediaCacheEvictor,
 ) {
+    /**
+     * Items with an own photo or file change that may have reached the server without the app
+     * having read the version it produced (its answer got lost). Until that is known, a refused
+     * edit can be a conflict with oneself, see [rebaseOntoOwnMediaChange]. Changes that wait in the
+     * queue are found there; this also covers a photo sent straight from the editor.
+     */
+    private val unsettledMedia: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
     /** What the lists show: an administrator on Mine sees only their own rows (cache untouched). */
     fun observeAll(): Flow<List<YarnEntity>> =
         combine(yarnDao.observeAll(), everyoneScope.listFilter) { rows, me ->
@@ -269,6 +278,7 @@ constructor(
                         localId = id,
                         payloadJson = payload,
                         createdAt = System.currentTimeMillis(),
+                        baseJson = existing.detailJson.takeIf { id > 0 },
                     )
                 )
             } else {
@@ -404,24 +414,67 @@ constructor(
      */
     private suspend fun replayMediaChange(id: Int, send: suspend () -> Unit) {
         val before = fetchYarnOrNull(id)
+        unsettledMedia += id
         send()
         // Already applied: a failed read must not keep it queued. Without it, a waiting edit keeps
         // its original timestamp, so a genuine conflict is still detected.
         val after = fetchYarnOrNull(id) ?: return
         database.withTransaction {
             val queued = queuedUpdate(id)
-            if (before != null && queued != null) {
-                queued.second.rebaseExpectedUpdatedAtAfterMediaChange(before, after)?.let {
-                    pendingMutationDao.replacePayload(queued.first, json.encodeToString(it))
-                }
+            if (queued != null) {
+                // An earlier attempt whose answer got lost may have moved the version already, so
+                // [before] can be newer than what the edit is based on: compare with that too.
+                val rebased =
+                    listOfNotNull(before, queued.base).firstNotNullOfOrNull {
+                        queued.request.rebaseExpectedUpdatedAtAfterMediaChange(it, after)
+                    }
+                if (rebased != null) rebase(queued.id, rebased, after)
             }
             val entity = after.toEntity(json)
-            yarnDao.upsertAll(listOf(queued?.second?.applyTo(entity, json) ?: entity))
+            yarnDao.upsertAll(listOf(queued?.request?.applyTo(entity, json) ?: entity))
+        }
+        unsettledMedia -= id
+    }
+
+    /**
+     * After the server refused the waiting edit as outdated (409): the same edit based on the
+     * current version, when only an own photo or file change with an unknown outcome moved it. Null
+     * when the yarn was edited elsewhere, or when no own change can explain the new version. A
+     * failed read propagates, so the edit stays queued instead of being given up as a conflict.
+     */
+    private suspend fun rebaseOntoOwnMediaChange(id: Int): YarnWriteRequest? {
+        val unsettled =
+            id in unsettledMedia ||
+                pendingMutationDao.countReplayable(
+                    MutationEntityType.YARN,
+                    id,
+                    MutationOperation.MEDIA_CHANGES,
+                ) > 0
+        if (!unsettled) return null
+        val current = fetchYarn(id)
+        return database.withTransaction {
+            val queued = queuedUpdate(id)
+            val base = queued?.base
+            if (base == null || base.updatedAt == current.updatedAt) null
+            else
+                queued.request.rebaseExpectedUpdatedAtAfterMediaChange(base, current)?.also {
+                    rebase(queued.id, it, current)
+                }
         }
     }
 
-    /** The waiting edit of this yarn, with its queue id. */
-    private suspend fun queuedUpdate(id: Int): Pair<Long, YarnWriteRequest>? {
+    private suspend fun rebase(queueId: Long, request: YarnWriteRequest, base: YarnDto) =
+        pendingMutationDao.rebase(
+            queueId,
+            json.encodeToString(request),
+            json.encodeToString(base),
+        )
+
+    /** A waiting edit: its queue id, what it sends and the version it was made on. */
+    private class QueuedUpdate(val id: Long, val request: YarnWriteRequest, val base: YarnDto?)
+
+    /** The waiting edit of this yarn. */
+    private suspend fun queuedUpdate(id: Int): QueuedUpdate? {
         val row =
             pendingMutationDao.getReplayable(
                 MutationEntityType.YARN,
@@ -431,7 +484,11 @@ constructor(
         val request =
             runCatching { json.decodeFromString<YarnWriteRequest>(row.payloadJson!!) }.getOrNull()
                 ?: return null
-        return row.id to request
+        val base =
+            row.baseJson?.let {
+                runCatching { json.decodeFromString<YarnDto>(it) }.getOrNull()
+            }
+        return QueuedUpdate(row.id, request, base)
     }
 
     private suspend fun fetchYarnOrNull(id: Int): YarnDto? =
@@ -493,26 +550,41 @@ constructor(
 
     /** Called only by `WriteReplayWorker` - a 409 (SNA-33 conflict) propagates to its caller. */
     suspend fun replayUpdate(id: Int, request: YarnWriteRequest) {
-        val updated =
-            if (capabilities.useV2()) yarnsV2Api.updateYarn(id, request).data.toV1()
-            else yarnsApi.updateYarn(id, request)
+        val (sent, updated) = sendUpdate(id, request)
         database.withTransaction {
             val entity = updated.toEntity(json)
             // Edited again while this request was running: keep showing and queueing the newer
             // edit, based on the version that was just written.
-            val newer = queuedUpdate(id)?.takeIf { it.second != request }
+            val newer = queuedUpdate(id)?.takeIf { it.request != sent }
             if (newer != null) {
-                val rebased = newer.second.copy(expectedUpdatedAt = updated.updatedAt)
-                pendingMutationDao.replacePayload(newer.first, json.encodeToString(rebased))
+                val rebased = newer.request.copy(expectedUpdatedAt = updated.updatedAt)
+                rebase(newer.id, rebased, updated)
                 yarnDao.upsertAll(listOf(rebased.applyTo(entity, json)))
             } else {
                 // Sent, so it leaves the queue in the same step: an edit made from here on is based
                 // on the new version and gets its own entry.
-                queuedUpdate(id)?.let { pendingMutationDao.delete(it.first) }
+                queuedUpdate(id)?.let { pendingMutationDao.delete(it.id) }
                 yarnDao.upsertAll(listOf(entity))
             }
         }
     }
+
+    /**
+     * Sends an edit and returns it as it was accepted, with the server's answer. An edit refused
+     * because of an own media change is sent again on the version that change produced.
+     */
+    private suspend fun sendUpdate(
+        id: Int,
+        request: YarnWriteRequest,
+    ): Pair<YarnWriteRequest, YarnDto> =
+        try {
+            request to
+                if (capabilities.useV2()) yarnsV2Api.updateYarn(id, request).data.toV1()
+                else yarnsApi.updateYarn(id, request)
+        } catch (e: HttpException) {
+            if (e.code() != 409) throw e
+            sendUpdate(id, rebaseOntoOwnMediaChange(id) ?: throw e)
+        }
 
     /** See `ProjectRepository.adoptRemoteProject`'s kdoc - same SNA-33 conflict-adoption role. */
     suspend fun adoptRemoteYarn(dto: YarnDto) {

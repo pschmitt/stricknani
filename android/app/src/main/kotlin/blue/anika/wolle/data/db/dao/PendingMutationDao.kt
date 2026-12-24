@@ -101,6 +101,29 @@ interface PendingMutationDao {
     )
     suspend fun replacePayload(id: Long, payloadJson: String)
 
+    /** Bases a waiting edit on a newer version of its item, which is remembered as [baseJson]. */
+    @Query(
+        """
+        UPDATE pending_mutations
+        SET payloadJson = :payloadJson, baseJson = :baseJson, lastErrorMessage = NULL,
+            isFailed = 0, attemptCount = 0
+        WHERE id = :id
+        """
+    )
+    suspend fun rebase(id: Long, payloadJson: String, baseJson: String)
+
+    /** How many mutations of the given kinds still wait for one entity. */
+    @Query(
+        """
+        SELECT COUNT(*) FROM pending_mutations
+        WHERE entityType = :entityType
+          AND localId = :localId
+          AND operation IN (:operations)
+          AND isConflict = 0
+        """
+    )
+    suspend fun countReplayable(entityType: String, localId: Int, operations: List<String>): Int
+
     /** A newer local edit supersedes an already-resolved conflict for the same entity. */
     @Query(
         """
