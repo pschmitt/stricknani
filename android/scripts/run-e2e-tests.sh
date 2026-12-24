@@ -27,6 +27,10 @@ case "${E2E_LANE:-smoke}" in
   full)
     run_test blue.anika.wolle.data.db.AppDatabaseMigrationTest
     run_test blue.anika.wolle.e2e.StricknaniFullE2eTest
+    # One journey in two processes: the app and its data stay installed after the first part.
+    run_test "blue.anika.wolle.e2e.StricknaniQueuedEditE2eTest#cachedBrowsingAndQueuedEditSurviveOfflineMode" \
+      "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true"
+    run_test "blue.anika.wolle.e2e.StricknaniQueuedEditE2eTest#queuedEditReachesTheServerAfterRestartAndReconnect"
     run_test blue.anika.wolle.e2e.DataBackupE2eTest
     run_test blue.anika.wolle.e2e.StricknaniLiveWriteE2eTest
     ;;

@@ -8,14 +8,21 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText as hasTextMatcher
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,11 +42,11 @@ import androidx.test.uiautomator.Until
 import blue.anika.wolle.MainActivity
 import blue.anika.wolle.ui.common.DESTRUCTIVE_DELETE_DIALOG_TAG
 import java.io.ByteArrayOutputStream
-import java.io.Closeable
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.regex.Pattern
 import org.json.JSONObject
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -156,7 +163,7 @@ abstract class StricknaniE2eTest {
         }
     }
 
-    private fun hasTag(tag: String): Boolean =
+    protected fun hasTag(tag: String): Boolean =
         // Momentarily false (rather than propagating) while returning from an external Activity
         // (e.g. the system photo picker): our Activity has not finished resuming yet, so there is
         // no Compose hierarchy to query. The caller's waitUntil polls again on the next frame.
@@ -182,6 +189,28 @@ abstract class StricknaniE2eTest {
             }
         check(index >= 0) { "$text is missing click semantics" }
         candidates[index].performClick()
+    }
+
+    /**
+     * Taps Save once and waits for the editor to close. The button moves up with the keyboard, so
+     * it has to stand still first, or the tap goes to where it was.
+     */
+    protected fun saveEditor() {
+        val save = hasTextMatcher("Save") and hasClickAction()
+        var last = composeRule.onNode(save).getUnclippedBoundsInRoot()
+        var settledSince = SystemClock.elapsedRealtime()
+        composeRule.waitUntil(30_000) {
+            val now = composeRule.onNode(save).getUnclippedBoundsInRoot()
+            if (now != last) {
+                last = now
+                settledSince = SystemClock.elapsedRealtime()
+            }
+            SystemClock.elapsedRealtime() - settledSince >= SETTLED_MILLIS
+        }
+        composeRule.onNode(save).performClick()
+        composeRule.waitUntil(30_000) {
+            !hasTag("e2e-project-editor-form") && !hasTag("e2e-yarn-editor-form")
+        }
     }
 
     /** Edit sits in the detail screen's More menu (SNA-103). */
@@ -233,17 +262,130 @@ abstract class StricknaniE2eTest {
         waitForText(baseUrl)
     }
 
-    protected fun enterSearchTerm(term: String) {
-        composeRule.onNodeWithText("Search").performClick()
-        waitForText("Search projects and yarns")
-        composeRule.onNodeWithTag("e2e-search-field").performTextInput(term)
-        waitForText("Riverbend Merino DK")
+    /**
+     * Searches projects, yarns and pages from the More tab's search button (the command palette;
+     * the bottom bar has no Search tab by default) and opens the yarn it finds.
+     */
+    protected fun findYarnBySearch(term: String, yarnName: String, onResults: () -> Unit) {
+        composeRule.onNodeWithText("More").performClick()
+        composeRule.waitUntil(30_000) { hasTag("more-search") }
+        composeRule.onNodeWithTag("more-search").performClick()
+        composeRule.waitUntil(30_000) { hasTag("e2e-palette-field") }
+        composeRule.onNodeWithTag("e2e-palette-field").performTextInput(term)
+        // An empty palette already lists the recent items: wait until the search left out the
+        // project, or the click goes to where the yarn was before.
+        fun inResults(name: String) =
+            composeRule.onAllNodes(
+                hasTextMatcher(name) and hasAnyAncestor(hasTestTag("palette-list"))
+            )
+        composeRule.waitUntil(30_000) {
+            inResults(yarnName).fetchSemanticsNodes().size == 1 &&
+                inResults("Heirloom Baby Blanket").fetchSemanticsNodes().isEmpty()
+        }
+        onResults()
+        inResults(yarnName).onFirst().performClick()
+        composeRule.waitUntil(30_000) { hasTag("e2e-yarn-detail") }
+        waitForText(yarnName)
     }
+
+    /** Opens More, Keeping up to date: how many local changes still wait for the server. */
+    protected fun openSyncStatus() {
+        composeRule.onNodeWithText("More").performClick()
+        waitForText("Settings")
+        composeRule
+            .onNodeWithTag("settings-list")
+            .performScrollToNode(hasTextMatcher("Keeping up to date"))
+        composeRule.onNodeWithText("Keeping up to date").performClick()
+        waitForText("Sync now")
+    }
+
+    /** The changes are kept on the phone and wait for a connection. */
+    protected fun assertWaitingForConnection(changes: Int) {
+        openSyncStatus()
+        waitForText("Changes waiting to upload: $changes")
+        waitForText(
+            "Sync is queued and needs a network connection. Your changes remain on this device."
+        )
+    }
+
+    protected fun setAirplaneMode(device: UiDevice, enabled: Boolean) {
+        val command =
+            if (enabled) "cmd connectivity airplane-mode enable"
+            else "cmd connectivity airplane-mode disable"
+        InstrumentationRegistry.getInstrumentation()
+            .uiAutomation
+            .executeShellCommand(command)
+            .close()
+    }
+
+    protected fun namedItem(path: String, name: String): JSONObject? {
+        val items = fixtureObject(path).getJSONArray("items")
+        return (0 until items.length()).firstNotNullOfOrNull { index ->
+            items.getJSONObject(index).takeIf { it.getString("name") == name }
+        }
+    }
+
+    protected fun awaitFixture(description: String, condition: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + FIXTURE_TIMEOUT_MILLIS
+        var lastFailure: Throwable? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            try {
+                if (condition()) return
+            } catch (failure: Throwable) {
+                lastFailure = failure
+            }
+            Thread.sleep(FIXTURE_POLL_INTERVAL_MILLIS)
+        }
+        throw AssertionError("Timed out waiting for $description", lastFailure)
+    }
+
+    protected fun fixtureObject(path: String): JSONObject {
+        val connection = fixtureConnection(path)
+        return connection.useResponse { status, body ->
+            check(status in 200..299) { "Fixture request $path failed with HTTP $status: $body" }
+            JSONObject(body)
+        }
+    }
+
+    protected fun fixtureStatus(path: String): Int =
+        fixtureConnection(path).useResponse { status, _ -> status }
+
+    private fun fixtureConnection(path: String): HttpURLConnection =
+        (URL("${baseUrl.trimEnd('/')}/${path.trimStart('/')}").openConnection()
+                as HttpURLConnection)
+            .apply {
+                requestMethod = "GET"
+                setRequestProperty("Authorization", "Bearer $token")
+                connectTimeout = FIXTURE_CONNECT_TIMEOUT_MILLIS
+                readTimeout = FIXTURE_CONNECT_TIMEOUT_MILLIS
+            }
+
+    private inline fun <T> HttpURLConnection.useResponse(
+        block: (status: Int, body: String) -> T
+    ): T =
+        try {
+            val status = responseCode
+            val body =
+                (if (status in 200..399) inputStream else errorStream)
+                    ?.bufferedReader()
+                    ?.use { it.readText() }
+                    .orEmpty()
+            block(status, body)
+        } finally {
+            disconnect()
+        }
 
     private fun requiredArgument(name: String): String =
         androidx.test.platform.app.InstrumentationRegistry.getArguments()
             .getString(name)
             ?.takeIf(String::isNotBlank) ?: error("$name instrumentation argument is required")
+
+    protected companion object {
+        const val SETTLED_MILLIS = 700L
+        const val FIXTURE_TIMEOUT_MILLIS = 120_000L
+        const val FIXTURE_POLL_INTERVAL_MILLIS = 500L
+        const val FIXTURE_CONNECT_TIMEOUT_MILLIS = 5_000
+    }
 }
 
 @RunWith(AndroidJUnit4::class)
@@ -272,21 +414,31 @@ class StricknaniFullE2eTest : StricknaniE2eTest() {
         openHeirloomProject()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
-        enterSearchTerm("Riverbend")
-        captureE2eScreenshot("full-02-search")
+        findYarnBySearch("Riverbend", "Riverbend Merino DK") {
+            captureE2eScreenshot("full-02-search")
+        }
 
         composeRule.onNodeWithText("More").performClick()
         waitForText("Settings")
         captureE2eScreenshot("full-03-settings")
     }
+}
+
+/**
+ * An edit made offline survives a restart of the app and reaches the server afterwards. The two
+ * methods are one journey: `run-e2e-tests.sh` runs them in this order as separate instrumentation
+ * runs and keeps the app installed in between, so the second one starts in a new process with
+ * nothing but what the first one left on disk. The device stays offline from one to the other.
+ */
+@RunWith(AndroidJUnit4::class)
+class StricknaniQueuedEditE2eTest : StricknaniE2eTest() {
+    private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     @Test
     fun cachedBrowsingAndQueuedEditSurviveOfflineMode() {
         connectToFixture()
         openHeirloomProject()
 
-        val queuedDescription = "Offline queued description"
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         setAirplaneMode(device, enabled = true)
         try {
             // The detail remains available from Room while the server is unreachable.
@@ -297,8 +449,8 @@ class StricknaniFullE2eTest : StricknaniE2eTest() {
                 .performScrollToNode(hasTestTag("e2e-project-editor-description"))
             composeRule
                 .onNodeWithTag("e2e-project-editor-description")
-                .performTextReplacement(queuedDescription)
-            clickTextWithAction("Save")
+                .performTextReplacement(QUEUED_DESCRIPTION)
+            saveEditor()
             composeRule.waitUntil(30_000) {
                 runCatching {
                         composeRule.onNodeWithTag("e2e-project-detail").assertIsDisplayed()
@@ -308,8 +460,8 @@ class StricknaniFullE2eTest : StricknaniE2eTest() {
             }
             composeRule
                 .onNodeWithTag("e2e-project-detail")
-                .performScrollToNode(hasTextMatcher(queuedDescription, substring = true))
-            composeRule.onNodeWithText(queuedDescription, substring = true).assertIsDisplayed()
+                .performScrollToNode(hasTextMatcher(QUEUED_DESCRIPTION, substring = true))
+            composeRule.onNodeWithText(QUEUED_DESCRIPTION, substring = true).assertIsDisplayed()
 
             // Returning to the cached list and Home proves both the read path and pending-write
             // status survive without a network response. Keep the seeded name stable because
@@ -320,25 +472,51 @@ class StricknaniFullE2eTest : StricknaniE2eTest() {
                 .performScrollToNode(hasTextMatcher("Heirloom Baby Blanket"))
             waitForText("Heirloom Baby Blanket")
             composeRule.onNodeWithText("Home").performClick()
-            waitForText("Saved on this phone")
+            waitForText("Heirloom Baby Blanket")
+            assertWaitingForConnection(changes = 1)
             captureE2eScreenshot("full-04-offline-queued-edit")
-        } finally {
+            assertNotEquals(QUEUED_DESCRIPTION, serverDescription())
+        } catch (failure: Throwable) {
             setAirplaneMode(device, enabled = false)
+            throw failure
         }
     }
 
-    private fun setAirplaneMode(device: UiDevice, enabled: Boolean) {
-        val command =
-            if (enabled) "cmd connectivity airplane-mode enable"
-            else "cmd connectivity airplane-mode disable"
-        InstrumentationRegistry.getInstrumentation()
-            .uiAutomation
-            .executeShellCommand(command)
-            .closeQuietly()
+    @Test
+    fun queuedEditReachesTheServerAfterRestartAndReconnect() {
+        try {
+            // Still offline: what is shown now can only come from the phone's own storage.
+            waitForText("Projects", timeoutMillis = 120_000)
+            assertWaitingForConnection(changes = 1)
+            openHeirloomProject()
+            composeRule
+                .onNodeWithTag("e2e-project-detail")
+                .performScrollToNode(hasTextMatcher(QUEUED_DESCRIPTION, substring = true))
+            composeRule.onNodeWithText(QUEUED_DESCRIPTION, substring = true).assertIsDisplayed()
+            assertNotEquals(QUEUED_DESCRIPTION, serverDescription())
+        } finally {
+            setAirplaneMode(device, enabled = false)
+        }
+
+        awaitFixture("queued description on the server") {
+            serverDescription() == QUEUED_DESCRIPTION
+        }
+        // More opens on the page it was left on, the sync status.
+        composeRule.onNodeWithText("More").performClick()
+        waitForText("Changes waiting to upload: 0", timeoutMillis = 60_000)
+        captureE2eScreenshot("full-05-queued-edit-sent")
     }
 
-    private fun Closeable.closeQuietly() {
-        runCatching { close() }
+    private fun serverDescription(): String {
+        val project =
+            checkNotNull(namedItem("api/v1/projects?limit=100", "Heirloom Baby Blanket")) {
+                "The seeded project is missing on the server"
+            }
+        return fixtureObject("api/v1/projects/${project.getInt("id")}").getString("description")
+    }
+
+    private companion object {
+        const val QUEUED_DESCRIPTION = "Offline queued description"
     }
 }
 
@@ -399,7 +577,7 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
             waitForText("New yarn")
             composeRule.onNodeWithTag("e2e-yarn-editor-name").performTextReplacement(name)
             selectFixturePhoto(photoName)
-            clickTextWithAction("Save")
+            saveEditor()
             // Unlike the create-then-navigateUp() flows used elsewhere in this test, the Yarns
             // list screen underneath the editor is never disposed here, so it keeps whatever
             // scroll position openYarns() left it at (near "Riverbend Merino DK") rather than
@@ -413,8 +591,9 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
                     throw it
                 }
 
+            // The yarn and its photo.
+            assertWaitingForConnection(changes = 2)
             composeRule.onNodeWithText("Home").performClick()
-            waitForText("Saved on this phone")
         } finally {
             setAirplaneMode(device, enabled = false)
         }
@@ -430,7 +609,7 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
         clickEditFromMenu()
         waitForText("Edit yarn")
         composeRule.onNodeWithTag("e2e-yarn-editor-name").performTextReplacement(updatedName)
-        clickTextWithAction("Save")
+        saveEditor()
         runCatching { waitForText(updatedName) }
             .onFailure {
                 composeRule.onRoot(useUnmergedTree = true).printToLog(E2E_LOG_TAG)
@@ -441,17 +620,37 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
     private fun deleteYarn() {
         composeRule.onNodeWithContentDescription("More actions").performClick()
         clickTextWithAction("Delete")
-        composeRule.onNodeWithTag(DESTRUCTIVE_DELETE_DIALOG_TAG).assertIsDisplayed()
-        clickTextWithAction("Delete")
+        confirmDelete()
         waitForText("Yarns")
+    }
+
+    /** The dialog ignores taps at first, so that a double tap on the menu cannot confirm it. */
+    private fun confirmDelete() {
+        composeRule.onNodeWithTag(DESTRUCTIVE_DELETE_DIALOG_TAG).assertIsDisplayed()
+        val confirm =
+            hasTextMatcher("Delete") and
+                isEnabled() and
+                hasAnyAncestor(hasTestTag(DESTRUCTIVE_DELETE_DIALOG_TAG))
+        composeRule.waitUntil(30_000) {
+            composeRule.onAllNodes(confirm).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNode(confirm).performClick()
+        composeRule.waitUntil(30_000) {
+            composeRule
+                .onAllNodesWithTag(DESTRUCTIVE_DELETE_DIALOG_TAG)
+                .fetchSemanticsNodes()
+                .isEmpty()
+        }
     }
 
     private fun createProject(name: String) {
         openProjects()
+        waitForDeleteFeedbackToPass()
         composeRule.onNodeWithTag("e2e-new-project").performClick()
-        waitForText("New project")
+        // Not the title: the button that was just clicked says "New project" as well.
+        composeRule.waitUntil(30_000) { hasTag("e2e-project-editor-name") }
         composeRule.onNodeWithTag("e2e-project-editor-name").performTextReplacement(name)
-        clickTextWithAction("Save")
+        saveEditor()
         // Same class of issue fixed for the yarns list: the Projects list underneath the pushed
         // editor is never disposed, so it stays scrolled to openProjects()'s "Heirloom Baby
         // Blanket" load marker rather than resetting to top - scroll back to the new row (sorted
@@ -462,6 +661,14 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
                 throw it
             }
         waitForText(name)
+    }
+
+    /** Feedback on the last writes lies on top of the button for a new item until it is gone. */
+    private fun waitForDeleteFeedbackToPass() {
+        waitForText("Moved to the trash.", timeoutMillis = 60_000)
+        composeRule.waitUntil(60_000) {
+            composeRule.onAllNodesWithText("Moved to the trash.").fetchSemanticsNodes().isEmpty()
+        }
     }
 
     private fun scrollProjectsListToText(text: String, timeoutMillis: Long) {
@@ -486,7 +693,7 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
         clickEditFromMenu()
         waitForText("Edit project")
         composeRule.onNodeWithTag("e2e-project-editor-name").performTextReplacement(updatedName)
-        clickTextWithAction("Save")
+        saveEditor()
         runCatching { waitForText(updatedName) }
             .onFailure {
                 composeRule.onRoot(useUnmergedTree = true).printToLog(E2E_LOG_TAG)
@@ -497,8 +704,7 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
     private fun deleteProject() {
         composeRule.onNodeWithContentDescription("More actions").performClick()
         clickTextWithAction("Delete")
-        composeRule.onNodeWithTag(DESTRUCTIVE_DELETE_DIALOG_TAG).assertIsDisplayed()
-        clickTextWithAction("Delete")
+        confirmDelete()
         waitForText("Projects")
     }
 
@@ -516,10 +722,10 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
     private fun selectFixturePhoto(fileName: String) {
         composeRule
             .onNodeWithTag("e2e-yarn-editor-form")
-            .performScrollToNode(hasTextMatcher("Add yarn photos"))
+            .performScrollToNode(hasTextMatcher("Add photos"))
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val appPackage = InstrumentationRegistry.getInstrumentation().targetContext.packageName
-        composeRule.onNodeWithText("Add yarn photos").performClick()
+        composeRule.onNodeWithText("Add photos").performClick()
         // The modern Android Photo Picker (API 33+) renders a thumbnail grid rather than visible
         // filenames, so a text match on `fileName` never hits. The freshly-inserted fixture image
         // is the only (or most recent) item, so fall back to its thumbnail resource id. Wait for
@@ -557,27 +763,28 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
         // below the fold again). Scroll back to it before asserting the pick landed.
         composeRule
             .onNodeWithTag("e2e-yarn-editor-form")
-            .performScrollToNode(hasTextMatcher("Add yarn photos"))
+            .performScrollToNode(hasTextMatcher("Add photos"))
         // The Google Photo Picker does not return our synthetic MediaStore display name: a live
         // CI run's printed semantics tree showed the row rendered as "1000000018.png" (a
         // picker-generated name) instead of `fileName`, even though the pick otherwise succeeded.
-        // Assert on the "Remove selected photo" affordance that only renders once a photo is
-        // actually in form.photos, rather than a filename the app never controlled.
-        runCatching { waitForContentDescription("Remove selected photo") }
+        // Assert on the thumbnail's "Remove selected photo" action, which only exists once a photo
+        // is actually in form.photos, rather than on a filename the app never controlled.
+        runCatching { waitForCustomAction("Remove selected photo") }
             .onFailure {
                 composeRule.onRoot(useUnmergedTree = true).printToLog(E2E_LOG_TAG)
                 throw it
             }
     }
 
-    private fun waitForContentDescription(description: String, timeoutMillis: Long = 30_000) {
-        composeRule.waitUntil(timeoutMillis) {
-            runCatching {
-                    composeRule
-                        .onAllNodesWithContentDescription(description)
-                        .fetchSemanticsNodes()
-                        .isNotEmpty()
+    private fun waitForCustomAction(label: String, timeoutMillis: Long = 30_000) {
+        val matcher =
+            SemanticsMatcher("has the custom action '$label'") { node ->
+                node.config.getOrNull(SemanticsActions.CustomActions).orEmpty().any {
+                    it.label == label
                 }
+            }
+        composeRule.waitUntil(timeoutMillis) {
+            runCatching { composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
                 .getOrDefault(false)
         }
     }
@@ -659,73 +866,6 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
         return checkNotNull(project)
     }
 
-    private fun namedItem(path: String, name: String): JSONObject? {
-        val items = fixtureObject(path).getJSONArray("items")
-        return (0 until items.length()).firstNotNullOfOrNull { index ->
-            items.getJSONObject(index).takeIf { it.getString("name") == name }
-        }
-    }
-
-    private fun awaitFixture(description: String, condition: () -> Boolean) {
-        val deadline = SystemClock.elapsedRealtime() + FIXTURE_TIMEOUT_MILLIS
-        var lastFailure: Throwable? = null
-        while (SystemClock.elapsedRealtime() < deadline) {
-            try {
-                if (condition()) return
-            } catch (failure: Throwable) {
-                lastFailure = failure
-            }
-            Thread.sleep(FIXTURE_POLL_INTERVAL_MILLIS)
-        }
-        throw AssertionError("Timed out waiting for $description", lastFailure)
-    }
-
-    private fun fixtureObject(path: String): JSONObject {
-        val connection = fixtureConnection(path)
-        return connection.useResponse { status, body ->
-            check(status in 200..299) { "Fixture request $path failed with HTTP $status: $body" }
-            JSONObject(body)
-        }
-    }
-
-    private fun fixtureStatus(path: String): Int =
-        fixtureConnection(path).useResponse { status, _ -> status }
-
-    private fun fixtureConnection(path: String): HttpURLConnection =
-        (URL("${baseUrl.trimEnd('/')}/${path.trimStart('/')}").openConnection()
-                as HttpURLConnection)
-            .apply {
-                requestMethod = "GET"
-                setRequestProperty("Authorization", "Bearer $token")
-                connectTimeout = FIXTURE_CONNECT_TIMEOUT_MILLIS
-                readTimeout = FIXTURE_CONNECT_TIMEOUT_MILLIS
-            }
-
-    private inline fun <T> HttpURLConnection.useResponse(
-        block: (status: Int, body: String) -> T
-    ): T =
-        try {
-            val status = responseCode
-            val body =
-                (if (status in 200..399) inputStream else errorStream)
-                    ?.bufferedReader()
-                    ?.use { it.readText() }
-                    .orEmpty()
-            block(status, body)
-        } finally {
-            disconnect()
-        }
-
-    private fun setAirplaneMode(device: UiDevice, enabled: Boolean) {
-        val command =
-            if (enabled) "cmd connectivity airplane-mode enable"
-            else "cmd connectivity airplane-mode disable"
-        InstrumentationRegistry.getInstrumentation()
-            .uiAutomation
-            .executeShellCommand(command)
-            .close()
-    }
-
     private class FixturePhoto(val fileName: String, private val cleanup: () -> Unit) {
         fun delete() = cleanup()
     }
@@ -734,9 +874,6 @@ class StricknaniLiveWriteE2eTest : StricknaniE2eTest() {
         const val E2E_LOG_TAG = "StricknaniE2E"
         const val PICKER_TIMEOUT_MILLIS = 15_000L
         const val TEXT_MATCH_TIMEOUT_MILLIS = 3_000L
-        const val FIXTURE_TIMEOUT_MILLIS = 120_000L
-        const val FIXTURE_POLL_INTERVAL_MILLIS = 500L
-        const val FIXTURE_CONNECT_TIMEOUT_MILLIS = 5_000
         val PNG_1X1 =
             byteArrayOf(
                 0x89.toByte(),

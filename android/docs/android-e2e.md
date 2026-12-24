@@ -5,8 +5,11 @@ emulator. It never points the app at a production server or uses personal data.
 
 Pull requests run `StricknaniSmokeTest`, covering onboarding with the fixture URL/token, seeded
 sync, project detail navigation, and the account settings route. Start the longer
-`StricknaniFullE2eTest` lane with **Actions → E2E → Run workflow → full**; it adds cached
-browsing, search, and settings coverage. Both lanes receive the fixture URL and token only as
+lane with **Actions → E2E → Run workflow → full**; it adds cached browsing, search and settings
+(`StricknaniFullE2eTest`), live writes and uploads (`StricknaniLiveWriteE2eTest`), and an offline
+edit that survives a restart and reaches the server after reconnecting
+(`StricknaniQueuedEditE2eTest`: two methods in two app processes, so run them only through
+`scripts/run-e2e-tests.sh`). Both lanes receive the fixture URL and token only as
 instrumentation arguments (`e2e_base_url` and `e2e_token`).
 
 The manual `focused` lane runs the route/accessibility, dialog, empty-state, sync-feedback, and
