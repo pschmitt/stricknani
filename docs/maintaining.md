@@ -69,6 +69,14 @@ The release assets (tag releases and `latest` alike; `<tag>` is `latest` or the 
 - `SHA256SUMS` over all of the above; it is also the subject of the build-provenance attestation.
   The release body has a short run-without-Nix note.
 
+Android version codes are `major*1000000 + minor*1000 + patch`, for the APKs and the Play bundle
+alike. The formula lives only in `android/scripts/version-code.sh`. `latest` takes the name and code
+of the newest tag it contains, so it and that release install over each other, and the next tag
+installs over both. F-Droid and Android see two `latest` builds between the same tags as the same
+version; the in-app updater tells them apart by commit. Going back to a release older than the
+installed code needs an uninstall. The release workflow reads name and code back from every built
+APK and fails when they do not match.
+
 `release.yaml` builds in separate jobs (`release` for the APKs, `server` for the binaries and web
 archive) and publishes in one `publish` job. A newer push cancels the builds of the older run but
 never its `publish` job, which queues per ref: cancelling an upload midway once left `latest` with a

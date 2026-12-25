@@ -15,15 +15,6 @@ ksp {
     arg("room.generateKotlin", "true")
 }
 
-val configuredVersionCode =
-    providers
-        .gradleProperty("versionCode")
-        .orElse("1")
-        .map { value ->
-            value.toIntOrNull()?.takeIf { it > 0 }
-                ?: error("versionCode must be a positive integer")
-        }
-        .get()
 // CI and release builds export GIT_REVISION. Remote builds from `just` (the synced tree has no
 // .git) pass the revision of the machine running `just` as -PgitRevision=<sha>[-dirty].
 val gitRevision =
@@ -77,6 +68,27 @@ val configuredVersionName =
         ->
         require(name.isNotBlank()) { "versionName must not be blank" }
     }
+// Follows from the version name unless -PversionCode sets it, so that local builds, `latest` and
+// tagged releases install over each other. The formula lives in scripts/version-code.sh.
+val configuredVersionCode =
+    providers
+        .gradleProperty("versionCode")
+        .orElse(
+            providers
+                .exec {
+                    commandLine(
+                        rootProject.file("scripts/version-code.sh").path,
+                        configuredVersionName,
+                    )
+                }
+                .standardOutput
+                .asText
+        )
+        .map { value ->
+            value.trim().toIntOrNull()?.takeIf { it > 0 }
+                ?: error("versionCode must be a positive integer")
+        }
+        .get()
 
 android {
     namespace = "blue.anika.wolle"

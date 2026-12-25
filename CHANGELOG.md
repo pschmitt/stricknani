@@ -17,6 +17,9 @@
 - Android: when the answer to an edit gets lost, the next edit is no longer
   reported as "Changed somewhere else". Real changes from another device still
   are.
+- Android: release APKs carry a version code that rises with every release, so
+  F-Droid offers updates again. Until now every APK had the code 1. Going back
+  to an older release needs an uninstall from now on.
 
 ## 1.9.0 - 2026-12-24
 

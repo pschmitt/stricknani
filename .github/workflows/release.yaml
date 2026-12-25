@@ -212,17 +212,27 @@ jobs:
         id: git_revision
         run: echo "value=$(git describe --always --abbrev=12 --dirty --exclude=latest)" >> "$GITHUB_OUTPUT"
 
-      - name: Resolve Android version name
+      - name: Resolve Android version
+        # A tag build is named after its tag. The rolling "latest" takes name and code of the newest
+        # tag it contains: the same code installs over that release and the other way round, and the
+        # next tag is higher (docs/maintaining.md).
         id: version
         env:
-          REVISION: ${{ steps.git_revision.outputs.value }}
+          REVISION: ${{ github.ref_type == 'tag' && github.ref_name || steps.git_revision.outputs.value }}
         run: |
           if [[ "$REVISION" =~ ^v?([0-9]+\.[0-9]+\.[0-9]+)([-+].*)?$ ]]; then
             version_name="${BASH_REMATCH[1]}"
+          elif [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            echo "::error::Not a semantic-version tag: $REVISION" >&2
+            exit 1
           else
             version_name="0.1.0"
           fi
-          echo "name=$version_name" >> "$GITHUB_OUTPUT"
+          version_code="$(android/scripts/version-code.sh "$version_name")"
+          {
+            echo "name=$version_name"
+            echo "code=$version_code"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Run unit tests
         working-directory: android
@@ -248,22 +258,20 @@ jobs:
             :app:assembleDebug \
             :app:assembleRelease \
             -PversionName=${{ steps.version.outputs.name }} \
+            -PversionCode=${{ steps.version.outputs.code }} \
             -PreleaseChannel=${{ needs.params.outputs.tag_name == 'latest' && 'latest' || 'stable' }} \
             --stacktrace --build-cache
 
-      - name: Verify embedded Android version name
+      - name: Verify embedded Android version
+        # Read from the built files: a wrong versionCode means F-Droid and Android see no update.
         env:
-          EXPECTED_VERSION: ${{ steps.version.outputs.name }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
         run: |
-          aapt2_path="$(ls -1d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)"
-          while IFS= read -r apk; do
-            [ -n "$apk" ] || continue
-            actual_version="$($aapt2_path dump badging "$apk" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"
-            if [[ "$actual_version" != "$EXPECTED_VERSION" ]]; then
-              echo "::error::$apk: expected Android version $EXPECTED_VERSION, got $actual_version" >&2
-              exit 1
-            fi
-          done <<< "$(printf 'android/app/build/outputs/apk/release/app-arm64-v8a-release.apk\nandroid/app/build/outputs/apk/release/app-armeabi-v7a-release.apk\nandroid/app/build/outputs/apk/release/app-x86_64-release.apk\nandroid/app/build/outputs/apk/release/app-x86-release.apk')"
+          shopt -s nullglob
+          apks=(android/app/build/outputs/apk/{release,debug}/app-*.apk)
+          [ "${#apks[@]}" -eq 8 ]
+          android/scripts/check-apk-version.sh "$VERSION_NAME" "$VERSION_CODE" "${apks[@]}"
 
       - name: Verify embedded git revision
         # Confirms GIT_REVISION actually made it into every release artifact instead of silently
@@ -762,6 +770,9 @@ jobs:
       name: ${{ steps.resolve.outputs.name }}
       track: ${{ steps.resolve.outputs.track }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Resolve release version and track
         id: resolve
         env:
@@ -777,8 +788,7 @@ jobs:
             version_name="$INPUT_VERSION_NAME"
           elif [[ "$REF_NAME" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             version_name="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
-            # Keep version codes deterministic and monotonic for semantic-version tags.
-            version_code=$((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
+            version_code="$(android/scripts/version-code.sh "$version_name")"
           else
             echo "Expected a semantic-version tag such as 1.0.0, or explicit version_code/version_name inputs" >&2
             exit 1
