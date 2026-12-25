@@ -451,7 +451,7 @@ class AppDatabaseMigrationTest {
         helper
             .runMigrationsAndValidate(
                 DB,
-                9,
+                10,
                 true,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
@@ -459,6 +459,7 @@ class AppDatabaseMigrationTest {
                 MIGRATION_6_7,
                 MIGRATION_7_8,
                 MIGRATION_8_9,
+                MIGRATION_9_10,
             )
             .close()
 
@@ -474,6 +475,7 @@ class AppDatabaseMigrationTest {
                     MIGRATION_6_7,
                     MIGRATION_7_8,
                     MIGRATION_8_9,
+                    MIGRATION_9_10,
                 )
                 .fallbackToDestructiveMigrationFrom(true, 1, 2)
                 .build()

@@ -204,8 +204,11 @@ constructor(
         // A v1 server has no scope: it only ever serves the user's own items.
         val cursor = syncStateDao.getCursor(ENTITY_TYPE)
         val response = syncApi.syncProjects(since = cursor)
-        val changed = applyDelta(response.updated, response.deletedIds)
-        syncStateDao.setCursor(SyncStateEntity(ENTITY_TYPE, response.serverTime))
+        var heldBack = false
+        val changed = applyDelta(response.updated, response.deletedIds) { heldBack = true }
+        if (!heldBack) {
+            syncStateDao.setCursor(SyncStateEntity(ENTITY_TYPE, response.serverTime))
+        }
         return changed
     }
 
@@ -216,6 +219,7 @@ constructor(
      */
     private suspend fun syncV2(): ItemSyncResult {
         var changed = ItemSyncResult.None
+        var heldBack = false
         val scope = everyoneScope.forSync()
         val cursorKey = syncCursorKey(ENTITY_TYPE, scope)
         val outcome =
@@ -226,7 +230,7 @@ constructor(
                     syncV2Api.syncProjects(since = since, cursor = cursor, scope = scope.wire).data
                 },
                 onPage = { updated, deletedIds ->
-                    changed += applyDelta(updated.map { it.toV1() }, deletedIds)
+                    changed += applyDelta(updated.map { it.toV1() }, deletedIds) { heldBack = true }
                 },
             )
         if (outcome.fullResync) {
@@ -242,17 +246,27 @@ constructor(
                 changed += ItemSyncResult(deletedCount = stale.size)
             }
         }
-        syncStateDao.setCursor(SyncStateEntity(cursorKey, outcome.serverTime))
+        // What was held back has to come again with the next pull.
+        if (!heldBack) syncStateDao.setCursor(SyncStateEntity(cursorKey, outcome.serverTime))
         return changed
     }
 
-    /** Applies one batch of server changes to Room; see [applyItemDelta]. */
+    /**
+     * Applies one batch of server changes to Room; see [applyItemDelta]. An item that can be the
+     * result of a create still in the queue is left out ([waitingCreateNames]), so it is not listed
+     * next to its placeholder, and [onHeldBack] is called.
+     */
     private suspend fun applyDelta(
         updated: List<ProjectDto>,
         deletedIds: List<Int>,
-    ): ItemSyncResult =
-        applyItemDeltaDetailed(
-            updated = updated,
+        onHeldBack: () -> Unit,
+    ): ItemSyncResult {
+        val waiting = pendingMutationDao.getAll().waitingCreateNames(ENTITY_TYPE, json)
+        val (heldBack, applicable) =
+            updated.partition { it.name.trim() in waiting && projectDao.getById(it.id) == null }
+        if (heldBack.isNotEmpty()) onHeldBack()
+        return applyItemDeltaDetailed(
+            updated = applicable,
             deletedIds = deletedIds,
             idOf = { it.id },
             toEntity = { it.toEntity(json) },
@@ -269,6 +283,7 @@ constructor(
                 )
             },
         )
+    }
 
     /**
      * Writes a placeholder row to Room immediately (a negative client-generated temp id, since the
@@ -633,12 +648,7 @@ constructor(
 
     /** The waiting edit of this project. */
     private suspend fun queuedUpdate(id: Int): QueuedUpdate? {
-        val row =
-            pendingMutationDao.getReplayable(
-                MutationEntityType.PROJECT,
-                MutationOperation.UPDATE,
-                id,
-            ) ?: return null
+        val row = queuedUpdateRow(id) ?: return null
         val request =
             runCatching { json.decodeFromString<ProjectWriteRequest>(row.payloadJson!!) }
                 .getOrNull() ?: return null
@@ -730,20 +740,62 @@ constructor(
 
     /**
      * Sends an edit and returns it as it was accepted, with the server's answer. An edit refused
-     * because of an own media change is sent again on the version that change produced.
+     * because of an own media change, or an own edit whose answer got lost, is sent again on the
+     * version that change produced.
      */
     private suspend fun sendUpdate(
         id: Int,
         request: ProjectWriteRequest,
     ): Pair<ProjectWriteRequest, ProjectDto> =
         try {
+            rememberSent(id, request)
             request to
                 if (capabilities.useV2()) projectsV2Api.updateProject(id, request).data.toV1()
                 else projectsApi.updateProject(id, request)
         } catch (e: HttpException) {
             if (e.code() != 409) throw e
-            sendUpdate(id, rebaseOntoOwnMediaChange(id) ?: throw e)
+            sendUpdate(id, rebaseOntoOwnMediaChange(id) ?: rebaseOntoOwnEdit(id) ?: throw e)
         }
+
+    /**
+     * Notes in the queue, before it is sent, what the server may have applied from here on. Stored,
+     * because the answer also gets lost when the app is killed.
+     */
+    private suspend fun rememberSent(id: Int, request: ProjectWriteRequest) =
+        database.withTransaction {
+            val queued = queuedUpdateRow(id) ?: return@withTransaction
+            sentWith(queued.sentJson, request, json)?.let {
+                pendingMutationDao.setSent(queued.id, it)
+            }
+        }
+
+    /**
+     * After the server refused the waiting edit as outdated (409): the same edit based on the
+     * current version, when that is exactly what an earlier attempt wrote ([isContentOf]). Null
+     * when it was edited elsewhere. A failed read propagates, so the edit stays queued.
+     */
+    private suspend fun rebaseOntoOwnEdit(id: Int): ProjectWriteRequest? {
+        val sent = decodeSent<ProjectWriteRequest>(queuedUpdateRow(id)?.sentJson, json)
+        if (sent.isEmpty()) return null
+        val current = fetchProject(id)
+        if (sent.none { it.isContentOf(current) }) return null
+        return database.withTransaction {
+            queuedUpdate(id)
+                ?.takeIf { it.request.expectedUpdatedAt != current.updatedAt }
+                ?.let { queued ->
+                    queued.request.copy(expectedUpdatedAt = current.updatedAt).also {
+                        rebase(queued.id, it, current)
+                    }
+                }
+        }
+    }
+
+    private suspend fun queuedUpdateRow(id: Int): PendingMutationEntity? =
+        pendingMutationDao.getReplayable(
+            MutationEntityType.PROJECT,
+            MutationOperation.UPDATE,
+            id,
+        )
 
     /**
      * Called only by `WriteReplayWorker` when a queued update conflicted (409) with a newer

@@ -96,4 +96,10 @@ data class PendingMutationEntity(
      * other operations and for edits queued by app versions before the column existed.
      */
     val baseJson: String? = null,
+    /**
+     * The versions of a queued [MutationOperation.UPDATE] that were sent since it is based on
+     * [baseJson] (a JSON list, oldest first). The server may have applied any of them when the
+     * answer got lost, which is not a conflict with somebody else. `null` when none was sent.
+     */
+    val sentJson: String? = null,
 )

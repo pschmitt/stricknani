@@ -176,6 +176,8 @@ private class FakeOutbox : PendingMutationDao {
             it.copy(lastErrorMessage = message)
         }
 
+    override suspend fun setSent(id: Long, sentJson: String) = Unit
+
     override suspend fun rebase(id: Long, payloadJson: String, baseJson: String) = error("not used")
 
     override suspend fun countReplayable(

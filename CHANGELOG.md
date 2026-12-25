@@ -12,6 +12,11 @@
   edit or pull to refresh.
 - Android: "Only on this phone" works without a network connection: new projects
   reach the server in the app, and timer reminders, downloads and restores run.
+- Android: a project or yarn the server has already stored is no longer listed
+  twice while the app waits to hear about it.
+- Android: when the answer to an edit gets lost, the next edit is no longer
+  reported as "Changed somewhere else". Real changes from another device still
+  are.
 
 ## 1.9.0 - 2026-12-24
 

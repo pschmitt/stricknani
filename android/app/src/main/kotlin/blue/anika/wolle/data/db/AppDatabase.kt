@@ -24,7 +24,7 @@ import blue.anika.wolle.data.db.entity.YarnEntity
             SyncStateEntity::class,
             PendingMutationEntity::class,
         ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -152,3 +152,17 @@ val MIGRATION_8_9: Migration =
 
 internal val MIGRATION_8_9_STATEMENTS: List<String> =
     listOf("ALTER TABLE `pending_mutations` ADD COLUMN `baseJson` TEXT")
+
+/**
+ * 9 -> 10 (own edits): a queued edit remembers what was sent of it. Edits already waiting keep NULL
+ * and behave as before. Nothing is dropped or rewritten.
+ */
+val MIGRATION_9_10: Migration =
+    object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            MIGRATION_9_10_STATEMENTS.forEach(db::execSQL)
+        }
+    }
+
+internal val MIGRATION_9_10_STATEMENTS: List<String> =
+    listOf("ALTER TABLE `pending_mutations` ADD COLUMN `sentJson` TEXT")

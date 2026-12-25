@@ -37,6 +37,7 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -447,6 +448,105 @@ class QueuedWriteReplayTest {
     }
 
     @Test
+    fun `an edit after one whose answer got lost is not a conflict with oneself`() = runBlocking {
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "First"))
+        server.loseUpdateResponses = 1
+        assertTrue(engine.replayAll())
+        assertEquals("First", server.project.name)
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Second"))
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("Second", server.project.name)
+        assertEquals(server.project, cachedProject())
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `an edit whose answer got lost is not a conflict when it is sent again`() = runBlocking {
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Edited"))
+        server.loseUpdateResponses = 2
+        assertTrue(engine.replayAll())
+
+        assertTrue(engine.replayAll())
+        assertFalse(engine.replayAll())
+
+        assertEquals("Edited", server.project.name)
+        assertEquals(0, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `a yarn edit after one whose answer got lost is not a conflict with oneself`() =
+        runBlocking {
+            yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "First"))
+            server.loseUpdateResponses = 1
+            assertTrue(engine.replayAll())
+            yarns.updateYarn(YARN_ID, YarnWriteRequest(name = "Second"))
+
+            assertFalse(engine.replayAll())
+
+            assertEquals("Second", server.yarn.name)
+            assertEquals(server.yarn, cachedYarn())
+            assertEquals(0, database.pendingMutationDao().countAll())
+        }
+
+    @Test
+    fun `an edit made elsewhere is still a conflict after a lost answer`() = runBlocking {
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "First"))
+        server.loseUpdateResponses = 1
+        assertTrue(engine.replayAll())
+        server.project = server.project.copy(notes = "From the web", updatedAt = stamp(50))
+        projects.updateProject(PROJECT_ID, ProjectWriteRequest(name = "Second"))
+
+        assertFalse(engine.replayAll())
+
+        assertEquals("First", server.project.name)
+        assertEquals("From the web", cachedProject().notes)
+        assertTrue(queue().isEmpty())
+        assertEquals(1, database.pendingMutationDao().countAll())
+    }
+
+    @Test
+    fun `a project whose create answer got lost is listed once until it is sent again`() =
+        runBlocking {
+            projects.createProject(ProjectWriteRequest(name = "Scarf "))
+            server.loseCreateResponses = 1
+            assertTrue(engine.replayAll())
+            assertEquals(1, server.created.size)
+
+            projects.sync()
+            assertEquals(listOf(-1), projectIdsNamed("Scarf"))
+
+            assertFalse(engine.replayAll())
+            assertEquals(1, server.created.size)
+            assertEquals(listOf(server.created.single().id), projectIdsNamed("Scarf"))
+        }
+
+    @Test
+    fun `somebody else's project with the name of a waiting one is listed in the end`() =
+        runBlocking {
+            projects.createProject(ProjectWriteRequest(name = "Scarf"))
+            server.created += server.project.copy(id = 70, name = "Scarf", updatedAt = stamp(40))
+            projects.sync()
+            assertEquals(listOf(-1), projectIdsNamed("Scarf"))
+
+            assertFalse(engine.replayAll())
+            projects.sync()
+
+            assertEquals(server.created.map { it.id }.sorted(), projectIdsNamed("Scarf"))
+            assertEquals(2, server.created.size)
+        }
+
+    private suspend fun projectIdsNamed(name: String) =
+        database
+            .projectDao()
+            .observeAll()
+            .first()
+            .filter { it.name.trim() == name }
+            .map { it.id }
+            .sorted()
+
+    @Test
     fun `two pulls at once do not download the same changes twice`() = runBlocking {
         listOf(async(Dispatchers.IO) { projects.sync() }, async(Dispatchers.IO) { projects.sync() })
             .awaitAll()
@@ -471,6 +571,15 @@ private class VersionedServer(private val json: Json) {
 
     /** This many media changes are applied, but the connection drops before the app hears of it. */
     var loseResponses = 0
+
+    /** This many edits are applied, but the connection drops before the app hears of it. */
+    var loseUpdateResponses = 0
+
+    /** This many creates are stored, but the connection drops before the app hears of it. */
+    var loseCreateResponses = 0
+
+    /** Projects besides [project], as a pull returns them. */
+    val created: MutableList<ProjectDto> = Collections.synchronizedList(mutableListOf())
 
     /** This many reads of the project or the yarn fail. */
     var loseReads = 0
@@ -522,6 +631,23 @@ private class VersionedServer(private val json: Json) {
                         loseReadAfterUpload = false
                         loseReads = 1
                     }
+                    if (
+                        request.method == "PUT" &&
+                            path.contains(Regex("/(projects|yarns)/\\d+$")) &&
+                            response.status.contains("200") &&
+                            loseUpdateResponses > 0
+                    ) {
+                        loseUpdateResponses--
+                        return dropped()
+                    }
+                    if (
+                        request.method == "POST" &&
+                            path.endsWith("/projects") &&
+                            loseCreateResponses > 0
+                    ) {
+                        loseCreateResponses--
+                        return dropped()
+                    }
                     if (isMedia && loseResponses > 0) {
                         loseResponses--
                         return dropped()
@@ -547,12 +673,30 @@ private class VersionedServer(private val json: Json) {
         return when ("${request.method} ${path.replace(Regex("/\\d+$"), "/#")}") {
             "GET /meta" -> data("""{"user":{"id":1,"email":"knitter@example.test"}}""")
             "GET /sync/projects" -> {
-                projectPulls += request.requestUrl!!.queryParameter("since")
+                val since = request.requestUrl!!.queryParameter("since")
+                projectPulls += since
+                val changed = created.filter { since == null || it.updatedAt > since }
+                val serverTime = (created.map { it.updatedAt } + stamp(1)).max()
                 Thread.sleep(200)
                 data(
-                    """{"updated":[],"deleted_ids":[],"server_time":"${stamp(1)}","next_cursor":null,"full_resync_required":false}"""
+                    """{"updated":${encoder.encodeToString(changed)},"deleted_ids":[],"server_time":"$serverTime","next_cursor":null,"full_resync_required":false}"""
                 )
             }
+            "POST /projects" ->
+                upload(request) {
+                    val body = json.decodeFromString<ProjectWriteRequest>(request.body.readUtf8())
+                    val added =
+                        ProjectDto(
+                            id = 100 + version,
+                            name = body.name.trim(),
+                            isAiEnhanced = false,
+                            isFavorite = false,
+                            createdAt = stamp(version),
+                            updatedAt = next(),
+                        )
+                    created += added
+                    data(encoder.encodeToString(added))
+                }
             "GET /projects/#" -> data(encoder.encodeToString(project))
             "GET /yarns/#" -> data(encoder.encodeToString(yarn))
             "PUT /projects/#" -> {

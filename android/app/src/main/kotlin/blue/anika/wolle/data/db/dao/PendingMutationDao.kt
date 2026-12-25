@@ -105,12 +105,16 @@ interface PendingMutationDao {
     @Query(
         """
         UPDATE pending_mutations
-        SET payloadJson = :payloadJson, baseJson = :baseJson, lastErrorMessage = NULL,
-            isFailed = 0, attemptCount = 0
+        SET payloadJson = :payloadJson, baseJson = :baseJson, sentJson = NULL,
+            lastErrorMessage = NULL, isFailed = 0, attemptCount = 0
         WHERE id = :id
         """
     )
     suspend fun rebase(id: Long, payloadJson: String, baseJson: String)
+
+    /** Remembers the edits that were sent without an answer so far. */
+    @Query("UPDATE pending_mutations SET sentJson = :sentJson WHERE id = :id")
+    suspend fun setSent(id: Long, sentJson: String)
 
     /** How many mutations of the given kinds still wait for one entity. */
     @Query(
