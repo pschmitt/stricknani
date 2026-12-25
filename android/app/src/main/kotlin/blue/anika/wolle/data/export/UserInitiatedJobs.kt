@@ -4,10 +4,12 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.PersistableBundle
+import blue.anika.wolle.sync.ServerLocation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,7 +22,12 @@ import timber.log.Timber
  * the app is visible, which a button tap satisfies. The app still has no foreground service.
  */
 @Singleton
-class UserInitiatedJobs @Inject constructor(@ApplicationContext private val context: Context) {
+class UserInitiatedJobs
+@Inject
+constructor(
+    @ApplicationContext private val context: Context,
+    private val server: ServerLocation,
+) {
 
     /** Whether the system accepted the job; false means the caller falls back to a worker. */
     fun scheduleExport(request: DataExportRequest): Boolean =
@@ -64,6 +71,9 @@ class UserInitiatedJobs @Inject constructor(@ApplicationContext private val cont
         extras: PersistableBundle,
     ): Boolean {
         if (Build.VERSION.SDK_INT < USER_INITIATED_JOBS_API) return false
+        // The system requires a network for these jobs. The server on this phone does not, so
+        // without a network its data goes through the worker.
+        if (server.isLocalMode && !hasNetwork()) return false
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return false
         val info =
             JobInfo.Builder(jobId, ComponentName(context, service))
@@ -86,6 +96,9 @@ class UserInitiatedJobs @Inject constructor(@ApplicationContext private val cont
             false
         }
     }
+
+    private fun hasNetwork(): Boolean =
+        context.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
 
     companion object {
         const val JOB_ID_EXPORT = 7101

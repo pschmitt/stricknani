@@ -93,6 +93,7 @@ class StricknaniApp : Application(), Configuration.Provider, SingletonImageLoade
                 SessionNamespace.wipeImpersonationData(::getDatabasePath, filesDir, cacheDir)
             }
         }
+        NetworkStatus.serverOnDevice = { settingsRepository.isLocalMode }
         NetworkStatus.start(this)
         syncNotifier.ensureChannel()
         runningTimerNotifier.ensureChannel()
@@ -108,7 +109,7 @@ class StricknaniApp : Application(), Configuration.Provider, SingletonImageLoade
                 if (configured) syncScheduler.schedulePeriodic()
             }
         }
-        syncScheduler.syncNow()
+        syncScheduler.syncOnStart()
         if (backgroundUpdatesAvailable) {
             // Keeps the periodic update check in line with "Update automatically" after a restart.
             CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

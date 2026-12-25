@@ -20,11 +20,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -39,7 +37,9 @@ import blue.anika.wolle.data.util.DateTimeUtils
 import blue.anika.wolle.notify.NotificationImages
 import blue.anika.wolle.notify.applyBrand
 import blue.anika.wolle.notify.elapsedParts
+import blue.anika.wolle.sync.ServerLocation
 import blue.anika.wolle.sync.canPostAccountNotifications
+import blue.anika.wolle.sync.serverConstraints
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -168,6 +168,7 @@ constructor(
     private val workManager: WorkManager,
     private val preferences: ProjectTimerReminderRepository,
     private val notifier: ProjectTimerReminderNotifier,
+    private val server: ServerLocation,
 ) {
     suspend fun schedule(
         projectId: Int,
@@ -192,9 +193,7 @@ constructor(
         val request =
             OneTimeWorkRequestBuilder<ProjectTimerReminderWorker>()
                 .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
-                .setConstraints(
-                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-                )
+                .setConstraints(server.serverConstraints())
                 .setInputData(
                     Data.Builder()
                         .putInt(ProjectTimerReminderWorker.KEY_PROJECT_ID, projectId)

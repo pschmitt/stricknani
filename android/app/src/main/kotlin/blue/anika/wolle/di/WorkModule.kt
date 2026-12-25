@@ -2,6 +2,8 @@ package blue.anika.wolle.di
 
 import android.content.Context
 import androidx.work.WorkManager
+import blue.anika.wolle.data.settings.SettingsRepository
+import blue.anika.wolle.sync.ServerLocation
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,4 +23,6 @@ object WorkModule {
     @Singleton
     fun provideWorkManager(@ApplicationContext context: Context): WorkManager =
         WorkManager.getInstance(context)
+
+    @Provides fun provideServerLocation(settings: SettingsRepository): ServerLocation = settings
 }

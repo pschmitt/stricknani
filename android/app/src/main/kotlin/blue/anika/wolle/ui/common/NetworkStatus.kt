@@ -17,6 +17,13 @@ object NetworkStatus {
     val hasValidatedInternet: Boolean?
         get() = validated
 
+    /** Set at app start: the server runs on this phone and answers without any network. */
+    @Volatile var serverOnDevice: () -> Boolean = { false }
+
+    /** The device has no working internet and the server is somewhere else. */
+    val serverIsOffline: Boolean
+        get() = validated == false && !serverOnDevice()
+
     fun start(context: Context) {
         val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return
         validated = connectivity.activeNetwork.isValidated(connectivity)

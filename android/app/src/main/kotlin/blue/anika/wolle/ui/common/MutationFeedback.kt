@@ -58,8 +58,8 @@ class MutationFeedback @Inject constructor() {
 
     val events: SharedFlow<MutationFeedbackEvent> = _events.asSharedFlow()
 
-    /** True while the device has no working internet; replaceable in tests. */
-    internal var isOffline: () -> Boolean = { NetworkStatus.hasValidatedInternet == false }
+    /** True while a remote server is out of reach; replaceable in tests. */
+    internal var isOffline: () -> Boolean = { NetworkStatus.serverIsOffline }
 
     /** A plain confirmation, or an error when the message is an `error_*` one. */
     /** Shows a plurals resource; [quantity] picks the form and is not added to [formatArgs]. */

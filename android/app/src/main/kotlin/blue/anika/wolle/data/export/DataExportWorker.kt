@@ -3,15 +3,15 @@ package blue.anika.wolle.data.export
 import android.content.Context
 import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import blue.anika.wolle.di.SDK_INT_NAME
+import blue.anika.wolle.sync.ServerLocation
+import blue.anika.wolle.sync.serverConstraints
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import javax.inject.Inject
@@ -110,6 +110,7 @@ constructor(
     private val transfer: DataExportTransfer,
     private val passphrases: PassphraseHolder,
     store: DataTransferStatusStore,
+    private val server: ServerLocation,
     @Named(SDK_INT_NAME) private val sdkInt: Int,
 ) {
 
@@ -133,9 +134,7 @@ constructor(
     private fun enqueueWorker(request: DataExportRequest) {
         val work =
             OneTimeWorkRequestBuilder<DataExportWorker>()
-                .setConstraints(
-                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-                )
+                .setConstraints(server.serverConstraints())
                 .setInputData(
                     workDataOf(
                         DataExportWorker.KEY_URI to request.target.toString(),

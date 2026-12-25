@@ -7,6 +7,11 @@
   token; a connected assistant is listed under Apps and devices (migration
   0044). It is off by default: set `MCP_ENABLED=true` or
   `services.stricknani.mcp.enable`. See `docs/mcp.md`.
+- Android: opening the app sends waiting changes right away. Before, a change
+  that was cut off by closing the app waited up to 15 minutes, or for the next
+  edit or pull to refresh.
+- Android: "Only on this phone" works without a network connection: new projects
+  reach the server in the app, and timer reminders, downloads and restores run.
 
 ## 1.9.0 - 2026-12-24
 

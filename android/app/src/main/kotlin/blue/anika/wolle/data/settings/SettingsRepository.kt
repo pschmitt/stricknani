@@ -10,6 +10,7 @@ import blue.anika.wolle.data.impersonation.ImpersonationStore
 import blue.anika.wolle.data.impersonation.SessionMode
 import blue.anika.wolle.data.oidc.AUTH_ORIGIN_OIDC
 import blue.anika.wolle.data.oidc.OidcSessionStore
+import blue.anika.wolle.sync.ServerLocation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
@@ -45,7 +46,7 @@ data class AuthInfo(val expiresAt: String?, val origin: String?) {
 @Suppress("DEPRECATION")
 @Singleton
 class SettingsRepository @Inject constructor(@ApplicationContext context: Context) :
-    OidcSessionStore, LocalMoveStore, EpochStore, ImpersonationStore {
+    OidcSessionStore, LocalMoveStore, EpochStore, ImpersonationStore, ServerLocation {
 
     private val prefs =
         EncryptedSharedPreferences.create(
@@ -254,8 +255,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         _isConfigured.value = _credentials.value.isValid
     }
 
-    /** The app uses the server inside the app (T130, `LocalServer`) instead of a remote one. */
-    val isLocalMode: Boolean
+    override val isLocalMode: Boolean
         get() = prefs.getBoolean(KEY_LOCAL_MODE, false)
 
     /** Store the local server's address and token; keeps the account fields of local mode. */

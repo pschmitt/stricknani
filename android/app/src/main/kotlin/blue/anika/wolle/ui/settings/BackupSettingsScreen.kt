@@ -146,10 +146,10 @@ internal fun BackupSettingsScreen(
         }
     val savedMessage = stringResource(R.string.data_export_saved)
     // NetworkStatus is a plain flag, not a flow: look again every few seconds while on screen.
-    var offline by remember { mutableStateOf(NetworkStatus.hasValidatedInternet == false) }
+    var offline by remember { mutableStateOf(NetworkStatus.serverIsOffline) }
     LaunchedEffect(Unit) {
         while (true) {
-            offline = NetworkStatus.hasValidatedInternet == false
+            offline = NetworkStatus.serverIsOffline
             delay(CONNECTIVITY_POLL_MILLIS)
         }
     }

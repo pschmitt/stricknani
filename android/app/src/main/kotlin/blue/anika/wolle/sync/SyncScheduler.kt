@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import blue.anika.wolle.data.db.dao.PendingMutationDao
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,7 +29,13 @@ import kotlinx.coroutines.launch
  * write).
  */
 @Singleton
-class SyncScheduler @Inject constructor(private val workManager: WorkManager) {
+class SyncScheduler
+@Inject
+constructor(
+    private val workManager: WorkManager,
+    private val pendingMutationDao: PendingMutationDao,
+    private val server: ServerLocation,
+) {
 
     /** Current and recent state of one-off work plus any active periodic sync work. */
     val syncWorkInfos: Flow<List<WorkInfo>> =
@@ -49,8 +56,8 @@ class SyncScheduler @Inject constructor(private val workManager: WorkManager) {
                 current + periodicSync.filter { it.state == WorkInfo.State.RUNNING }
             }
 
-    private val constraints =
-        Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+    private val constraints: Constraints
+        get() = server.serverConstraints()
 
     fun schedulePeriodic() {
         val syncRequest =
@@ -118,7 +125,25 @@ class SyncScheduler @Inject constructor(private val workManager: WorkManager) {
      * enough: ask again when the last one is a while ago.
      */
     fun syncOnReturn() {
-        if (isReturnSyncDue(lastSyncRequest, SystemClock.elapsedRealtime())) syncNow()
+        if (isReturnSyncDue(lastSyncRequest, SystemClock.elapsedRealtime())) syncOnStart()
+    }
+
+    /**
+     * The app was started: pulls, and sends at once what an earlier process left in the queue. A
+     * replay that was cut off (the app was closed or killed) otherwise sits out its retry delay.
+     */
+    fun syncOnStart() {
+        syncNow()
+        scope.launch {
+            // A replay that runs sends everything itself, so it is waited for, never replaced. One
+            // that died with its process counts as running until WorkManager has put it back.
+            workManager.getWorkInfosForUniqueWorkFlow(ONE_OFF_REPLAY_WORK_NAME).first { work ->
+                work.none { it.state == WorkInfo.State.RUNNING }
+            }
+            if (pendingMutationDao.getAll().isNotEmpty()) {
+                enqueueReplayThenSync(ExistingWorkPolicy.REPLACE)
+            }
+        }
     }
 
     /** Downloads missing list photos later, on an unmetered network. */

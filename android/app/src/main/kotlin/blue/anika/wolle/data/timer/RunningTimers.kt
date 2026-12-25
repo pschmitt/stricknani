@@ -19,12 +19,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -38,6 +36,7 @@ import blue.anika.wolle.data.settings.AppPreferencesRepository
 import blue.anika.wolle.data.settings.SettingsRepository
 import blue.anika.wolle.notify.applyBrand
 import blue.anika.wolle.sync.canPostAccountNotifications
+import blue.anika.wolle.sync.serverConstraints
 import dagger.Binds
 import dagger.Module
 import dagger.assisted.Assisted
@@ -324,7 +323,7 @@ constructor(
     fun retryStopWhenOnline(projectId: Int, accountKey: String) {
         val request =
             OneTimeWorkRequestBuilder<RunningTimerStopWorker>()
-                .setConstraints(networkConstraints())
+                .setConstraints(settings.serverConstraints())
                 .setInputData(
                     Data.Builder()
                         .putInt(RunningTimerStopWorker.KEY_PROJECT_ID, projectId)
@@ -340,17 +339,12 @@ constructor(
         )
     }
 
-    /** The local server on this phone needs no network; a remote server does. */
-    private fun networkConstraints() =
-        if (settings.isLocalMode) Constraints.NONE
-        else Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
     /** The periodic check exists exactly while a timer is remembered as running. */
     private suspend fun syncSchedule() {
         if (controller.hasRunning()) {
             val request =
                 PeriodicWorkRequestBuilder<RunningTimerCheckWorker>(15, TimeUnit.MINUTES)
-                    .setConstraints(networkConstraints())
+                    .setConstraints(settings.serverConstraints())
                     .build()
             workManager.enqueueUniquePeriodicWork(
                 CHECK_WORK,
