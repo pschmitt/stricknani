@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.1 - 2026-12-25
 
 - AI assistants can read and change projects and yarns through a Model Context
   Protocol server at `/mcp`. Sign in with the browser (OAuth) or use a normal API
