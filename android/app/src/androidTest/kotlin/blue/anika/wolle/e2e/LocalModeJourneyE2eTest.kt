@@ -2,6 +2,7 @@ package blue.anika.wolle.e2e
 
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -18,6 +19,7 @@ import blue.anika.wolle.localserver.LocalServerNative
 import blue.anika.wolle.sync.RustReplayTestEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,9 +29,9 @@ import org.junit.runner.RunWith
 
 /**
  * Local-only mode (T130, `docs/local-only.md`) as a user journey: onboarding "Only on this phone",
- * a project created in the editor, the project still there after the activity is recreated (and on
- * the in-app server itself), and an Account page that says "Only on this phone" and shows none of
- * the server-only cards. Needs a build with the server library (`android/local-server-libs`);
+ * a project created in the editor, the project still there after the activity is recreated and on
+ * the in-app server exactly once, and an Account page that says "Only on this phone" and shows none
+ * of the server-only cards. Needs a build with the server library (`android/local-server-libs`);
  * skipped without one. Runs in the E2E workflow's `backups` lane, which builds that library.
  */
 @RunWith(AndroidJUnit4::class)
@@ -61,17 +63,18 @@ class LocalModeJourneyE2eTest : StricknaniE2eTest() {
         composeRule.onNodeWithTag("e2e-new-project").performClick()
         waitForText("New project")
         composeRule.onNodeWithTag("e2e-project-editor-name").performTextReplacement(name)
-        clickTextWithAction("Save")
-        waitForText(name, timeoutMillis = 60_000)
+        saveEditor()
 
-        // "Restart": the whole activity (and its view models) is rebuilt; data must come back
-        // from the local database and the in-app server.
+        // The activity is rebuilt (the process and its view models stay) while the create is
+        // usually still queued: the list shows it from the local database either way.
         composeRule.activityRule.scenario.recreate()
         composeRule.waitUntil(120_000) { projectRowShown(name) }
-        val onServer = runBlocking {
-            graph.projectsApi().listProjects(page = 1).items.count { it.name == name }
-        }
-        assertEquals("the in-app server lost the project", 1, onServer)
+        awaitOnInAppServer(name)
+        val rows =
+            runBlocking { graph.projectDao().observeAll().first() }.filter { it.name == name }
+        assertEquals("the list does not have the project exactly once", 1, rows.size)
+        assertTrue("the list still has the placeholder", rows.single().id > 0)
+        composeRule.waitUntil(30_000) { projectRowShown(name) }
 
         // Account: reached through More, says where the data lives, hides server-only cards.
         composeRule.onNodeWithText("More").performClick()
@@ -91,6 +94,30 @@ class LocalModeJourneyE2eTest : StricknaniE2eTest() {
                 composeRule.onAllNodesWithText(serverOnly).fetchSemanticsNodes().isEmpty(),
             )
         }
+    }
+
+    /**
+     * The create goes to the in-app server through the offline queue, a background job that can
+     * start seconds after Save. It has to get there by itself, and once.
+     */
+    private fun awaitOnInAppServer(name: String) {
+        var onServer = 0
+        var queued = 0
+        try {
+            composeRule.waitUntil(120_000) {
+                queued = runBlocking { graph.pendingMutationDao().countAll() }
+                onServer = runBlocking {
+                    graph.projectsApi().listProjects(page = 1).items.count { it.name == name }
+                }
+                queued == 0 && onServer > 0
+            }
+        } catch (failure: ComposeTimeoutException) {
+            throw AssertionError(
+                "the project did not settle on the in-app server: $onServer there, $queued queued",
+                failure,
+            )
+        }
+        assertEquals("the in-app server does not have the project exactly once", 1, onServer)
     }
 
     /**
