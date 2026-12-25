@@ -186,6 +186,7 @@ fn is_known_route(path: &str) -> bool {
     match segments.as_slice() {
         ["login"]
         | ["signup"]
+        | ["connect"]
         | ["projects"]
         | ["projects", "new"]
         | ["yarns"]

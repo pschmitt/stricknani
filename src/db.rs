@@ -80,7 +80,7 @@ impl AppState {
         self
     }
 
-    /// Serve `/mcp`, where AI assistants use the library with an API token.
+    /// Serve `/mcp`, where AI assistants use the library, and its OAuth sign-in.
     pub fn with_mcp_enabled(mut self, enabled: bool) -> Self {
         self.mcp_enabled = enabled;
         self

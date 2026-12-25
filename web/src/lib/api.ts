@@ -335,6 +335,15 @@ function localizedError(code: string): string {
       "Your session has expired. Refresh the page and try again.",
     ),
     session_expired: t("Your session expired. Sign in again."),
+    invalid_authorization_request: t(
+      "This connection request is incomplete or not supported. Start again from the app.",
+    ),
+    unknown_client: t(
+      "The app that sent you here could not be identified. Start again from the app.",
+    ),
+    invalid_redirect_uri: t(
+      "The app wants to send you to an address it never registered, so the request was stopped.",
+    ),
     unauthorized: t("Your session has expired. Sign in again."),
     forbidden: t("You do not have permission to do that."),
     impersonation_forbidden: t(

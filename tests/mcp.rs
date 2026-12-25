@@ -164,7 +164,12 @@ async fn only_api_tokens_are_accepted() {
             .post(token, &headers, rpc("tools/list", json!({})))
             .await;
         assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
-        assert_eq!(reply.headers["www-authenticate"], "Bearer");
+        assert!(
+            reply.headers["www-authenticate"]
+                .to_str()
+                .unwrap()
+                .starts_with("Bearer resource_metadata=")
+        );
     }
     let foreign = fixture
         .post(

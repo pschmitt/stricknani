@@ -73,6 +73,7 @@ async fn known_app_routes_use_a_private_shell_and_manifest_hashes() {
         "/app/",
         "/app/privacy",
         "/app/delete-account",
+        "/app/connect",
         "/app/about",
         "/app/projects",
         "/app/projects/42/edit",

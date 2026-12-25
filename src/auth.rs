@@ -158,6 +158,9 @@ pub(crate) async fn bearer_pat_user(
         return Err(AuthError::Unauthorized);
     }
     let token = bearer_token(headers)?;
+    if let Some(user_id) = crate::mcp::oauth::request_user(pool, token).await? {
+        return Ok(user_id);
+    }
     token_user(pool, token, Some("api"), false).await
 }
 
@@ -285,7 +288,7 @@ pub(crate) const LAST_USED_THROTTLE_SECONDS: i64 = 300;
 
 /// Record a PAT use without making the request wait for the write. The stale
 /// check is repeated in the UPDATE so concurrent requests write at most once.
-fn touch_last_used(pool: &SqlitePool, token_id: i64, last_used_at: Option<i64>) {
+pub(crate) fn touch_last_used(pool: &SqlitePool, token_id: i64, last_used_at: Option<i64>) {
     let now = chrono::Utc::now().timestamp();
     if last_used_at.is_some_and(|at| now - at < LAST_USED_THROTTLE_SECONDS) {
         return;
@@ -715,9 +718,14 @@ fn is_bcrypt_hash(hash: &str) -> bool {
 }
 
 pub(crate) fn generate_token() -> Result<String, ()> {
+    generate_secret(TOKEN_PREFIX)
+}
+
+/// A random 256-bit credential; the prefix tells people and scanners what it is.
+pub(crate) fn generate_secret(prefix: &str) -> Result<String, ()> {
     let mut token_bytes = [0_u8; 32];
     SysRng.try_fill_bytes(&mut token_bytes).map_err(|_| ())?;
-    let token = format!("{TOKEN_PREFIX}{}", hex::encode(token_bytes));
+    let token = format!("{prefix}{}", hex::encode(token_bytes));
     token_bytes.zeroize();
     Ok(token)
 }

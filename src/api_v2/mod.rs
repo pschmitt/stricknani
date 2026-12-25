@@ -37,6 +37,7 @@ mod audit;
 mod categories;
 mod import_drafts;
 mod imports;
+mod mcp_consent;
 mod media;
 mod meta;
 mod native_auth;
@@ -205,6 +206,7 @@ fn router_with_context(
         .merge(telemetry::router())
         .merge(tools::router())
         .merge(account::router())
+        .merge(mcp_consent::router())
         .merge(admin::router())
         .merge(admin_backups::router())
         .merge(admin_resources::router())

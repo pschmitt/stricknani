@@ -202,7 +202,8 @@
         session.status,
         pathname,
         linkTo("/login"),
-        publicGauge,
+        // The connect page asks for the sign-in itself, and must keep its address.
+        publicGauge || pathname === linkTo("/connect"),
         linkTo("/signup"),
       )
     ) {
@@ -229,6 +230,7 @@
     | "/about"
     | "/delete-account"
     | "/account"
+    | "/connect"
     | "/admin/users"
     | "/admin/audit"
     | "/admin/backups";

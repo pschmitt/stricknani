@@ -1,7 +1,7 @@
 //! Model Context Protocol server (`/mcp`, off unless `MCP_ENABLED=true`).
 //!
 //! A stateless, tools-only Streamable HTTP endpoint. Callers authenticate with
-//! an ordinary API token; every tool runs the matching API v2 route in-process
+//! an ordinary API token, or sign in with OAuth ([`oauth`]); every tool runs the matching API v2 route in-process
 //! with that token, so sharing, quotas, conflict checks and the audit log are
 //! exactly those of the apps. Nothing here reads or writes resources itself.
 //!
@@ -27,6 +27,7 @@ use crate::{
     db::AppState,
 };
 
+pub(crate) mod oauth;
 mod tools;
 
 /// The stateless revision: no `initialize`, `_meta` on every request.
@@ -70,10 +71,11 @@ pub(crate) fn router(app: AppState, api: Router) -> Router {
         .route("/mcp", post(handle))
         .layer(DefaultBodyLimit::max(MAX_REQUEST_BYTES))
         .with_state(McpState {
-            app,
+            app: app.clone(),
             api,
             limiter: Arc::default(),
         })
+        .merge(oauth::router(app))
 }
 
 /// A JSON-RPC error with the HTTP status it is sent with.
@@ -130,6 +132,10 @@ fn respond(status: StatusCode, body: Value) -> Response {
 }
 
 async fn handle(State(state): State<McpState>, headers: HeaderMap, body: Bytes) -> Response {
+    oauth::scope(answer(&state, headers, body)).await
+}
+
+async fn answer(state: &McpState, headers: HeaderMap, body: Bytes) -> Response {
     if !origin_allowed(&headers) {
         return RpcError::new(
             StatusCode::FORBIDDEN,
@@ -144,12 +150,13 @@ async fn handle(State(state): State<McpState>, headers: HeaderMap, body: Bytes) 
             let mut response = RpcError::new(
                 StatusCode::UNAUTHORIZED,
                 INVALID_REQUEST,
-                "Send a Stricknani API token as a Bearer token",
+                "Sign in, or send a Stricknani API token as a Bearer token",
             )
             .into_response(None);
-            response
-                .headers_mut()
-                .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+            response.headers_mut().insert(
+                header::WWW_AUTHENTICATE,
+                oauth::challenge(&headers, state.app.secure_cookies),
+            );
             return response;
         }
         Err(AuthError::Database(_)) => {
@@ -201,7 +208,7 @@ async fn handle(State(state): State<McpState>, headers: HeaderMap, body: Bytes) 
         .into_response(None);
     }
     let params = message.get("params").cloned().unwrap_or_else(|| json!({}));
-    match dispatch(&state, &headers, method, &params).await {
+    match dispatch(state, &headers, method, &params).await {
         Ok(result) => respond(
             StatusCode::OK,
             json!({"jsonrpc": "2.0", "id": id, "result": result}),

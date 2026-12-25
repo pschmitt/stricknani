@@ -45,6 +45,7 @@
   let autofillController: AbortController | null = null;
 
   const locale = $derived(session.data?.locale ?? "en");
+  const connecting = $derived(page.url.pathname === resolve("/connect"));
   const accountCreated = $derived(page.url.searchParams.get("created") === "1");
   const accountDeleted = $derived(page.url.searchParams.get("goodbye") === "1");
   // Passkeys need the server to have them configured and a browser that can use them.
@@ -77,7 +78,7 @@
       void runConditionalSignIn({
         signIn: signInWithPasskey,
         renew: () => renewLoginCsrf(controller.signal),
-        onSignedIn: () => goto(resolve("/projects")),
+        onSignedIn: () => openLibrary(),
         signal: controller.signal,
       });
     });
@@ -87,6 +88,11 @@
     };
   });
 
+  /** After signing in; a pending connection request keeps its page. */
+  async function openLibrary(): Promise<void> {
+    if (!connecting) await goto(resolve("/projects"));
+  }
+
   async function submitPasskey() {
     if (passkeyBusy || submitting) return;
     passkeyFailure = null;
@@ -94,7 +100,7 @@
     autofillController?.abort();
     try {
       await signInWithPasskey();
-      await goto(resolve("/projects"));
+      await openLibrary();
     } catch (error) {
       passkeyFailure = classifyPasskeyLoginFailure(error);
     } finally {
@@ -137,7 +143,7 @@
     try {
       await signIn(email.trim(), password);
       password = "";
-      await goto(resolve("/projects"));
+      await openLibrary();
     } catch (error) {
       failure =
         error instanceof Error
@@ -169,6 +175,15 @@
       {#if session.expired}
         <div class="form-error" role="status">
           {t("Your session expired. Sign in again to continue.", locale)}
+        </div>
+      {/if}
+
+      {#if connecting}
+        <div class="form-success" role="status">
+          {t(
+            "An app wants to connect to Stricknani. Sign in first, then you can allow it.",
+            locale,
+          )}
         </div>
       {/if}
 

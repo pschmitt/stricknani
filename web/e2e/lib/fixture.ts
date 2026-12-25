@@ -292,6 +292,7 @@ export function serverEnvironment(
     OCR_ENABLED: "false",
     EXTERNAL_IMPORTS_ENABLED: "false",
     WAYBACK_ENABLED: "false",
+    MCP_ENABLED: "true",
     // The fixture must not call gravatar.com; with no network the fallback
     // route 404s and the browser logs it as a console error.
     GRAVATAR_ENABLED: "false",

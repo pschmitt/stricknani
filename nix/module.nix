@@ -298,7 +298,7 @@ in
     mcp.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Serve a Model Context Protocol endpoint at `/mcp`, so AI assistants can read and change a user's projects and yarns with one of the user's API tokens. Sets MCP_ENABLED.";
+      description = "Serve a Model Context Protocol endpoint at `/mcp`, so AI assistants can read and change a user's projects and yarns after signing in with OAuth or an API token. Sets MCP_ENABLED.";
     };
 
     ai = {

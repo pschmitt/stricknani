@@ -59,7 +59,10 @@
       const result = await startOidcLogin(
         providerId,
         session.data?.csrf_token ?? "",
-        resolve("/projects"),
+        // A pending connection request continues after signing in.
+        window.location.pathname === resolve("/connect")
+          ? window.location.pathname + window.location.search
+          : resolve("/projects"),
       );
       navigateToProvider(result);
     } catch (error) {
