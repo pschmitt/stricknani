@@ -73,8 +73,7 @@
     <ol class="import-progress__steps">
       {#each steps as step, index (step.id)}
         <li
-          class:done={index < current}
-          class:current={index === current}
+          class={{ done: index < current, current: index === current }}
           aria-current={index === current ? "step" : undefined}
         >
           <span class="import-progress__marker" aria-hidden="true">

@@ -33,9 +33,7 @@
 
 <div
   bind:this={row}
-  class="filter-chip-row"
-  class:fade-start={fadeStart}
-  class:fade-end={fadeEnd}
+  class={["filter-chip-row", { "fade-start": fadeStart, "fade-end": fadeEnd }]}
   role="group"
   aria-label={label}
   data-testid={testid}

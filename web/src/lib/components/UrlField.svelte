@@ -89,8 +89,7 @@
     <textarea
       {id}
       bind:this={element}
-      class="url-input"
-      class:has-actions={url !== null || showClear}
+      class={["url-input", { "has-actions": url !== null || showClear }]}
       rows="1"
       {maxlength}
       {placeholder}
@@ -139,8 +138,7 @@
        pointer. -->
   {#if url}
     <small
-      class="url-domain"
-      class:url-domain--hidden={!showDomain}
+      class={["url-domain", { "url-domain--hidden": !showDomain }]}
       id={domainId}
     >
       {domain}

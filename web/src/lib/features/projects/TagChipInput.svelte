@@ -188,8 +188,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
           id={`${id}-option-${index}`}
-          class="tag-suggestion"
-          class:active={index === active}
+          class={["tag-suggestion", { active: index === active }]}
           role="option"
           aria-selected={index === active}
           aria-label={suggestion.tag}

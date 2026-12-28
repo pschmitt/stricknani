@@ -423,7 +423,7 @@
     </div>
   </section>
 {:else if yarn}
-  {@const currentYarn = yarn}
+  {const currentYarn = $derived(yarn)}
   {#snippet detailsSection()}
     <aside class="spec-panel" aria-label={t("Yarn specifications", locale)}>
       <SectionHeading icon="info" tone="yarns">
@@ -666,7 +666,7 @@
         onleft={() => void leftYarn()}
       />
     {:else if foreignOwner(currentYarn.owner, userId)}
-      {@const foreign = foreignOwner(currentYarn.owner, userId)}
+      {const foreign = $derived(foreignOwner(currentYarn.owner, userId))}
       {#if foreign}
         <ForeignOwnerBanner kind="yarn" owner={foreign} {locale} />
       {/if}

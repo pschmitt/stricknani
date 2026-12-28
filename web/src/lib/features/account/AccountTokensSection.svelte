@@ -92,7 +92,7 @@
 
   {#if tokenError}<p class="notice-error" role="alert">{tokenError}</p>{/if}
 
-  <div class="disclosure" class:disclosure--open={tokenFormOpen}>
+  <div class={["disclosure", { "disclosure--open": tokenFormOpen }]}>
     <div class="disclosure__clip" id="token-panel" inert={!tokenFormOpen}>
       <form class="token-create" onsubmit={(event) => onAddToken(event)}>
         <label for="token-name">{t("Token name", locale)}</label>

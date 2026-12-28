@@ -68,9 +68,10 @@
 </script>
 
 <div
-  class="segmented"
-  class:segmented--compact={size === "compact"}
-  class:segmented--full={fullWidth}
+  class={[
+    "segmented",
+    { "segmented--compact": size === "compact", "segmented--full": fullWidth },
+  ]}
   role="radiogroup"
   aria-label={label}
   style:--segments={options.length}
@@ -83,8 +84,10 @@
       bind:this={buttons[index]}
       type="button"
       role="radio"
-      class="segmented__option"
-      class:segmented__option--on={index === selected}
+      class={[
+        "segmented__option",
+        { "segmented__option--on": index === selected },
+      ]}
       aria-checked={index === selected}
       aria-label={option.ariaLabel ?? (iconOnly ? option.label : undefined)}
       title={option.title ?? (iconOnly ? option.label : undefined)}

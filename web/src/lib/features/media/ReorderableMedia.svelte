@@ -514,10 +514,10 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="reorderable" class:expanded onkeydown={onRootKeydown}>
+<div class={["reorderable", { expanded }]} onkeydown={onRootKeydown}>
   {#if sortable}
     <div class="reorder-header">
-      <p class="reorder-hint" class:visually-hidden={!expanded} id={hintId}>
+      <p class={["reorder-hint", { "visually-hidden": !expanded }]} id={hintId}>
         {hint}
       </p>
       {#if expanded}
@@ -542,17 +542,14 @@
     </div>
   {/if}
   <ul
-    class="reorder-list"
-    class:dragging={dragId !== null}
+    class={["reorder-list", { dragging: dragId !== null }]}
     bind:this={listElement}
     aria-label={label}
   >
     {#each shown as item, index (item.id)}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <li
-        class="reorder-item"
-        class:sortable
-        class:lifted={dragId === item.id}
+        class={["reorder-item", { sortable, lifted: dragId === item.id }]}
         data-tile={item.id}
         tabindex="0"
         aria-label={tileLabel(item, index)}

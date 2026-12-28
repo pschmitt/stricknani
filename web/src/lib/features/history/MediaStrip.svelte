@@ -42,10 +42,10 @@
 {:else}
   <ul class="strip" data-tone={tone}>
     {#each marks as mark, index (`${index}:${mark.label}`)}
-      {@const entry = Object.hasOwn(media, mark.label)
-        ? media[mark.label]
-        : undefined}
-      {@const status = statusText(mark.status)}
+      {const entry = $derived(
+        Object.hasOwn(media, mark.label) ? media[mark.label] : undefined,
+      )}
+      {const status = $derived(statusText(mark.status))}
       <li class="tile" data-status={mark.status} title={mark.label}>
         <span class="thumb">
           {#if entry && onopen && entry.url}

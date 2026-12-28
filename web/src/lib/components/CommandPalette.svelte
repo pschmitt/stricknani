@@ -369,7 +369,7 @@
             {/if}
           </div>
           {#each group.rows as row (row.entry.id)}
-            {@const index = indexOf.get(row) ?? 0}
+            {const index = $derived(indexOf.get(row) ?? 0)}
             <div
               class="palette__row"
               role="option"

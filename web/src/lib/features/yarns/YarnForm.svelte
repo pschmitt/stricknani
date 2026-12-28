@@ -845,7 +845,7 @@
     </PageHeader>
 
     {#if foreignOwner(loadedYarn?.owner, userId)}
-      {@const foreign = foreignOwner(loadedYarn?.owner, userId)}
+      {const foreign = $derived(foreignOwner(loadedYarn?.owner, userId))}
       {#if foreign}
         <ForeignOwnerBanner kind="yarn" owner={foreign} {locale} />
       {/if}
@@ -1348,7 +1348,7 @@
     onconfirm={() => void confirmLoadLatestValues()}
   />
   {#if loadedYarn}
-    {@const yarnToDelete = loadedYarn}
+    {const yarnToDelete = $derived(loadedYarn)}
     <ConfirmDialog
       bind:this={deleteDialog}
       titleId="delete-yarn-title"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import { fileDrop } from "#lib/components/file-drop.ts";
   import SharedButton from "#lib/components/Button.svelte";
   import { goto } from "$app/navigation";
@@ -936,7 +937,7 @@
     {:else if profile}
       <div
         class="profile"
-        use:fileDrop={{
+        {@attach fromAction(fileDrop, () => ({
           enabled: operation === null && avatarUploadEnabled,
           accept: "image/*",
           label: t("Drop to use as profile picture", locale),
@@ -945,7 +946,7 @@
           },
           onRejected: () =>
             (avatarError = t("Choose a supported image file.", locale)),
-        }}
+        }))}
       >
         <div class="avatar">
           <button
@@ -957,7 +958,7 @@
             onclick={() => avatarDialog?.open()}
           >
             {#if profile.avatar_url && profile.avatar_url !== brokenAvatarUrl}
-              {@const source = profile.avatar_url}
+              {const source = $derived(profile.avatar_url)}
               {#key source}
                 <img
                   src={source}

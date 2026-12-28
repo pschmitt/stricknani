@@ -25,8 +25,7 @@
 </script>
 
 <span
-  class="owner-badge"
-  class:compact
+  class={["owner-badge", { compact }]}
   role={compact ? "img" : undefined}
   title={label}
   aria-label={label}

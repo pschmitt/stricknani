@@ -135,8 +135,7 @@
   {#if open}
     <div
       id={`${id}-options`}
-      class="menu"
-      class:upward
+      class={["menu", { upward }]}
       role="listbox"
       aria-label={label}
     >
@@ -145,7 +144,7 @@
           type="button"
           role="option"
           aria-selected={option.value === value}
-          class:active={index === active}
+          class={{ active: index === active }}
           onkeydown={keydown}
           onclick={() => choose(index)}
           onfocus={() => (active = index)}

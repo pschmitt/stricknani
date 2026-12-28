@@ -310,7 +310,7 @@
   {:else}
     <ul class="trash__list" data-testid="trash-list">
       {#each items as item (trashItemKey(item))}
-        {@const busy = busyKey === trashItemKey(item)}
+        {const busy = $derived(busyKey === trashItemKey(item))}
         <li class="trash__row" data-kind={item.kind}>
           <span class="trash__thumb" data-testid="trash-thumb">
             {#if item.thumbnail_url && failedThumbs[trashItemKey(item)] !== item.thumbnail_url}
@@ -387,8 +387,10 @@
               </span>
               <span aria-hidden="true"> · </span>
               <span
-                class="trash__days"
-                class:trash__days--due={item.days_remaining <= 0}
+                class={[
+                  "trash__days",
+                  { "trash__days--due": item.days_remaining <= 0 },
+                ]}
               >
                 {daysLeftLabel(item.days_remaining, locale)}
               </span>

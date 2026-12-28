@@ -75,16 +75,18 @@
 
 <ol class="change-list" aria-label={label ?? t("Recorded changes", locale)}>
   {#each changes.items as item, index (`${index}:${item.field}`)}
-    {@const kind = changeKind(item)}
-    {@const parts = segments(item, locale)}
-    {@const change = delta(item)}
-    {@const thumbs = media !== null && hasMediaThumbnails(item, media)}
-    {@const marks = thumbs
-      ? markMediaLists(
-          mediaLabels(item, item.before) ?? [],
-          mediaLabels(item, item.after) ?? [],
-        )
-      : null}
+    {const kind = $derived(changeKind(item))}
+    {const parts = $derived(segments(item, locale))}
+    {const change = $derived(delta(item))}
+    {const thumbs = $derived(media !== null && hasMediaThumbnails(item, media))}
+    {const marks = $derived(
+      thumbs
+        ? markMediaLists(
+            mediaLabels(item, item.before) ?? [],
+            mediaLabels(item, item.after) ?? [],
+          )
+        : null,
+    )}
     <li class="change" data-kind={kind}>
       <header class="change-head">
         <svelte:element this={headingTag} class="change-title">
@@ -111,7 +113,7 @@
             />
           {:else}
             <!-- prettier-ignore -->
-            <p class="value" class:value--empty={isEmptyValue(item.before)}>{#each parts.before as part, partIndex (partIndex)}{#if part.changed}<del>{part.text}</del>{:else}{part.text}{/if}{/each}</p>
+            <p class={["value", { "value--empty": isEmptyValue(item.before) }]}>{#each parts.before as part, partIndex (partIndex)}{#if part.changed}<del>{part.text}</del>{:else}{part.text}{/if}{/each}</p>
           {/if}
         </section>
         <span class="change-arrow" aria-hidden="true">
@@ -141,7 +143,7 @@
             />
           {:else}
             <!-- prettier-ignore -->
-            <p class="value" class:value--empty={isEmptyValue(item.after)}>{#each parts.after as part, partIndex (partIndex)}{#if part.changed}<ins>{part.text}</ins>{:else}{part.text}{/if}{/each}</p>
+            <p class={["value", { "value--empty": isEmptyValue(item.after) }]}>{#each parts.after as part, partIndex (partIndex)}{#if part.changed}<ins>{part.text}</ins>{:else}{part.text}{/if}{/each}</p>
           {/if}
         </section>
       </div>

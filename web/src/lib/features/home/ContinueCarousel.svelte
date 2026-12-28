@@ -165,8 +165,7 @@
   {:else if items.length > 0}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <ul
-      class="continue__track"
-      class:continue__track--single={!many}
+      class={["continue__track", { "continue__track--single": !many }]}
       aria-label={t("Continue knitting", locale)}
       bind:this={scroller}
       onscroll={onScroll}

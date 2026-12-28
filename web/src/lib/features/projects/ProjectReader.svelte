@@ -860,7 +860,7 @@
     </div>
   </section>
 {:else if project}
-  {@const currentProject = project}
+  {const currentProject = $derived(project)}
   {#snippet detailsSection()}
     <section class="reader-facts-card" aria-labelledby="reader-facts-title">
       <SectionHeading id="reader-facts-title" icon="info">
@@ -896,14 +896,16 @@
   {/snippet}
 
   {#snippet materialsSection()}
-    {@const hasProjectCare =
+    {const hasProjectCare = $derived(
       currentProject.washing_instructions?.trim() ||
-      currentProject.washing_symbols?.temperature ||
-      currentProject.washing_symbols?.drying}
-    {@const yarnCare =
+        currentProject.washing_symbols?.temperature ||
+        currentProject.washing_symbols?.drying,
+    )}
+    {const yarnCare = $derived(
       !hasProjectCare && currentProject.yarn_ids.length === 1
         ? yarns.find((yarn) => yarn.id === currentProject.yarn_ids[0])
-        : undefined}
+        : undefined,
+    )}
     <Disclosure
       class="materials-card"
       icon="needle"
@@ -1064,7 +1066,7 @@
           {#each orderedSteps as step (step.id)}
             <li
               id={`step-${step.id}`}
-              class:current-step={step.id === currentStepId}
+              class={{ "current-step": step.id === currentStepId }}
               aria-current={step.id === currentStepId ? "step" : undefined}
             >
               <span class="step-number" aria-hidden="true">
@@ -1340,7 +1342,7 @@
         onleft={() => void leftProject()}
       />
     {:else if !adminData && foreignOwner(currentProject.owner, userId)}
-      {@const foreign = foreignOwner(currentProject.owner, userId)}
+      {const foreign = $derived(foreignOwner(currentProject.owner, userId))}
       {#if foreign}
         <ForeignOwnerBanner kind="project" owner={foreign} {locale} />
       {/if}

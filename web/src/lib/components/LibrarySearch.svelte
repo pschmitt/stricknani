@@ -309,8 +309,10 @@
               <!-- svelte-ignore a11y_click_events_have_key_events -->
               <div
                 id={optionId(index)}
-                class="suggestion-option"
-                class:suggestion-option--active={index === activeIndex}
+                class={[
+                  "suggestion-option",
+                  { "suggestion-option--active": index === activeIndex },
+                ]}
                 role="option"
                 tabindex="-1"
                 aria-selected={index === activeIndex}

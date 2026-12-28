@@ -138,13 +138,11 @@
 </script>
 
 <div
-  class="brand-header"
-  class:with-parent-column={reserveParentSlot}
+  class={["brand-header", { "with-parent-column": reserveParentSlot }]}
   bind:this={headerEl}
 >
   <a
-    class="brand-lockup"
-    class:parent-link={parent !== null}
+    class={["brand-lockup", { "parent-link": parent !== null }]}
     href={parent ?? href}
     aria-label={parent ? parentLabel : "Stricknani"}
   >
@@ -154,8 +152,7 @@
       </span>
     {/if}
     <span
-      class="brand-mark-wrap"
-      class:mark-hidden={!markShown}
+      class={["brand-mark-wrap", { "mark-hidden": !markShown }]}
       bind:this={markEl}
     >
       <BrandMark />

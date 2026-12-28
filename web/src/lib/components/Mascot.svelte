@@ -728,10 +728,10 @@
   <button
     bind:this={root}
     type="button"
-    class={["mascot mascot--live", moodClass]}
-    class:mascot--bob={bob}
-    class:mascot--roll={roll}
-    class:mascot--blink={blinking}
+    class={[
+      ["mascot mascot--live", moodClass],
+      { "mascot--bob": bob, "mascot--roll": roll, "mascot--blink": blinking },
+    ]}
     aria-label={label}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
@@ -745,11 +745,15 @@
   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
   <span
     bind:this={root}
-    class={["mascot", moodClass]}
-    class:mascot--decorative={reactive}
-    class:mascot--bob={bob}
-    class:mascot--roll={roll}
-    class:mascot--blink={blinking}
+    class={[
+      ["mascot", moodClass],
+      {
+        "mascot--decorative": reactive,
+        "mascot--bob": bob,
+        "mascot--roll": roll,
+        "mascot--blink": blinking,
+      },
+    ]}
     aria-hidden="true"
     onclick={reactive ? onDecorativeClick : undefined}
   >

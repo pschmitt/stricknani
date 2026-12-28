@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import { onDestroy, onMount, untrack } from "svelte";
   import ConfirmPrompt from "../editor/ConfirmPrompt.svelte";
   import { ApiError } from "#lib/api.ts";
@@ -506,7 +507,7 @@
       {:else}
         <label
           class="file-picker"
-          use:fileDrop={{
+          {@attach fromAction(fileDrop, () => ({
             enabled: !locked && allowPreview,
             accept: fileAccept,
             label: t("Drop to import this file", locale),
@@ -516,7 +517,7 @@
             },
             onRejected: () =>
               (message = t("This file type is not supported.", locale)),
-          }}
+          }))}
         >
           <span class="file-icon" aria-hidden="true">↑</span><strong>
             {selectedFile?.name ?? t("Choose a file", locale)}
@@ -532,7 +533,7 @@
       {/if}
 
       <div class="import-card__actions">
-        <label class="ai-toggle" class:ai-toggle--off={!allowAi}>
+        <label class={["ai-toggle", { "ai-toggle--off": !allowAi }]}>
           <input
             type="checkbox"
             checked={allowAi && useAi}

@@ -344,7 +344,7 @@
       <nav class="primary-nav" aria-label={t("Your library", locale)}>
         {#each mainNavigation as item}
           <a
-            class:active={isActive(item.href)}
+            class={{ active: isActive(item.href) }}
             aria-current={isActive(item.href) ? "page" : undefined}
             data-tone={item.icon}
             href={linkTo(item.href)}
@@ -362,7 +362,7 @@
       <nav class="secondary-nav" aria-label={t("More navigation", locale)}>
         {#each secondaryNavigation as item}
           <a
-            class:active={isActive(item.href)}
+            class={{ active: isActive(item.href) }}
             aria-current={isActive(item.href) ? "page" : undefined}
             data-tone={item.icon}
             href={linkTo(item.href)}
@@ -376,9 +376,8 @@
       </nav>
       <nav class="secondary-nav rail-footer" aria-label={t("Account", locale)}>
         <a
-          class="rail-account"
+          class={["rail-account", { active: isActive("/account") }]}
           aria-label={t("Account", locale)}
-          class:active={isActive("/account")}
           aria-current={isActive("/account") ? "page" : undefined}
           data-tone="account"
           href={linkTo("/account")}
@@ -391,9 +390,12 @@
         </a>
         {#if canManageAdmin}
           <a
-            class:active={isActive("/admin/users") ||
-              isActive("/admin/audit") ||
-              isActive("/admin/backups")}
+            class={{
+              active:
+                isActive("/admin/users") ||
+                isActive("/admin/audit") ||
+                isActive("/admin/backups"),
+            }}
             aria-current={isActive("/admin/users") ||
             isActive("/admin/audit") ||
             isActive("/admin/backups")
@@ -409,7 +411,7 @@
           </a>
         {/if}
         <a
-          class:active={isActive("/about")}
+          class={{ active: isActive("/about") }}
           aria-current={isActive("/about") ? "page" : undefined}
           data-tone="info"
           href={linkTo("/about")}
@@ -444,7 +446,7 @@
       <nav class="mobile-navigation" aria-label={t("Main navigation", locale)}>
         {#each phoneNavigation as item}
           <a
-            class:active={isActive(item.href)}
+            class={{ active: isActive(item.href) }}
             aria-current={isActive(item.href) ? "page" : undefined}
             data-tone={item.icon}
             href={linkTo(item.href)}
@@ -458,8 +460,7 @@
         <!-- The avatar replaces the "more" glyph: it is decorative (the
              link is named "More"); without an avatar the glyph shows. -->
         <a
-          class="more-tab"
-          class:active={moreActive}
+          class={["more-tab", { active: moreActive }]}
           aria-current={moreActive ? "page" : undefined}
           data-tone="more"
           href={linkTo("/more")}

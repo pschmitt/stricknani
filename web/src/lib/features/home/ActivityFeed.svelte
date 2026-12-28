@@ -160,14 +160,14 @@
           {/if}
           <ol class="tl__entries">
             {#each day.items as item, index (item.id)}
-              {@const name = activityResourceName(item, locale)}
-              {@const headline = activityHeadline(item, locale)}
-              {@const sharing = activitySharing(item, locale)}
-              {@const actor = activityItemActor(item)}
-              {@const detail = activityDetail(item, locale)}
-              {@const note = activityStateNote(item, locale)}
-              {@const icon = activityIcon(item.action)}
-              {@const tone = auditActionTone(item.action)}
+              {const name = $derived(activityResourceName(item, locale))}
+              {const headline = $derived(activityHeadline(item, locale))}
+              {const sharing = $derived(activitySharing(item, locale))}
+              {const actor = $derived(activityItemActor(item))}
+              {const detail = $derived(activityDetail(item, locale))}
+              {const note = $derived(activityStateNote(item, locale))}
+              {const icon = $derived(activityIcon(item.action))}
+              {const tone = $derived(auditActionTone(item.action))}
               {#snippet row()}
                 <span class="tl__node" data-tone={tone} aria-hidden="true">
                   {#if icon === "sparkle"}

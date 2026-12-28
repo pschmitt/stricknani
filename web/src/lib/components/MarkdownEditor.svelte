@@ -258,9 +258,10 @@
 </script>
 
 <div
-  class="md-editor"
-  class:md-editor--sticky={sticky}
-  class:md-editor--disabled={disabled}
+  class={[
+    "md-editor",
+    { "md-editor--sticky": sticky, "md-editor--disabled": disabled },
+  ]}
   data-ready={core ? "true" : "false"}
   style:--md-rows={rows}
 >
@@ -273,8 +274,12 @@
       {#each tools as tool (tool.command)}
         <button
           type="button"
-          class="md-editor__tool"
-          class:md-editor__tool--on={shown === "visual" && formats?.[tool.key]}
+          class={[
+            "md-editor__tool",
+            {
+              "md-editor__tool--on": shown === "visual" && formats?.[tool.key],
+            },
+          ]}
           aria-label={t(tool.name, locale)}
           title={t(tool.name, locale)}
           aria-pressed={shown === "visual"
@@ -295,8 +300,7 @@
       <span class="md-editor__sep" aria-hidden="true"></span>
       <button
         type="button"
-        class="md-editor__tool"
-        class:md-editor__tool--on={shown === "raw"}
+        class={["md-editor__tool", { "md-editor__tool--on": shown === "raw" }]}
         aria-label={t("Edit as Markdown", locale)}
         title={unsupported
           ? t(
@@ -343,7 +347,7 @@
   {:else}
     <textarea
       {id}
-      use:focusOnHash
+      {@attach focusOnHash}
       bind:this={rawArea}
       bind:value
       {rows}

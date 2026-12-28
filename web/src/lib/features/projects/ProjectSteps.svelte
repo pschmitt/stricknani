@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import AddMediaControl from "#lib/components/AddMediaControl.svelte";
   import Button from "#lib/components/Button.svelte";
   import { fileDrop } from "#lib/components/file-drop.ts";
@@ -89,8 +90,10 @@
   {#if steps.length}
     <ol class="step-editor-list">
       {#each steps as step, index (step.key)}
-        {@const stepPhotos = imagesOfStep(step.id)}
-        {@const stepLabel = `${t("Step", locale)} ${index + 1}: ${step.title}`}
+        {const stepPhotos = $derived(imagesOfStep(step.id))}
+        {const stepLabel = $derived(
+          `${t("Step", locale)} ${index + 1}: ${step.title}`,
+        )}
         <li class="step-editor-card">
           <div class="step-editor-heading">
             <h3>{t("Step", locale)} {index + 1}</h3>
@@ -165,14 +168,14 @@
           {#if project && !isCreating}
             <div
               class="step-photos"
-              use:fileDrop={{
+              {@attach fromAction(fileDrop, () => ({
                 enabled: mediaUploadAvailable && step.id !== undefined,
                 accept: "image/*",
                 multiple: true,
                 label: t("Drop to add photos", locale),
                 onFiles: (files) => void addImages(files, step.id),
                 onRejected: () => onImageRejected(),
-              }}
+              }))}
             >
               <h4>{t("Step photos", locale)}</h4>
               <AddMediaControl

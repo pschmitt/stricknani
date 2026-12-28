@@ -5,7 +5,7 @@
 
   /**
    * One obvious way to add photos or files: a single button that opens the picker (several files
-   * at once), plus the camera on phones. A drop target around it (`use:fileDrop`) hands files to
+   * at once), plus the camera on phones. A drop target around it (the `fileDrop` action) hands files to
    * the same `onFiles`. With `empty` it grows into a dashed drop area.
    */
   let {
@@ -51,7 +51,7 @@
   }
 </script>
 
-<div class="add-media" class:add-media--empty={empty}>
+<div class={["add-media", { "add-media--empty": empty }]}>
   <div class="add-media__row">
     <Button
       type="button"

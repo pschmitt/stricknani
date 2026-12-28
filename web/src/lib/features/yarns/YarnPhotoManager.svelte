@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import CloseButton from "#lib/components/CloseButton.svelte";
   import { onMount, tick, untrack } from "svelte";
   import { ApiError } from "#lib/api.ts";
@@ -245,7 +246,7 @@
 <section
   class="photo-manager"
   aria-labelledby="photo-manager-title"
-  use:fileDrop={{
+  {@attach fromAction(fileDrop, () => ({
     enabled: mediaUploadAvailable && !uploading,
     accept: "image/*",
     label: t("Drop to add photos", locale),
@@ -255,7 +256,7 @@
       uploadMessage = "";
       errorMessage = t("Choose a supported image file.", locale);
     },
-  }}
+  }))}
 >
   <header class="photo-heading">
     <div>

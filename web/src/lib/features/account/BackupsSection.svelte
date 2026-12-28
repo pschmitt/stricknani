@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import ActionLabel from "#lib/components/ActionLabel.svelte";
   import NavIcon from "#lib/components/NavIcon.svelte";
   import FancySelect from "#lib/components/FancySelect.svelte";
@@ -355,7 +356,7 @@
   <section
     class="card"
     aria-labelledby="restore-title"
-    use:fileDrop={{
+    {@attach fromAction(fileDrop, () => ({
       enabled: !busy,
       accept: restoreAccept,
       label: t("Drop to restore from this file", locale),
@@ -364,7 +365,7 @@
         result = null;
         failure = "invalid_archive";
       },
-    }}
+    }))}
   >
     <header class="card__header">
       <span class="card__icon" aria-hidden="true">

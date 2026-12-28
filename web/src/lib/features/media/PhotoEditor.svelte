@@ -321,8 +321,7 @@
       bind:clientHeight={areaHeight}
     >
       <div
-        class="stage"
-        class:ready={natural !== null}
+        class={["stage", { ready: natural !== null }]}
         bind:this={stageElement}
         style:width={`${stage.width}px`}
         style:height={`${stage.height}px`}
@@ -347,8 +346,7 @@
           </div>
           <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
           <div
-            class="crop-box"
-            class:compact
+            class={["crop-box", { compact }]}
             role="group"
             tabindex="0"
             aria-label={t("Drag the corners to crop.", locale)}

@@ -276,13 +276,13 @@
   {:else}
     <ol class="timeline" aria-label={t("Recent changes", locale)}>
       {#each visible as event (event.id)}
-        {@const tone = actionTone(event.action)}
-        {@const icon = activityIcon(event.action)}
-        {@const actor = historyActor(event)}
-        {@const owner = ownerOf(event)}
-        {@const admin = impersonator(event)}
-        {@const open = expanded[event.id] === true}
-        {@const entry = details[event.id]}
+        {const tone = $derived(actionTone(event.action))}
+        {const icon = $derived(activityIcon(event.action))}
+        {const actor = $derived(historyActor(event))}
+        {const owner = $derived(ownerOf(event))}
+        {const admin = $derived(impersonator(event))}
+        {const open = $derived(expanded[event.id] === true)}
+        {const entry = $derived(details[event.id])}
         <li class="entry" data-tone={tone}>
           <span class="dot" aria-hidden="true">
             {#if icon === "sparkle"}
@@ -359,7 +359,7 @@
             onclick={() => toggle(event)}
           >
             {@render summary()}
-            <span class="entry-chevron" class:entry-chevron--open={open}>
+            <span class={["entry-chevron", { "entry-chevron--open": open }]}>
               <NavIcon name="chevron-down" />
             </span>
           </button>

@@ -290,7 +290,7 @@
 )}
   <ul class="tile-grid" aria-label={label}>
     {#each items as item, index (item.id)}
-      {@const foreign = foreignOwner(item.owner, userId)}
+      {const foreign = $derived(foreignOwner(item.owner, userId))}
       <li>
         <a
           class="tile"

@@ -52,11 +52,15 @@
 {#if currentEvent}
   {#key currentEvent.id}
     <div
-      class="action-feedback"
-      class:action-feedback--error={currentEvent.kind === "error"}
-      class:action-feedback--purged={currentEvent.kind === "purged"}
+      class={[
+        "action-feedback",
+        {
+          "action-feedback--error": currentEvent.kind === "error",
+          "action-feedback--purged": currentEvent.kind === "purged",
+          "action-feedback--has-action": Boolean(currentEvent.action),
+        },
+      ]}
       data-kind={currentEvent.kind}
-      class:action-feedback--has-action={Boolean(currentEvent.action)}
       role={currentEvent.kind === "error" ? "alert" : "status"}
       aria-live={currentEvent.kind === "error" ? "assertive" : "polite"}
       aria-atomic="true"
@@ -82,7 +86,7 @@
       </span>
       <span class="action-feedback__text">{currentEvent.message}</span>
       {#if currentEvent.action}
-        {@const action = currentEvent.action}
+        {const action = $derived(currentEvent.action)}
         <button
           type="button"
           class="action-feedback__action"

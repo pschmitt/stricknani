@@ -19,8 +19,7 @@
 </script>
 
 <button
-  class="filter-chip"
-  class:filter-chip--selected={selected}
+  class={["filter-chip", { "filter-chip--selected": selected }]}
   type="button"
   aria-pressed={selected}
   data-testid={testid}

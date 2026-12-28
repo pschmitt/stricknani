@@ -477,8 +477,10 @@
 
 {#if (enabled || readStateEnabled) && ownerId !== null && sourceLink.length > 0}
   <section
-    class="archive-control"
-    class:archive-control--linked={archiveHref !== null}
+    class={[
+      "archive-control",
+      { "archive-control--linked": archiveHref !== null },
+    ]}
     aria-busy={busy}
   >
     <!-- One line: the archived copy, the status (cut short when tight; full text on hover and for

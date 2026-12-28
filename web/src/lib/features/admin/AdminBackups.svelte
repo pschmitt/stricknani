@@ -166,8 +166,10 @@
     {/if}
     {#if list.last_restore && !(undoTarget && list.last_restore.status === "succeeded")}
       <section
-        class="banner"
-        class:banner--problem={list.last_restore.status === "failed"}
+        class={[
+          "banner",
+          { "banner--problem": list.last_restore.status === "failed" },
+        ]}
         role={list.last_restore.status === "failed" ? "alert" : "status"}
         data-testid="last-restore"
       >
@@ -254,8 +256,10 @@
             <h2 class="day-title">{dayTitle(group.label)}</h2>
             <ul class="backup-list">
               {#each group.entries as entry (entry.name)}
-                {@const blocked = problem(entry)}
-                {@const age = relativeAge(entry.created_at, now, locale)}
+                {const blocked = $derived(problem(entry))}
+                {const age = $derived(
+                  relativeAge(entry.created_at, now, locale),
+                )}
                 <li class="backup-row" data-backup={entry.name}>
                   <div class="backup-head">
                     <BackupKindBadge kind={entry.kind} {locale} />

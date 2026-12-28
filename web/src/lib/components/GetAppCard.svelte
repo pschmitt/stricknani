@@ -51,8 +51,7 @@
 
 <section
   bind:this={card}
-  class="app-card"
-  class:app-card--prominent={variant === "prominent"}
+  class={["app-card", { "app-card--prominent": variant === "prominent" }]}
   aria-labelledby="app-card-title"
 >
   <!-- Android robot head, Phosphor Icons (fill, 2.1.1), MIT. -->

@@ -30,8 +30,7 @@
 </script>
 
 <a
-  class="create-fab"
-  class:create-fab--collapsed={collapsed}
+  class={["create-fab", { "create-fab--collapsed": collapsed }]}
   {href}
   aria-label={label}
   data-testid={testId}

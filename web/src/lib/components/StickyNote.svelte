@@ -626,8 +626,7 @@
 {:else}
   <div
     bind:this={root}
-    class="notes"
-    class:notes--placed={placed}
+    class={["notes", { "notes--placed": placed }]}
     data-phase={phase}
     data-side={side}
     data-lift={lifted ? "" : undefined}
@@ -645,8 +644,7 @@
     <button
       bind:this={fab}
       type="button"
-      class="notes__fab"
-      class:notes__fab--dragging={dragging}
+      class={["notes__fab", { "notes__fab--dragging": dragging }]}
       aria-expanded={expanded}
       aria-controls={cardId}
       aria-label={title}

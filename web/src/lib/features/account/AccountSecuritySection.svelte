@@ -77,7 +77,7 @@
         </SharedButton>
       </div>
     </div>
-    <div class="disclosure" class:disclosure--open={passwordOpen}>
+    <div class={["disclosure", { "disclosure--open": passwordOpen }]}>
       <div class="disclosure__clip" id="password-panel" inert={!passwordOpen}>
         {#if passwordError}<p class="notice-error" role="alert">
             {passwordError}

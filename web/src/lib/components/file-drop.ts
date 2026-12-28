@@ -1,8 +1,9 @@
 /**
  * Drag files from the desktop onto a target that already has a file picker.
  *
- * `use:fileDrop` is only an enhancement: the picker button stays the accessible way in, and the
- * dropped files go to the same handler the picker calls, so validation and feedback never differ.
+ * `fileDrop` is an action, attached with `{@attach fromAction(fileDrop, () => options)}`. It is only
+ * an enhancement: the picker button stays the accessible way in, and the dropped files go to the
+ * same handler the picker calls, so validation and feedback never differ.
  * `installFileDropGuard` keeps the browser from navigating away when a file lands outside a target.
  */
 

@@ -21,8 +21,7 @@
   compact list.
 -->
 <div
-  class="library-grid"
-  class:library-grid--refreshing={refreshing}
+  class={["library-grid", { "library-grid--refreshing": refreshing }]}
   aria-live="polite"
   aria-busy={busy || refreshing || undefined}
 >

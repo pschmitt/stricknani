@@ -88,16 +88,17 @@
 
 {#if items.length > 0}
   <section
-    class="photo-strip"
-    class:photo-strip--printable={printable}
+    class={["photo-strip", { "photo-strip--printable": printable }]}
     aria-label={label}
     data-count={items.length}
   >
     <div class="photo-strip__frame">
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
       <ul
-        class="photo-strip__track"
-        class:photo-strip__track--single={items.length === 1}
+        class={[
+          "photo-strip__track",
+          { "photo-strip__track--single": items.length === 1 },
+        ]}
         bind:this={track}
         tabindex={items.length > 1 ? 0 : -1}
         aria-label={label}

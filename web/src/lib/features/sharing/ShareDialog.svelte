@@ -265,7 +265,7 @@
         <span class="share-person__owner">{t("Owner", locale)}</span>
       </li>
       {#each list.shares as share (share.user.id)}
-        {@const busy = busyIds.includes(share.user.id)}
+        {const busy = $derived(busyIds.includes(share.user.id))}
         <li class="share-person">
           <span class="share-person__name">
             <UserLabel user={personUser(share.user)} {locale} />

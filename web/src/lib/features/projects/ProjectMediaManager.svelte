@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from "svelte/attachments";
   import AddMediaControl from "#lib/components/AddMediaControl.svelte";
   import Button from "#lib/components/Button.svelte";
   import { fileDrop } from "#lib/components/file-drop.ts";
@@ -101,7 +102,7 @@
   {/if}
   <div
     class="media-drop"
-    use:fileDrop={{
+    {@attach fromAction(fileDrop, () => ({
       enabled: mediaUploadAvailable,
       accept: "image/*",
       multiple: true,
@@ -109,7 +110,7 @@
       onFiles: (files) => void addImages(files),
       onRejected: () =>
         (mediaError = t("Choose a supported image file.", locale)),
-    }}
+    }))}
   >
     <h3>{t("Photos", locale)}</h3>
     {#if !titleImages.length && !otherImages.length}
@@ -184,12 +185,12 @@
   </div>
   <div
     class="media-drop"
-    use:fileDrop={{
+    {@attach fromAction(fileDrop, () => ({
       enabled: mediaUploadAvailable,
       multiple: true,
       label: t("Drop to attach a file", locale),
       onFiles: (files) => void addAttachments(files),
-    }}
+    }))}
   >
     {#if viewAttachments.length}
       <h3>{t("Attachments", locale)}</h3>

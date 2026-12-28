@@ -26,12 +26,16 @@
 </script>
 
 <span
-  class="audit-action-badge"
-  class:action-badge--update={tone === "update"}
-  class:action-badge--create={tone === "create"}
-  class:action-badge--upload={tone === "upload"}
-  class:action-badge--delete={tone === "delete"}
-  class:action-badge--unknown={!presentation.known}
+  class={[
+    "audit-action-badge",
+    {
+      "action-badge--update": tone === "update",
+      "action-badge--create": tone === "create",
+      "action-badge--upload": tone === "upload",
+      "action-badge--delete": tone === "delete",
+      "action-badge--unknown": !presentation.known,
+    },
+  ]}
 >
   <NavIcon name={presentation.icon} />
   <span title={label}>{label}</span>

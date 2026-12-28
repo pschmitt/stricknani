@@ -732,11 +732,11 @@
                 {t("You", locale)}
               </span>{/if}
           </div>
-          <span class="role-value" class:admin={user.is_admin}>
+          <span class={["role-value", { admin: user.is_admin }]}>
             <span class="cell-label">{t("Role", locale)}:</span>
             {user.is_admin ? t("Administrator", locale) : t("Member", locale)}
           </span>
-          <span class:inactive={!user.active} class="status-pill">
+          <span class={["status-pill", { inactive: !user.active }]}>
             <span class="cell-label">{t("Status", locale)}:</span>
             {user.active ? t("Active", locale) : t("Disabled", locale)}
           </span>

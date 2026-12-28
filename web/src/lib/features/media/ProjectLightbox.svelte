@@ -57,11 +57,9 @@
     if (node.complete && node.naturalWidth > 0) done();
     node.addEventListener("load", done);
     node.addEventListener("error", done);
-    return {
-      destroy: () => {
-        node.removeEventListener("load", done);
-        node.removeEventListener("error", done);
-      },
+    return () => {
+      node.removeEventListener("load", done);
+      node.removeEventListener("error", done);
     };
   }
 
@@ -126,7 +124,7 @@
       );
     };
     node.addEventListener("wheel", handler, { passive: false });
-    return { destroy: () => node.removeEventListener("wheel", handler) };
+    return () => node.removeEventListener("wheel", handler);
   }
 
   function pointerDistance() {
@@ -245,7 +243,7 @@
 <dialog
   bind:this={dialog}
   class="lightbox"
-  use:wheelZoom
+  {@attach wheelZoom}
   aria-label={t("Project image viewer", locale)}
   onclick={(event) => {
     if (event.target === dialog) close();
@@ -289,12 +287,10 @@
             onclick={() => move(-1)}
           />
         {/if}
-        <figure class:single-image={images.length === 1}>
+        <figure class={{ "single-image": images.length === 1 }}>
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <div
-            class="zoom-frame"
-            class:zoomed={zoom.scale > 1}
-            class:gesturing
+            class={["zoom-frame", { zoomed: zoom.scale > 1, gesturing }]}
             bind:this={frame}
             role="presentation"
             onpointerdown={onPointerDown}
@@ -319,12 +315,11 @@
                   />
                 {/if}
                 <img
-                  class="full"
-                  class:loaded={fullLoaded}
+                  class={["full", { loaded: fullLoaded }]}
                   src={activeImage.url}
                   alt={activeImage.alt_text || title}
                   draggable="false"
-                  use:markLoaded
+                  {@attach markLoaded}
                 />
               </div>
             {/key}

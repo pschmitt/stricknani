@@ -342,9 +342,10 @@
       {#if availableTags.length}
         <FilterSection title={t("Tags", locale)} testid="project-filters-tags">
           {#each availableTags as tag (tag)}
-            {@const tagSelected =
+            {const tagSelected = $derived(
               filters.tag.toLocaleLowerCase(locale) ===
-              tag.toLocaleLowerCase(locale)}
+                tag.toLocaleLowerCase(locale),
+            )}
             <FilterChip
               label={tag}
               selected={tagSelected}

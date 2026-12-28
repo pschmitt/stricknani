@@ -158,10 +158,12 @@
     <span class="action-overflow__visually-hidden">{label}</span>
   </summary>
   <div
-    class="action-overflow__panel"
+    class={[
+      "action-overflow__panel",
+      { "action-overflow__panel--positioned": positioned },
+    ]}
     role="group"
     aria-label={label}
-    class:action-overflow__panel--positioned={positioned}
     bind:this={panel}
     style:left={`${panelLeft}px`}
     style:top={`${panelTop}px`}

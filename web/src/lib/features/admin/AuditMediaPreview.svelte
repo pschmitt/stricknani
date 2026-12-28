@@ -34,8 +34,7 @@
 
 {#if variant === "note"}
   <span
-    class="media-note"
-    class:media-note--deleted={!available}
+    class={["media-note", { "media-note--deleted": !available }]}
     data-audit-media-note
     title={label}
   >

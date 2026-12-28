@@ -457,9 +457,11 @@
           <h2 class="day-heading" id={`audit-day-${day.key}`}>{day.label}</h2>
           <ol class="event-list">
             {#each day.events as event (event.id)}
-              {@const actor = auditActor(event, locale)}
-              {@const impersonated = auditImpersonatedBy(event, actor, locale)}
-              {@const resourceKind = event.resource.kind ?? "resource"}
+              {const actor = $derived(auditActor(event, locale))}
+              {const impersonated = $derived(
+                auditImpersonatedBy(event, actor, locale),
+              )}
+              {const resourceKind = $derived(event.resource.kind ?? "resource")}
               <li class="event-row">
                 <div
                   class="event-action"
@@ -476,8 +478,10 @@
                   />
                 </div>
                 <div
-                  class="event-resource"
-                  class:no-media={!event.media && !hasLifecycle(event)}
+                  class={[
+                    "event-resource",
+                    { "no-media": !event.media && !hasLifecycle(event) },
+                  ]}
                 >
                   {#if event.entity_type === "server" && event.server}
                     <p class="impersonation-event" data-audit-server>
@@ -570,11 +574,8 @@
                     {/if}
                   </span>
                   {#if filterUser}
-                    {@const role = auditUserRoleSentence(
-                      event,
-                      filterUser,
-                      actor,
-                      locale,
+                    {const role = $derived(
+                      auditUserRoleSentence(event, filterUser, actor, locale),
                     )}
                     {#if role}
                       <span class="user-role" data-testid="audit-user-role">

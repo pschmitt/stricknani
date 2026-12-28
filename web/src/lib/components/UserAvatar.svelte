@@ -23,13 +23,11 @@
 </script>
 
 <span
-  class="user-avatar"
-  class:large={size === "large"}
-  class:chip={size === "chip"}
+  class={["user-avatar", { large: size === "large", chip: size === "chip" }]}
   aria-hidden="true"
 >
   {#if imageSource}
-    {@const source = imageSource}
+    {const source = $derived(imageSource)}
     {#key source}
       <img
         src={source}

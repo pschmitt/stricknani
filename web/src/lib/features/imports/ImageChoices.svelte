@@ -24,7 +24,7 @@
   <legend>{title}</legend>
   <div class="image-grid">
     {#each images as image, index (image.url + index)}
-      <label class="image-choice" class:selected={image.selected}>
+      <label class={["image-choice", { selected: image.selected }]}>
         <input type="checkbox" bind:checked={image.selected} {disabled} />
         <!-- With external images off the proxy answers 503: show no preview. -->
         {#if external}<img

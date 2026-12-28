@@ -15,7 +15,7 @@
   } = $props();
 </script>
 
-<span class="action-label" class:action-label--sm={size === "sm"}>
+<span class={["action-label", { "action-label--sm": size === "sm" }]}>
   <NavIcon name={icon} />
   <span class="action-label__text">{@render children()}</span>
 </span>

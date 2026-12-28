@@ -138,10 +138,12 @@
       </SharedButton>
     </section>
   {:else if detail}
-    {@const resourceKind = detail.event.resource.kind ?? "resource"}
-    {@const eventDetailHref = `/app/admin/audit/${detail.event.id}`}
-    {@const actor = auditActor(detail.event, locale)}
-    {@const impersonated = auditImpersonatedBy(detail.event, actor, locale)}
+    {const resourceKind = $derived(detail.event.resource.kind ?? "resource")}
+    {const eventDetailHref = $derived(`/app/admin/audit/${detail.event.id}`)}
+    {const actor = $derived(auditActor(detail.event, locale))}
+    {const impersonated = $derived(
+      auditImpersonatedBy(detail.event, actor, locale),
+    )}
     <article class="event-card">
       <div class="event-actor">
         {#if impersonated}

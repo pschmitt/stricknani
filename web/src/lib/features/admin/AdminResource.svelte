@@ -424,7 +424,7 @@
         {/if}
 
         {#if resource.kind === "project"}
-          {@const project = resource.resource}
+          {const project = $derived(resource.resource)}
           <section
             class="resource-section"
             aria-labelledby="project-details-title"
@@ -460,7 +460,7 @@
               <div class="linked-resources">
                 <h3>{t("Linked yarns", locale)}</h3>
                 {#each relatedResources as related (related.id)}
-                  {@const yarn = related.resource}
+                  {const yarn = $derived(related.resource)}
                   <ResourceCard
                     kind="yarn"
                     name={yarn?.name ?? `${t("Yarn", locale)} #${related.id}`}
@@ -546,8 +546,8 @@
               <h2 id="images-title">{t("Images", locale)}</h2>
               <ul class="media-grid">
                 {#each project.images as image (image.id)}
-                  {@const imageStep = project.steps.find(
-                    (step) => step.id === image.step_id,
+                  {const imageStep = $derived(
+                    project.steps.find((step) => step.id === image.step_id),
                   )}
                   <li>
                     <a
@@ -603,7 +603,7 @@
             </section>
           {/if}
         {:else if resource.kind === "yarn"}
-          {@const yarn = resource.resource}
+          {const yarn = $derived(resource.resource)}
           <section
             class="resource-section"
             aria-labelledby="yarn-details-title"
@@ -665,7 +665,7 @@
               <div class="linked-resources">
                 <h3>{t("Linked projects", locale)}</h3>
                 {#each relatedResources as related (related.id)}
-                  {@const project = related.resource}
+                  {const project = $derived(related.resource)}
                   <ResourceCard
                     kind="project"
                     name={project?.name ??

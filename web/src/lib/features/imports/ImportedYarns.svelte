@@ -88,8 +88,8 @@
 </script>
 
 {#each yarns as yarn, index (index)}
-  {@const cardId = `import-yarn-${index}`}
-  {@const picks = options(yarn)}
+  {const cardId = $derived(`import-yarn-${index}`)}
+  {const picks = $derived(options(yarn))}
   <fieldset class="imported-yarn" data-testid="imported-yarn">
     <legend>{yarn.name || t("Imported yarn", locale)}</legend>
     {#if yarn.amount}<p class="supporting">
@@ -102,8 +102,10 @@
     >
       {#each choices as option (option.value)}
         <label
-          class="choice-card"
-          class:choice-card--on={yarn.choice === option.value}
+          class={[
+            "choice-card",
+            { "choice-card--on": yarn.choice === option.value },
+          ]}
         >
           <input
             type="radio"

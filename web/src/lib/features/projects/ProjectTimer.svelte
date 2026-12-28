@@ -603,12 +603,11 @@
 {/snippet}
 
 {#if enabled && !unsupported}
-  <div class="project-timer" class:running class:tick-step={tickStep}>
+  <div class={["project-timer", { running, "tick-step": tickStep }]}>
     <button
       type="button"
-      class="timer-chip"
+      class={["timer-chip", { "timer-chip--due": reminderDue }]}
       hidden={!showChip}
-      class:timer-chip--due={reminderDue}
       aria-haspopup="dialog"
       aria-label={shortTime
         ? `${t("Knitting time", locale)}: ${shortTime}`
@@ -856,8 +855,7 @@
       border-color 120ms ease;
     -webkit-tap-highlight-color: transparent;
   }
-  .timer-chip:active,
-  .timer-chip[aria-expanded="true"] {
+  .timer-chip:active {
     background: var(--accent-wash);
   }
   @media (hover: hover) {

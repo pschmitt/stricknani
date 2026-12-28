@@ -372,7 +372,7 @@
       </thead>
       <tbody>
         {#each countRows as row (row.key)}
-          <tr class:differs={row.differs}>
+          <tr class={{ differs: row.differs }}>
             <th scope="row">{row.label}</th>
             <td>{row.now}</td>
             <td>{row.then}</td>

@@ -499,7 +499,7 @@
       >
         {t("Clear", locale)}
       </Button>
-      <p class="calc-status" class:visible={calculating} role="status">
+      <p class={["calc-status", { visible: calculating }]} role="status">
         {calculating ? t("Calculating…", locale) : ""}
       </p>
     </div>
@@ -520,8 +520,7 @@
 
   {#if result}
     <section
-      class="results"
-      class:stale={calculating}
+      class={["results", { stale: calculating }]}
       aria-labelledby="results-title"
       aria-live="polite"
       aria-busy={calculating}

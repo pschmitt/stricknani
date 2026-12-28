@@ -47,9 +47,13 @@
 </script>
 
 <header
-  class="page-header"
-  class:page-header--has-actions={actions && !inBar}
-  class:page-header--stacked={stackedActions}
+  class={[
+    "page-header",
+    {
+      "page-header--has-actions": actions && !inBar,
+      "page-header--stacked": stackedActions,
+    },
+  ]}
   aria-labelledby={titleId}
   bind:this={headerEl}
 >

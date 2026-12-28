@@ -40,8 +40,7 @@
 </script>
 
 <button
-  class="filters-trigger"
-  class:filters-trigger--active={count > 0}
+  class={["filters-trigger", { "filters-trigger--active": count > 0 }]}
   type="button"
   aria-haspopup="dialog"
   data-testid={testid ? `${testid}-open` : undefined}

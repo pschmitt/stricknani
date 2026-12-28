@@ -140,17 +140,18 @@
     )}
   </p>
   {#each domains as domain (domain)}
-    {@const order = orders[domain]}
+    {const order = $derived(orders[domain])}
     <div class="group" role="group" aria-labelledby={`detail-cards-${domain}`}>
       <h3 id={`detail-cards-${domain}`}>{title(domain)}</h3>
       <ul class="order-list">
         {#each order as id, index (id)}
           <li
             data-card={id}
-            class:dragging={dragDomain === domain && dragFrom === index}
-            class:drop={dragDomain === domain &&
-              dropTo === index &&
-              dragFrom !== index}
+            class={{
+              dragging: dragDomain === domain && dragFrom === index,
+              drop:
+                dragDomain === domain && dropTo === index && dragFrom !== index,
+            }}
           >
             <span
               class="grip"

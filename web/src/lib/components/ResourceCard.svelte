@@ -113,9 +113,13 @@
 {/snippet}
 
 <div
-  class="resource-card"
-  class:library={variant === "library"}
-  class:library-row={variant === "library-row"}
+  class={[
+    "resource-card",
+    {
+      library: variant === "library",
+      "library-row": variant === "library-row",
+    },
+  ]}
 >
   {#if href}
     <a class="resource-card__link" {href}>

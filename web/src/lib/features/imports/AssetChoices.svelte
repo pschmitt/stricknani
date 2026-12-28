@@ -30,7 +30,7 @@
   <legend>{t("Diagrams and documents", locale)}</legend>
   <ul>
     {#each assets as asset, index (asset.url + index)}
-      <li class:selected={asset.selected}>
+      <li class={{ selected: asset.selected }}>
         <label>
           <input type="checkbox" bind:checked={asset.selected} {disabled} />
           {#if asset.kind === "diagram" && external}
