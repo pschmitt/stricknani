@@ -5,6 +5,7 @@
 # artifacts.
 {
   lib,
+  cargo,
   craneLib,
 }:
 
@@ -37,7 +38,18 @@ let
   };
 
   # Built from Cargo.toml and Cargo.lock only: unchanged unless a dependency changes.
-  cargoArtifacts = craneLib.buildDepsOnly commonArgs;
+  cargoArtifacts = craneLib.buildDepsOnly (
+    commonArgs
+    # Crane compiles the dependencies against an empty stub, so cargo 1.100+ reports all of them as
+    # unused. Allow that in the stub's manifest only: the real one keeps the lint. Older cargo does
+    # not know the `lints.cargo` table and would warn about it instead.
+    // lib.optionalAttrs (lib.versionAtLeast cargo.version "1.100") {
+      extraDummyScript = ''
+        chmod u+w $out/Cargo.toml
+        printf '\n[lints.cargo]\nunused_dependencies = "allow"\n' >> $out/Cargo.toml
+      '';
+    }
+  );
 
   package = craneLib.buildPackage (
     commonArgs
