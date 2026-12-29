@@ -1,0 +1,41 @@
+name: Sentry Release
+
+# Tells Sentry about every tagged version, so that an issue can be resolved in it before the first
+# error report from that version arrives (T-122). Run by hand for a tag that was missed.
+
+on:
+  push:
+    tags:
+      - v*
+      - '*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to register, e.g. v1.9.1
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    name: Register version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Register the version with Sentry
+        uses: pschmitt/ci-workflows/.github/actions/sentry-release@main
+        with:
+          project: stricknani
+          # The Android app's name (ErrorReportRelease): `git describe` of a tag build is the tag.
+          release: stricknani-android@{version}+{tag}
+          tag: ${{ env.TAG }}
+          auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}

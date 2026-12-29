@@ -54,6 +54,16 @@ Execution-oriented backlog for Stricknani.
     rhythm, color/elevation tuning, typography).
   - Blocked on user input before implementation starts.
 
+## T-122: Register tagged versions with Sentry
+
+- **Priority**: P3
+- **Status**: done
+- **Category**: ci
+- **Scope**: `sentry-release.yaml` registers each tagged version of the Android app
+  (`stricknani-android@<version>+<tag>`), so that an issue can be resolved in it before its first
+  report arrives. The server is not covered: its name ends in the commit of the deployed build,
+  which the tag does not determine.
+
 ## T-121: Web Home reports sync through the greeting like Android
 
 - **Priority**: P3
